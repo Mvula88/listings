@@ -35,7 +35,9 @@ Sentry.init({
   beforeSend(event, hint) {
     // Don't send errors in development unless explicitly enabled
     if (process.env.NODE_ENV === 'development' && !process.env.NEXT_PUBLIC_SENTRY_DEBUG) {
-      console.error('[Sentry Client]', hint.originalException || hint.syntheticException)
+      // console.debug, not console.error: captureConsoleIntegration captures 'error',
+      // so logging at that level here re-enters beforeSend and loops forever.
+      console.debug('[Sentry Client]', hint.originalException || hint.syntheticException)
       return null
     }
 

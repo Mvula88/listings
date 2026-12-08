@@ -26,7 +26,9 @@ export async function register() {
       beforeSend(event, hint) {
         // Don't send errors in development unless explicitly enabled
         if (process.env.NODE_ENV === 'development' && !process.env.SENTRY_DEBUG) {
-          console.error('[Sentry Server]', hint.originalException || hint.syntheticException)
+          // console.debug, not console.error: captureConsoleIntegration captures error/warn,
+          // so logging at those levels here re-enters beforeSend and loops until OOM.
+          console.debug('[Sentry Server]', hint.originalException || hint.syntheticException)
           return null
         }
         return event
