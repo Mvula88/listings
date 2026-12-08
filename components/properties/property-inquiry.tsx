@@ -20,9 +20,11 @@ interface PropertyInquiryProps {
   property: Property
   user: User | null
   existingInquiry: Inquiry | null
+  /** Free launch period: no platform fee is charged */
+  freeLaunch?: boolean
 }
 
-export function PropertyInquiry({ property, user, existingInquiry }: PropertyInquiryProps) {
+export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = false }: PropertyInquiryProps) {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -32,7 +34,7 @@ export function PropertyInquiry({ property, user, existingInquiry }: PropertyInq
 
   const isOwner = user?.id === property.seller_id
   const currency = property.country?.currency || 'ZAR'
-  const platformFee = getPlatformFee(property.price)
+  const platformFee = freeLaunch ? 0 : getPlatformFee(property.price)
 
   async function handleInquiry() {
     if (!user) {
@@ -195,7 +197,7 @@ export function PropertyInquiry({ property, user, existingInquiry }: PropertyInq
                         <li>Each party selects their conveyancer</li>
                         <li>Conveyancers handle all legal paperwork</li>
                         <li>Property transfer is completed</li>
-                        <li>Platform fee collected by lawyer at closing</li>
+                        <li>{freeLaunch ? 'No PropLinka fee during our launch' : 'Platform fee collected by lawyer at closing'}</li>
                       </ol>
                     </div>
 
@@ -209,11 +211,13 @@ export function PropertyInquiry({ property, user, existingInquiry }: PropertyInq
                       <div className="flex justify-between text-sm mb-2">
                         <span>Platform Fee:</span>
                         <span className="font-semibold text-primary">
-                          {formatPrice(platformFee, currency)}
+                          {freeLaunch ? 'FREE' : formatPrice(platformFee, currency)}
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground mt-3 border-t pt-2">
-                        * Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) apply to both traditional and PropLinka models.
+                        {freeLaunch
+                          ? '* No agent commission and no PropLinka fee during our launch. Lawyer conveyancing fees (~R15K-R40K) apply as in any property sale.'
+                          : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) apply to both traditional and PropLinka models.'}
                       </p>
                     </div>
                     
@@ -308,10 +312,12 @@ export function PropertyInquiry({ property, user, existingInquiry }: PropertyInq
               <strong>Platform fee (replaces agent commission):</strong>
             </p>
             <p className="text-xs text-blue-800 font-semibold">
-              {formatPrice(platformFee, currency)}
+              {freeLaunch ? 'FREE during our launch' : formatPrice(platformFee, currency)}
             </p>
             <p className="text-xs text-blue-700 mt-2">
-              Save up to 90% vs traditional agent fees! Lawyer fees (~R15K-R40K) are the same in both models.
+              {freeLaunch
+                ? 'No agent commission and no PropLinka fee. Lawyer fees (~R15K-R40K) apply as in any property sale.'
+                : 'Save up to 90% vs traditional agent fees! Lawyer fees (~R15K-R40K) are the same in both models.'}
             </p>
           </div>
 

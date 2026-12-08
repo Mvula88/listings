@@ -76,7 +76,7 @@ export default async function DashboardLayout({
         <div className="flex h-16 items-center px-4 gap-4">
           <Link href="/dashboard" className="flex items-center">
             <Image
-              src="/logo.png"
+              src="/proplinka-logo.png"
               alt="PropLinka"
               width={140}
               height={40}

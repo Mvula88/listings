@@ -3,13 +3,13 @@ import { PropertyCard } from '@/components/properties/property-card'
 import { PropertyFilters } from '@/components/properties/property-filters'
 import { FilterDrawer } from '@/components/properties/filter-drawer'
 import { SortSelect } from '@/components/properties/sort-select'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Search, MapPin, SlidersHorizontal, Home } from 'lucide-react'
-import { FadeIn } from '@/components/ui/fade-in'
+import { Search, MapPin } from 'lucide-react'
+import { propertyTypes } from '@/lib/property-types'
+import { withSampleFallback } from '@/lib/data/sample-properties'
 import { ScrollToTop } from '@/components/ui/scroll-to-top'
 import { AuthHeader } from '@/components/layout/auth-header'
 import { PageFooter } from '@/components/layout/page-footer'
+import { isFreeLaunch } from '@/lib/settings'
 import Link from 'next/link'
 
 interface SearchParams {
@@ -30,6 +30,7 @@ export default async function BrowsePropertiesPage({
 }) {
   const supabase = await createClient()
   const params = await searchParams
+  const freeLaunch = await isFreeLaunch()
 
   // Get current user to check favorites
   const { data: { user } } = await supabase.auth.getUser()
@@ -134,7 +135,13 @@ export default async function BrowsePropertiesPage({
     query = query.eq('country_id', params.country)
   }
 
-  const { data: properties } = await query
+  const { data: realProperties } = await query
+
+  // Local preview only: sample listings when the database has none
+  const sample = withSampleFallback<any>(realProperties || [])
+  const properties = sample.isSample && params.type
+    ? sample.listings.filter((p: any) => p.property_type === params.type)
+    : sample.listings
 
   // Get countries for filter
   const { data: countries } = await supabase
@@ -143,134 +150,123 @@ export default async function BrowsePropertiesPage({
     .eq('is_active', true)
     .order('name')
 
+  const typeLabel = propertyTypes.find((t) => t.value === params.type)?.label
+  const heading = typeLabel ? `${typeLabel} for sale` : 'Property for sale'
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-page flex flex-col">
       <AuthHeader user={user} profile={profile} />
 
-      {/* Hero Section */}
-      <section className="relative py-8 bg-gradient-to-br from-primary/10 via-primary/5 to-background overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
-        <div className="absolute top-5 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-5 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+      {/* Heading and search, laid out like NamBuyer's car list */}
+      <section className="border-b border-stone-200 bg-page">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6 sm:pt-10">
+          <h1 className="text-3xl sm:text-4xl font-bold text-ink">{heading}</h1>
+          <p className="mt-1 text-stone-600">
+            Listed directly by owners across Namibia and South Africa. No agent commission.
+          </p>
 
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <div className="max-w-3xl mx-auto text-center mb-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full mb-4">
-                <Home className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-primary">Find Your Dream Home</span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold mb-2 font-[family-name:var(--font-poppins)]">
-                Browse <span className="bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">Properties</span>
-              </h1>
-              <p className="text-base text-muted-foreground">
-                Discover homes listed directly by owners - no agent fees
-              </p>
-            </div>
-          </FadeIn>
+          <form className="mt-6 rounded-xl border border-stone-200 bg-white p-3 sm:p-4 flex flex-col md:flex-row gap-3">
+            {params.type && <input type="hidden" name="type" value={params.type} />}
+            <label className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500 pointer-events-none" />
+              <input
+                name="q"
+                placeholder="Search by keyword, e.g. 3 bedroom, plot, farm"
+                defaultValue={params.q}
+                aria-label="Keyword"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-[15px] text-ink placeholder-stone-500 focus:border-brand-600 focus:outline-none"
+              />
+            </label>
+            <label className="relative md:w-56">
+              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500 pointer-events-none" />
+              <input
+                name="city"
+                placeholder="Town or city"
+                defaultValue={params.city}
+                aria-label="Town or city"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-[15px] text-ink placeholder-stone-500 focus:border-brand-600 focus:outline-none"
+              />
+            </label>
+            <button
+              type="submit"
+              className="rounded-lg bg-brand-600 hover:bg-brand-700 px-6 py-2.5 text-[15px] font-semibold text-white transition-colors"
+            >
+              Search
+            </button>
+          </form>
 
-          {/* Search Bar */}
-          <FadeIn delay={0.1}>
-            <div className="max-w-4xl mx-auto bg-background/80 backdrop-blur-sm p-4 rounded-xl border shadow-lg">
-              <form className="flex flex-col md:flex-row gap-2">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                  <Input
-                    name="q"
-                    placeholder="Search by location, property type, or keyword..."
-                    defaultValue={params.q}
-                    className="pl-10 h-10"
-                  />
-                </div>
-                <div className="relative md:w-[180px]">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                  <Input
-                    name="city"
-                    placeholder="City"
-                    defaultValue={params.city}
-                    className="pl-10 h-10"
-                  />
-                </div>
-                <Button type="submit" className="md:w-auto w-full h-10">
-                  <Search className="h-4 w-4 mr-2" />
-                  Search
-                </Button>
-              </form>
+          {/* Property types */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/browse"
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                !params.type ? 'border-brand-600 bg-brand-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:border-brand-600'
+              }`}
+            >
+              All
+            </Link>
+            {propertyTypes.map((t) => (
+              <Link
+                key={t.value}
+                href={`/browse?type=${t.value}`}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                  params.type === t.value
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : 'border-stone-300 bg-white text-stone-700 hover:border-brand-600'
+                }`}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </div>
 
-              {/* Mobile Filter Button */}
-              <div className="mt-3 md:hidden">
-                <FilterDrawer
-                  countries={countries || []}
-                  currentFilters={params}
-                />
-              </div>
-            </div>
-          </FadeIn>
+          {/* Phones: the full filter list opens in a drawer */}
+          <div className="mt-4 md:hidden">
+            <FilterDrawer countries={countries || []} currentFilters={params} />
+          </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 flex-1">
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
         <div className="flex gap-8">
-          {/* Sticky Filters Sidebar - Desktop Only */}
+          {/* Filters sidebar, desktop only */}
           <aside className="hidden md:block w-72 shrink-0">
-            <div className="sticky top-24 space-y-6">
-              <div className="bg-card border rounded-xl p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <SlidersHorizontal className="h-5 w-5 text-primary" />
-                  <h2 className="font-semibold text-lg">Filters</h2>
-                </div>
-                <PropertyFilters
-                  countries={countries || []}
-                  currentFilters={params}
-                />
-              </div>
+            <div className="sticky top-24 rounded-xl border border-stone-200 bg-white p-5">
+              <PropertyFilters countries={countries || []} currentFilters={params} />
             </div>
           </aside>
 
-          {/* Properties Grid */}
           <main className="flex-1 min-w-0">
-            <FadeIn delay={0.1}>
-              <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-bold mb-1">
-                    Available Properties
-                  </h2>
-                  <p className="text-muted-foreground">
-                    {properties?.length || 0} properties found
-                  </p>
-                </div>
-                <SortSelect currentSort={params.sort} />
-              </div>
-            </FadeIn>
+            {sample.isSample && (
+              <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+                Sample listings: shown only on your computer while there are no real listings. Visitors never see these.
+              </p>
+            )}
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <p className="text-sm text-stone-600">
+                {properties?.length || 0} {properties?.length === 1 ? 'property' : 'properties'}
+              </p>
+              <SortSelect currentSort={params.sort} />
+            </div>
 
             {properties && properties.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {properties.map((property: any, index: number) => (
-                  <FadeIn key={property.id} delay={index * 0.05}>
-                    <PropertyCard
-                      property={property}
-                      initialFavorited={userFavorites.includes(property.id)}
-                    />
-                  </FadeIn>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {properties.map((property: any) => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                    initialFavorited={userFavorites.includes(property.id)}
+                    freeLaunch={freeLaunch}
+                  />
                 ))}
               </div>
             ) : (
-              <FadeIn delay={0.2}>
-                <div className="text-center py-16 bg-muted/30 rounded-2xl border-2 border-dashed">
-                  <div className="max-w-sm mx-auto">
-                    <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                    <h3 className="text-lg font-semibold mb-2">No properties found</h3>
-                    <p className="text-muted-foreground mb-6">
-                      Try adjusting your search criteria or filters
-                    </p>
-                    <Link href="/browse">
-                      <Button variant="outline">
-                        Clear All Filters
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </FadeIn>
+              <div className="rounded-xl border border-dashed border-stone-300 py-16 text-center">
+                <p className="text-stone-600">No properties match your search yet.</p>
+                <Link href="/browse" className="mt-2 inline-block font-semibold text-brand-700 hover:text-brand-800">
+                  Clear all filters
+                </Link>
+              </div>
             )}
           </main>
         </div>

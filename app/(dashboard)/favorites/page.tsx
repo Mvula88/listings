@@ -4,6 +4,7 @@ import { PropertyCard } from '@/components/properties/property-card'
 import { Button } from '@/components/ui/button'
 import { Heart } from 'lucide-react'
 import Link from 'next/link'
+import { isFreeLaunch } from '@/lib/settings'
 
 export const metadata = {
   title: 'Saved Properties | PropLinka',
@@ -18,6 +19,8 @@ export default async function FavoritesPage() {
   if (!user) {
     redirect('/login')
   }
+
+  const freeLaunch = await isFreeLaunch()
 
   // Get user's favorites with property details
   const { data: favorites } = await supabase
@@ -60,6 +63,7 @@ export default async function FavoritesPage() {
               key={property.id}
               property={property}
               initialFavorited={true}
+              freeLaunch={freeLaunch}
             />
           ))}
         </div>

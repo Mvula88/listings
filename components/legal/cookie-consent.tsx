@@ -75,52 +75,35 @@ export function CookieConsent() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6">
-      <Card className="mx-auto max-w-4xl border-2 shadow-2xl">
-        <div className="p-6">
-          {!showSettings ? (
-            // Simple Banner
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex-shrink-0">
-                <Cookie className="h-10 w-10 text-primary" />
-              </div>
-
-              <div className="flex-1 space-y-2">
-                <h2 className="text-lg font-semibold">Cookie Notice</h2>
-                <p className="text-sm text-muted-foreground">
-                  We use cookies to enhance your browsing experience, analyze site traffic, and personalize content.
-                  By clicking "Accept All", you consent to our use of cookies.{' '}
-                  <Link href="/privacy" className="underline hover:text-primary">
-                    Read our Privacy Policy
-                  </Link>
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowSettings(true)}
-                  className="w-full sm:w-auto"
-                >
-                  <Settings className="h-4 w-4 mr-2" />
-                  Customize
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={acceptNecessaryOnly}
-                  className="w-full sm:w-auto"
-                >
-                  Necessary Only
-                </Button>
-                <Button
-                  onClick={acceptAll}
-                  className="w-full sm:w-auto"
-                >
-                  Accept All
-                </Button>
-              </div>
+    <div className={showSettings ? "fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6" : "fixed inset-x-0 bottom-0 z-50"}>
+      {!showSettings ? (
+        // Slim bar along the bottom edge, so it doesn't cover the page
+        <div className="border-t border-stone-200 bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center gap-3">
+            <p className="flex-1 text-sm text-stone-600">
+              We use cookies to run the site and understand how it is used.{' '}
+              <Link href="/privacy" className="underline hover:text-ink">
+                Privacy policy
+              </Link>
+            </p>
+            <div className="flex gap-2 shrink-0">
+              <Button variant="ghost" size="sm" onClick={() => setShowSettings(true)}>
+                <Settings className="h-4 w-4 mr-1.5" />
+                Customize
+              </Button>
+              <Button variant="outline" size="sm" onClick={acceptNecessaryOnly}>
+                Necessary only
+              </Button>
+              <Button size="sm" onClick={acceptAll}>
+                Accept all
+              </Button>
             </div>
-          ) : (
+          </div>
+        </div>
+      ) : (
+      <Card className="mx-auto max-w-4xl border border-stone-200 shadow-xl">
+        <div className="p-6">
+          {(
             // Settings Panel
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -243,6 +226,7 @@ export function CookieConsent() {
           )}
         </div>
       </Card>
+      )}
     </div>
   )
 }

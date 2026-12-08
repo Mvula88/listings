@@ -82,7 +82,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                     src={sortedImages[0].url}
                     alt={sortedImages[0].alt_text || title}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover"
                     priority
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
@@ -103,7 +103,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                       src={image.url}
                       alt={image.alt_text || `${title} - Image ${idx + 2}`}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
 
@@ -133,7 +133,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                     src={sortedImages[0].url}
                     alt={sortedImages[0].alt_text || title}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover"
                     priority
                   />
                 </div>
@@ -152,7 +152,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                         src={image.url}
                         alt={image.alt_text || `${title} - Image ${idx + 2}`}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover"
                       />
                     </div>
                   ))}
@@ -168,10 +168,9 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                   src={sortedImages[0].url}
                   alt={sortedImages[0].alt_text || title}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="object-cover"
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <Button
                   className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity"
                   variant="secondary"
@@ -293,7 +292,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                         src={image.url}
                         alt={image.alt_text || `${title} - Image ${index + 1}`}
                         fill
-                        className="object-cover hover:scale-105 transition-transform"
+                        className="object-cover"
                       />
                     </div>
                   ))}

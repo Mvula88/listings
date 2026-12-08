@@ -23,32 +23,15 @@ export function formatPrice(amount: number | null | undefined, currencyOrSymbol:
     currency = currencySymbolToCode[currencyOrSymbol]
   }
 
-  // Validate it's a proper 3-letter ISO code
-  if (currency.length !== 3) {
-    // Fallback to manual formatting with the symbol
-    const formatted = new Intl.NumberFormat('en-ZA', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-    return `${currencyOrSymbol}${formatted}`
-  }
-
-  try {
-    const formatter = new Intl.NumberFormat('en-ZA', {
-      style: 'currency',
-      currency: currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })
-    return formatter.format(amount)
-  } catch {
-    // Fallback if currency code is invalid
-    const formatted = new Intl.NumberFormat('en-ZA', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-    return `${currencyOrSymbol}${formatted}`
-  }
+  // The local symbol and comma thousands, e.g. N$2,850,000 or R4,500,000.
+  // (en-ZA formatting gave "NAD 2 850 000", which isn't how people write prices.)
+  const symbol =
+    Object.keys(currencySymbolToCode).find((s) => currencySymbolToCode[s] === currency) ?? `${currency} `
+  const formatted = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount)
+  return `${symbol}${formatted}`
 }
 
 export function formatDate(date: string | Date): string {

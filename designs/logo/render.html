@@ -1,0 +1,8 @@
+<!doctype html><html><head><style>
+@font-face{font-family:Poppins;font-weight:700;src:url(Poppins-Bold.ttf)}
+html,body{margin:0;background:transparent;overflow:hidden}
+#s{width:100vw;height:100vh;display:block}
+</style></head><body><div id="s"></div><script>
+const f=location.hash.slice(1);
+fetch(f).then(r=>r.text()).then(t=>{const s=document.getElementById('s');s.innerHTML=t;const v=s.querySelector('svg');v.setAttribute('width','100%');v.setAttribute('height','100%');});
+</script></body></html>

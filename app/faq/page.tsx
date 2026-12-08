@@ -1,28 +1,23 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { HelpCircle, MessageCircle, ArrowRight, Sparkles, Users, Home, Scale, DollarSign } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { AuthHeaderServer } from "@/components/layout/auth-header-server"
 import { PageFooter } from "@/components/layout/page-footer"
-import { FadeIn } from "@/components/ui/fade-in"
+import { PageIntro } from "@/components/layout/page-intro"
 import { ScrollToTop } from "@/components/ui/scroll-to-top"
-import { FAQHeroAnimation } from "@/components/faq/faq-hero-animation"
+import { isFreeLaunch } from "@/lib/settings"
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const freeLaunch = await isFreeLaunch()
+
   const faqs = [
     {
       category: "General",
-      icon: HelpCircle,
       questions: [
         {
           q: "What is PropLinka?",
-          a: "PropLinka is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay ZERO platform fees."
+          a: freeLaunch
+            ? "PropLinka is a direct real estate platform that connects buyers and sellers without agent commissions. During our launch it is completely free for buyers and sellers."
+            : "PropLinka is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay ZERO platform fees."
         },
         {
           q: "Which countries does PropLinka operate in?",
@@ -30,13 +25,14 @@ export default function FAQPage() {
         },
         {
           q: "Is PropLinka really free to use?",
-          a: "For buyers: Absolutely FREE - no platform fees ever! For sellers: FREE to list and market your property. You only pay a tiered platform fee when your property successfully sells (R4,500-R45,000 based on property value - still 80-90% less than traditional agent commissions)."
+          a: freeLaunch
+            ? "Yes. For buyers: absolutely FREE, no platform fees ever. For sellers: during our launch, listing is free and there is no platform fee when your property sells. Deals started during the launch stay free. Once PropLinka is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            : "For buyers: Absolutely FREE - no platform fees ever! For sellers: FREE to list and market your property. You only pay a tiered platform fee when your property successfully sells (R4,500-R45,000 based on property value - still 80-90% less than traditional agent commissions)."
         }
       ]
     },
     {
       category: "For Buyers",
-      icon: Users,
       questions: [
         {
           q: "How do I contact sellers?",
@@ -58,7 +54,6 @@ export default function FAQPage() {
     },
     {
       category: "For Sellers",
-      icon: Home,
       questions: [
         {
           q: "How many properties can I list?",
@@ -84,7 +79,6 @@ export default function FAQPage() {
     },
     {
       category: "Legal & Safety",
-      icon: Scale,
       questions: [
         {
           q: "Is it safe to buy/sell without an agent?",
@@ -106,11 +100,12 @@ export default function FAQPage() {
     },
     {
       category: "Fees & Payments",
-      icon: DollarSign,
       questions: [
         {
           q: "What fees do sellers pay?",
-          a: "Sellers pay a tiered platform fee based on property value: R4,500 (under R500K), R7,500 (R500K-R1M), R9,500 (R1M-R1.5M), R12,500 (R1.5M-R2.5M), R18,000 (R2.5M-R5M), R30,000 (R5M-R10M), or R45,000 (R10M+). This is paid ONLY when the transaction successfully completes."
+          a: freeLaunch
+            ? "During our launch, nobody pays PropLinka anything: listing is free, and there is no platform fee when your property sells. Deals started during the launch stay free. Once PropLinka is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            : "Sellers pay a tiered platform fee based on property value: R4,500 (under R500K), R7,500 (R500K-R1M), R9,500 (R1M-R1.5M), R12,500 (R1.5M-R2.5M), R18,000 (R2.5M-R5M), R30,000 (R5M-R10M), or R45,000 (R10M+). This is paid ONLY when the transaction successfully completes."
         },
         {
           q: "Do buyers pay any platform fees?",
@@ -122,7 +117,9 @@ export default function FAQPage() {
         },
         {
           q: "How is the platform fee collected?",
-          a: "The platform fee is included in the settlement statement and collected by your conveyancing attorney at closing. The attorney then remits it to PropLinka within 30 days."
+          a: freeLaunch
+            ? "During our launch there is no platform fee to collect. After the launch, the fee will be included in the settlement statement and collected by your conveyancing attorney at closing, who remits it to PropLinka within 30 days."
+            : "The platform fee is included in the settlement statement and collected by your conveyancing attorney at closing. The attorney then remits it to PropLinka within 30 days."
         },
         {
           q: "What if the sale falls through?",
@@ -130,178 +127,81 @@ export default function FAQPage() {
         },
         {
           q: "How much do I save compared to traditional agents?",
-          a: "Massive savings! Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property). With PropLinka's tiered fee of R7,500, you save R42,500-R62,500 - that's 85-90% less!"
+          a: freeLaunch
+            ? "You keep the whole agent commission. Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property), and during our launch PropLinka charges nothing."
+            : "Massive savings! Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property). With PropLinka's tiered fee of R7,500, you save R42,500-R62,500 - that's 85-90% less!"
         }
       ]
     }
   ]
 
+  const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-page">
       <AuthHeaderServer />
 
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary/10 via-primary/5 to-background overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
-        <div className="absolute top-10 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+      <PageIntro
+        title="Frequently asked questions"
+        text="Everything you need to know about buying and selling on PropLinka."
+      >
+        {faqs.map((category) => (
+          <a
+            key={category.category}
+            href={`#${slug(category.category)}`}
+            className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 hover:border-brand-600 hover:text-brand-700 transition-colors"
+          >
+            {category.category}
+          </a>
+        ))}
+      </PageIntro>
 
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-8">
-              <div className="flex-1 text-center md:text-left">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-6">
-                  <HelpCircle className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">Get Answers</span>
-                </div>
-                <h1 className="text-4xl md:text-5xl font-bold mb-4 font-[family-name:var(--font-poppins)]">
-                  Frequently Asked <span className="bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">Questions</span>
-                </h1>
-                <p className="text-lg text-muted-foreground">
-                  Everything you need to know about buying and selling on PropLinka
-                </p>
-              </div>
-              <div className="flex-shrink-0">
-                <FAQHeroAnimation />
+      <section className="py-12 sm:py-16 flex-1">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {faqs.map((category) => (
+            <div key={category.category} id={slug(category.category)} className="scroll-mt-24">
+              <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{category.category}</h2>
+              <div className="mt-5 divide-y divide-stone-200 border-y border-stone-200">
+                {category.questions.map((item) => (
+                  <details key={item.q} className="group py-5">
+                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-ink">
+                      {item.q}
+                      <span className="text-brand-600 text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+                    </summary>
+                    <p className="mt-3 text-stone-600">{item.a}</p>
+                  </details>
+                ))}
               </div>
             </div>
-          </FadeIn>
+          ))}
         </div>
       </section>
 
-      {/* Quick Links */}
-      <section className="py-8 border-b bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="flex flex-wrap justify-center gap-3">
-              {faqs.map((category, index) => {
-                const Icon = category.icon
-                return (
-                  <a
-                    key={index}
-                    href={`#${category.category.toLowerCase().replace(/\s+/g, '-')}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-background border-2 rounded-full hover:border-primary/50 transition-colors"
-                  >
-                    <Icon className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-medium">{category.category}</span>
-                  </a>
-                )
-              })}
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* FAQ Content */}
-      <section className="py-16 flex-1">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto space-y-12">
-            {faqs.map((category, categoryIndex) => {
-              const Icon = category.icon
-              return (
-                <FadeIn key={categoryIndex} delay={categoryIndex * 0.1}>
-                  <div id={category.category.toLowerCase().replace(/\s+/g, '-')}>
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <h2 className="text-2xl font-bold">{category.category}</h2>
-                    </div>
-                    <Card className="border-2 shadow-sm">
-                      <CardContent className="p-0">
-                        <Accordion type="single" collapsible className="divide-y">
-                          {category.questions.map((item, index) => (
-                            <AccordionItem
-                              key={index}
-                              value={`${categoryIndex}-${index}`}
-                              className="border-0"
-                            >
-                              <AccordionTrigger className="text-left px-6 py-4 hover:bg-muted/30 transition-colors">
-                                {item.q}
-                              </AccordionTrigger>
-                              <AccordionContent className="px-6 pb-4 text-muted-foreground">
-                                {item.a}
-                              </AccordionContent>
-                            </AccordionItem>
-                          ))}
-                        </Accordion>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </FadeIn>
-              )
-            })}
+      {/* Still have questions */}
+      <section className="bg-brand-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">Still have questions?</h2>
+          <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
+            Can&apos;t find the answer you&apos;re looking for? Get in touch and we&apos;ll help.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
+            >
+              Contact us <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/how-it-works"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 hover:bg-white/10 text-white font-semibold px-6 py-3.5"
+            >
+              How it works
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <Card className="max-w-2xl mx-auto border-2 shadow-lg">
-              <CardHeader className="text-center">
-                <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <MessageCircle className="h-7 w-7 text-primary" />
-                </div>
-                <CardTitle className="text-2xl">Still have questions?</CardTitle>
-                <CardDescription className="text-base">
-                  Our support team is here to help you
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-center pb-8">
-                <p className="mb-6 text-muted-foreground">
-                  Can't find the answer you're looking for? Get in touch with our friendly support team.
-                </p>
-                <div className="flex gap-4 justify-center flex-wrap">
-                  <Button asChild size="lg">
-                    <Link href="/contact">
-                      Contact Support
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button variant="outline" size="lg" asChild>
-                    <Link href="/how-it-works">How It Works</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <FadeIn>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full mb-6">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm font-medium">Ready to Start?</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Start Saving Today</h2>
-            <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
-              Join thousands who are buying and selling smarter on PropLinka
-            </p>
-            <div className="flex gap-4 justify-center flex-wrap">
-              <Link href="/register">
-                <Button size="lg" className="bg-white text-blue-700 hover:bg-blue-50">
-                  Get Started Free
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/browse">
-                <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10">
-                  Browse Properties
-                </Button>
-              </Link>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
       <PageFooter />
-
-      {/* Scroll to Top Button */}
       <ScrollToTop />
     </div>
   )

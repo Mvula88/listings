@@ -67,12 +67,12 @@ export default function ModeratorLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-600/10 to-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-page p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/logo.png"
+              src="/proplinka-logo.png"
               alt="PropLinka"
               width={180}
               height={50}
@@ -80,7 +80,7 @@ export default function ModeratorLoginPage() {
             />
           </Link>
         </div>
-        <Card className="border-2 shadow-lg border-blue-200">
+        <Card className="border border-stone-200 shadow-none">
           <CardHeader className="space-y-1">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Shield className="h-6 w-6 text-blue-600" />

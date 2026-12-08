@@ -69,6 +69,7 @@ const SETTING_LABELS: Record<string, string> = {
   enable_sms_notifications: 'Enable SMS Notifications',
   require_property_approval: 'Require Property Approval',
   require_lawyer_verification: 'Require Lawyer Verification',
+  free_launch_mode: 'Free Launch Mode (no fees, no paid boosts)',
   success_fee_buyer_percent: 'Buyer Success Fee (%)',
   success_fee_seller_percent: 'Seller Success Fee (%)',
   premium_listing_price: 'Premium Listing Price (cents)',

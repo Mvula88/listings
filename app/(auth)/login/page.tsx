@@ -58,12 +58,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary/5 to-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-page p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/logo.png"
+              src="/proplinka-logo.png"
               alt="PropLinka"
               width={180}
               height={50}
@@ -71,7 +71,7 @@ export default function LoginPage() {
             />
           </Link>
         </div>
-        <Card className="border-2 shadow-lg">
+        <Card className="border border-stone-200 shadow-none">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl text-center">Welcome back</CardTitle>
           <CardDescription className="text-center">

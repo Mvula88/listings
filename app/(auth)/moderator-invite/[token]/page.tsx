@@ -144,7 +144,7 @@ export default function ModeratorInvitePage() {
   // Loading state
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-600/10 to-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-page p-4">
         <Card className="w-full max-w-md">
           <CardContent className="flex flex-col items-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600 mb-4" />
@@ -158,7 +158,7 @@ export default function ModeratorInvitePage() {
   // Invalid token
   if (status === 'invalid') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-600/10 to-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-page p-4">
         <Card className="w-full max-w-md border-red-200">
           <CardContent className="flex flex-col items-center py-12">
             <XCircle className="h-12 w-12 text-red-600 mb-4" />
@@ -178,7 +178,7 @@ export default function ModeratorInvitePage() {
   // Success state
   if (status === 'success') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-600/10 to-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-page p-4">
         <Card className="w-full max-w-md border-green-200">
           <CardContent className="flex flex-col items-center py-12">
             <CheckCircle className="h-12 w-12 text-green-600 mb-4" />
@@ -197,12 +197,12 @@ export default function ModeratorInvitePage() {
 
   // Valid invitation - show form
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-600/10 to-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-page p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/logo.png"
+              src="/proplinka-logo.png"
               alt="PropLinka"
               width={180}
               height={50}

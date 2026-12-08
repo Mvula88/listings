@@ -50,7 +50,7 @@ export function PublicNav() {
         <div className="flex items-center justify-between">
           <Link href={user ? "/dashboard" : "/"} className="transition-transform hover:scale-105">
             <Image
-              src="/logo.png"
+              src="/proplinka-logo.png"
               alt="PropLinka"
               width={180}
               height={50}

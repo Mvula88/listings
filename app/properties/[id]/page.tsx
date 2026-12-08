@@ -8,18 +8,17 @@ import { PropertyMap } from '@/components/properties/property-map'
 import { SimilarProperties } from '@/components/properties/similar-properties'
 import { PropertyViewTracker } from '@/components/properties/property-view-tracker'
 import { ScrollToTop } from '@/components/ui/scroll-to-top'
+import { AuthHeaderServer } from '@/components/layout/auth-header-server'
+import { PageFooter } from '@/components/layout/page-footer'
 import { FavoriteButton } from '@/components/properties/favorite-button'
 import { ReviewForm } from '@/components/reviews/review-form'
 import { ReviewList } from '@/components/reviews/review-list'
 import { RatingSummary } from '@/components/reviews/rating-summary'
 import { RequestViewingForm } from '@/components/properties/request-viewing-form'
 import { MakeOfferForm } from '@/components/properties/make-offer-form'
-import { Button } from '@/components/ui/button'
 import { BackButton } from '@/components/ui/back-button'
-import { Share2 } from 'lucide-react'
-import Link from 'next/link'
-import Image from 'next/image'
 import { calculateSavings, formatSavingsDisplay } from '@/lib/utils/savings-calculator'
+import { isFreeLaunch } from '@/lib/settings'
 import { checkIfFavorited } from '@/lib/actions/favorites'
 import { getPropertyReviews, checkUserReview } from '@/lib/actions/reviews'
 import { hasActiveViewing } from '@/lib/actions/viewings'
@@ -187,7 +186,8 @@ export default async function PropertyDetailPage({
   // Calculate savings
   const countryCode = property.country?.id || 'ZA'
   const currency = property.country?.currency || 'ZAR'
-  const savings = calculateSavings(property.price, countryCode, currency)
+  const freeLaunch = await isFreeLaunch()
+  const savings = calculateSavings(property.price, countryCode, currency, freeLaunch)
   const formatted = formatSavingsDisplay(savings)
 
   // JSON-LD structured data for SEO
@@ -258,41 +258,13 @@ export default async function PropertyDetailPage({
       {/* Property View Tracker - Invisible analytics component */}
       <PropertyViewTracker propertyId={property.id} />
 
-      {/* Header */}
-      <header className="border-b sticky top-0 bg-background z-40">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <BackButton fallbackUrl="/browse" />
-              <Link href="/" className="transition-transform hover:scale-105">
-                <Image
-                  src="/logo.png"
-                  alt="PropLinka"
-                  width={180}
-                  height={50}
-                  className="h-8 w-auto"
-                  priority
-                />
-              </Link>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon">
-                <Share2 className="h-4 w-4" />
-              </Button>
-              <FavoriteButton
-                propertyId={property.id}
-                initialFavorited={favorited}
-                variant="icon"
-              />
-              {!user && (
-                <Link href="/login">
-                  <Button>Sign In</Button>
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+      <AuthHeaderServer />
+
+      {/* Back link and save button */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex items-center justify-between">
+        <BackButton fallbackUrl="/browse" />
+        <FavoriteButton propertyId={property.id} initialFavorited={favorited} variant="icon" />
+      </div>
 
       {/* Property Gallery */}
       <PropertyGallery images={property.property_images} title={property.title} />
@@ -302,7 +274,7 @@ export default async function PropertyDetailPage({
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Left Column - Property Info */}
           <div className="lg:col-span-2 space-y-8">
-            <PropertyDetails property={property} />
+            <PropertyDetails property={property} freeLaunch={freeLaunch} />
             
             {/* Map Section */}
             <PropertyMap
@@ -382,6 +354,7 @@ export default async function PropertyDetailPage({
               property={property as any}
               user={user}
               existingInquiry={existingInquiry}
+              freeLaunch={freeLaunch}
             />
             
             {/* Seller Information */}
@@ -408,8 +381,15 @@ export default async function PropertyDetailPage({
                   <div className="font-medium text-green-800 mb-2">PropLinka Platform Fee:</div>
                   <div className="flex justify-between text-gray-700">
                     <span className="text-lg font-semibold text-green-700">Platform fee:</span>
-                    <span className="text-lg font-semibold text-green-700">{formatted.platformFee}</span>
+                    <span className="text-lg font-semibold text-green-700">
+                      {freeLaunch ? 'FREE' : formatted.platformFee}
+                    </span>
                   </div>
+                  {freeLaunch && (
+                    <p className="text-xs text-green-700">
+                      Launch offer: PropLinka charges no platform fee on deals started now.
+                    </p>
+                  )}
                 </div>
 
                 {/* Savings */}
@@ -421,7 +401,9 @@ export default async function PropertyDetailPage({
                     </span>
                   </div>
                   <p className="text-xs text-gray-600 mt-2">
-                    * Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.
+                    {freeLaunch
+                      ? "* No agent commission and no PropLinka fee. You only pay your own lawyer's conveyancing fees (~R15K-R40K), the same as in a traditional sale."
+                      : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'}
                   </p>
                 </div>
               </div>
@@ -432,10 +414,12 @@ export default async function PropertyDetailPage({
         {/* Similar Properties */}
         {similarProperties && similarProperties.length > 0 && (
           <div className="mt-12">
-            <SimilarProperties properties={similarProperties} />
+            <SimilarProperties properties={similarProperties} freeLaunch={freeLaunch} />
           </div>
         )}
       </div>
+
+      <PageFooter />
 
       {/* Scroll to Top Button */}
       <ScrollToTop />

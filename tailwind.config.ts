@@ -16,7 +16,35 @@ const config: Config = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-barlow)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-barlow)", "system-ui", "sans-serif"],
+      },
       colors: {
+        // Headings: very dark navy, from the logo
+        ink: "#0b1b2e",
+        // Warm page background
+        page: "#f5f3ef",
+        // Main colour: PropLinka green (buttons, links, highlights)
+        brand: {
+          50: "#effaf3",
+          100: "#d9f2e1",
+          200: "#b4e4c5",
+          300: "#82cf9f",
+          400: "#4cb374",
+          500: "#16a34a",
+          600: "#15803d",
+          700: "#126b33",
+          800: "#11552b",
+          900: "#0f4525",
+          950: "#072a16",
+        },
+        // Small accent for buttons on dark green and badges, used sparingly
+        fresh: {
+          200: "#dcf5b8",
+          300: "#c6ec8a",
+          400: "#acdc5c",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

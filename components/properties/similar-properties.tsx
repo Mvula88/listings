@@ -6,9 +6,10 @@ import type { Property } from '@/lib/types'
 
 interface SimilarPropertiesProps {
   properties: Property[]
+  freeLaunch?: boolean
 }
 
-export function SimilarProperties({ properties }: SimilarPropertiesProps) {
+export function SimilarProperties({ properties, freeLaunch = false }: SimilarPropertiesProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -23,7 +24,7 @@ export function SimilarProperties({ properties }: SimilarPropertiesProps) {
       
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {properties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
+          <PropertyCard key={property.id} property={property} freeLaunch={freeLaunch} />
         ))}
       </div>
     </div>

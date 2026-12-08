@@ -10,6 +10,7 @@ import { FadeIn } from '@/components/ui/fade-in'
 import Image from 'next/image'
 import { formatPrice } from '@/lib/utils/format'
 import { FeaturePropertyButton } from '@/components/properties/feature-property-button'
+import { isFreeLaunch } from '@/lib/settings'
 import { DeletePropertyButton } from '@/components/properties/delete-property-button'
 
 export default async function ManagePropertiesPage() {
@@ -21,6 +22,8 @@ export default async function ManagePropertiesPage() {
   if (!user) {
     redirect('/login')
   }
+
+  const freeLaunch = await isFreeLaunch()
 
   // Get user's properties
   const { data: properties } = await supabase
@@ -385,6 +388,7 @@ export default async function ManagePropertiesPage() {
                         propertyId={property.id}
                         currentlyFeatured={property.featured && property.featured_until && new Date(property.featured_until) > new Date()}
                         featuredUntil={property.featured_until}
+                        freeLaunch={freeLaunch}
                       />
                       <Link href={`/properties/${property.id}`} className="flex-1 md:flex-initial">
                         <Button variant="outline" className="w-full">

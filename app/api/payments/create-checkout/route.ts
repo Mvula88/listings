@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isFeatureEnabled, isMaintenanceMode } from '@/lib/settings'
+import { isFeatureEnabled, isFreeLaunch, isMaintenanceMode } from '@/lib/settings'
 import Stripe from 'stripe'
 import { withRateLimit, apiRateLimit } from '@/lib/security/rate-limit'
 
@@ -38,6 +38,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'Platform is currently under maintenance. Please try again later.' },
         { status: 503 }
+      )
+    }
+
+    // Paid boosts are switched off during the free launch
+    if (await isFreeLaunch()) {
+      return NextResponse.json(
+        { error: 'Paid boosts are not available during our free launch' },
+        { status: 403 }
       )
     }
 

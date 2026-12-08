@@ -55,7 +55,8 @@ export function getFeeTierLabel(propertyPrice: number): string {
 export function calculateSavings(
   propertyPrice: number,
   countryCode: string = 'ZA',
-  currency: string = 'ZAR'
+  currency: string = 'ZAR',
+  freeLaunch: boolean = false
 ): SavingsCalculation {
   const rates = AGENT_COMMISSION_RATES[countryCode as keyof typeof AGENT_COMMISSION_RATES] || AGENT_COMMISSION_RATES.ZA
   const currencySymbol = currency === 'NAD' ? 'N$' : 'R'
@@ -65,8 +66,8 @@ export function calculateSavings(
   const sellerAgentFee = Math.round(propertyPrice * rates.seller)
   const traditionalAgentFee = buyerAgentFee + sellerAgentFee
 
-  // Get tiered platform fee (replaces agent commission)
-  const platformFee = getPlatformFee(propertyPrice)
+  // Get tiered platform fee (replaces agent commission); nothing during the free launch
+  const platformFee = freeLaunch ? 0 : getPlatformFee(propertyPrice)
 
   // Calculate savings: Agent Commission vs Platform Fee ONLY
   // Note: Lawyer fees are the SAME in both models and are NOT included in savings

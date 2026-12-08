@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function LawyerRegistrationPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-background">
+    <div className="min-h-screen bg-page">
       <div className="container max-w-6xl mx-auto px-4 py-12">
         {/* Header */}
         <div className="text-center mb-12">

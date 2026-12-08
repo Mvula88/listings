@@ -3,8 +3,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { FileText, Download, CheckCircle } from 'lucide-react'
 import { PLATFORM_FEE_TIERS } from '@/lib/utils/savings-calculator'
+import { isFreeLaunch } from '@/lib/settings'
 
-export default function LawyerAgreementPage() {
+export default async function LawyerAgreementPage() {
+  const freeLaunch = await isFreeLaunch()
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -74,6 +76,14 @@ export default function LawyerAgreementPage() {
 
             <section className="mb-8">
               <h3 className="text-xl font-semibold mb-4">2. Platform Fee Structure</h3>
+              {freeLaunch && (
+                <p className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+                <strong>Launch period:</strong> while PropLinka is launching, the platform fee is waived. No fee is
+                collected or remitted, and no commission is paid, on deals started during this period. You still
+                receive client leads at no cost. The fees below apply only to deals started after PropLinka has
+                announced the end of the launch period in advance.
+                </p>
+              )}
               <p className="mb-4">
                 The Partner agrees to collect the following tiered platform fees from clients at closing and include
                 them in the settlement statement:

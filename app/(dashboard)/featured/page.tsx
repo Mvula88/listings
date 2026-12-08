@@ -9,6 +9,7 @@ import { FadeIn } from '@/components/ui/fade-in'
 import Image from 'next/image'
 import { formatPrice } from '@/lib/utils/format'
 import { FeaturePropertyButton } from '@/components/properties/feature-property-button'
+import { isFreeLaunch } from '@/lib/settings'
 
 export default async function FeaturedListingsPage() {
   const supabase = await createClient()
@@ -19,6 +20,8 @@ export default async function FeaturedListingsPage() {
   if (!user) {
     redirect('/login')
   }
+
+  const freeLaunch = await isFreeLaunch()
 
   // Get user's properties with featured status
   const { data: properties } = await supabase
@@ -118,15 +121,19 @@ export default async function FeaturedListingsPage() {
                   Boost Your Property Visibility
                 </h3>
                 <p className="text-muted-foreground text-sm mt-1">
-                  Featured properties get 3-10x more views and sell 50% faster on average.
+                  {freeLaunch
+                    ? 'Paid boosts are switched off during our free launch. Every listing gets the same visibility, at no cost.'
+                    : 'Featured properties get 3-10x more views and sell 50% faster on average.'}
                 </p>
               </div>
-              <Link href="/properties">
-                <Button>
-                  <Star className="h-4 w-4 mr-2" />
-                  Feature a Property
-                </Button>
-              </Link>
+              {!freeLaunch && (
+                <Link href="/properties">
+                  <Button>
+                    <Star className="h-4 w-4 mr-2" />
+                    Feature a Property
+                  </Button>
+                </Link>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -148,6 +155,7 @@ export default async function FeaturedListingsPage() {
                 {premiumProperties.map((property: any) => (
                   <PropertyListItem
                     key={property.id}
+                    freeLaunch={freeLaunch}
                     property={property}
                     isPremium={true}
                     daysRemaining={getDaysRemaining(property.featured_until)}
@@ -175,6 +183,7 @@ export default async function FeaturedListingsPage() {
                 {regularFeaturedProperties.map((property: any) => (
                   <PropertyListItem
                     key={property.id}
+                    freeLaunch={freeLaunch}
                     property={property}
                     isPremium={false}
                     daysRemaining={getDaysRemaining(property.featured_until)}
@@ -199,6 +208,7 @@ export default async function FeaturedListingsPage() {
                 {nonFeaturedProperties.map((property: any) => (
                   <PropertyListItem
                     key={property.id}
+                    freeLaunch={freeLaunch}
                     property={property}
                     isPremium={false}
                     daysRemaining={0}
@@ -236,11 +246,13 @@ export default async function FeaturedListingsPage() {
 function PropertyListItem({
   property,
   isPremium,
-  daysRemaining
+  daysRemaining,
+  freeLaunch
 }: {
   property: any
   isPremium: boolean
   daysRemaining: number
+  freeLaunch: boolean
 }) {
   const isFeatured = daysRemaining > 0
 
@@ -329,6 +341,7 @@ function PropertyListItem({
           propertyId={property.id}
           currentlyFeatured={isFeatured}
           featuredUntil={property.featured_until}
+          freeLaunch={freeLaunch}
         />
         <Link href={`/properties/${property.id}`} className="flex-1 md:flex-initial">
           <Button variant="outline" className="w-full">

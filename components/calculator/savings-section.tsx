@@ -5,7 +5,7 @@ import { SavingsCalculator } from "@/components/calculator/savings-calculator"
 import { LottiePlayer } from "@/components/ui/lottie-player"
 import piggyBankAnimation from "@/public/piggy-bank.json"
 
-export function SavingsSection() {
+export function SavingsSection({ freeLaunch = false }: { freeLaunch?: boolean }) {
   return (
     <section className="py-24 bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 relative overflow-hidden">
       {/* Decorative elements */}
@@ -36,7 +36,7 @@ export function SavingsSection() {
           <div className="w-full max-w-2xl">
             <Card className="border-2 shadow-2xl bg-background/80 backdrop-blur">
               <CardContent className="p-8">
-                <SavingsCalculator />
+                <SavingsCalculator freeLaunch={freeLaunch} />
               </CardContent>
             </Card>
           </div>

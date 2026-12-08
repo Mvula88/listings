@@ -57,6 +57,9 @@ const DEFAULT_VALUES: Record<string, any> = {
   require_lawyer_verification: true,
 
   // Payment
+  // Free launch: no platform fee on new deals and no paid boosts.
+  // Defaults to on, so the site stays free if the setting can't be read.
+  free_launch_mode: true,
   success_fee_buyer_percent: 0.5,
   success_fee_seller_percent: 0.5,
   premium_listing_price: 500,
@@ -236,6 +239,14 @@ export async function isMaintenanceMode(): Promise<boolean> {
 export async function isFeatureEnabled(feature: 'referrals' | 'premium_listings' | 'sms_notifications'): Promise<boolean> {
   const key = `enable_${feature}`
   return getSetting<boolean>(key)
+}
+
+/**
+ * Check if the free launch period is on (no platform fees, no paid boosts).
+ * The database applies the same switch when it sets a new deal's fee.
+ */
+export async function isFreeLaunch(): Promise<boolean> {
+  return getSetting<boolean>('free_launch_mode')
 }
 
 /**

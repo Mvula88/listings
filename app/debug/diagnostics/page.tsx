@@ -33,9 +33,9 @@ export default function DiagnosticsPage() {
 
     addResult({
       category: 'Environment',
-      status: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'pass' : 'fail',
+      status: (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ? 'pass' : 'fail',
       message: 'Supabase Anon Key',
-      details: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Configured' : 'Missing NEXT_PUBLIC_SUPABASE_ANON_KEY'
+      details: (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ? 'Configured' : 'Missing NEXT_PUBLIC_SUPABASE_ANON_KEY'
     })
 
     addResult({

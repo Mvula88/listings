@@ -8,13 +8,13 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { calculateSavings, formatSavingsDisplay } from '@/lib/utils/savings-calculator'
 import { TrendingDown, DollarSign, CheckCircle } from 'lucide-react'
 
-export function SavingsCalculator() {
+export function SavingsCalculator({ freeLaunch = false }: { freeLaunch?: boolean }) {
   const [propertyValue, setPropertyValue] = useState('')
   const [country, setCountry] = useState('ZA')
   
   const numericValue = parseFloat(propertyValue.replace(/[^\d.]/g, '')) || 0
   const currency = country === 'NA' ? 'NAD' : 'ZAR'
-  const savings = calculateSavings(numericValue, country, currency)
+  const savings = calculateSavings(numericValue, country, currency, freeLaunch)
   const formatted = formatSavingsDisplay(savings)
   
   const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,10 +94,12 @@ export function SavingsCalculator() {
                 <div className="space-y-2">
                   <div className="flex justify-between font-semibold text-primary pt-2">
                     <span>Platform Fee</span>
-                    <span className="text-2xl">{formatted.platformFee}</span>
+                    <span className="text-2xl">{freeLaunch ? 'FREE' : formatted.platformFee}</span>
                   </div>
                   <p className="text-xs text-muted-foreground pt-2 border-t">
-                    * Collected by lawyer at closing. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.
+                    {freeLaunch
+                      ? '* No platform fee during our launch. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'
+                      : '* Collected by lawyer at closing. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'}
                   </p>
                 </div>
               </div>
@@ -113,17 +115,19 @@ export function SavingsCalculator() {
                 {formatted.totalSavings}
               </p>
               <p className="text-sm text-muted-foreground">
-                That's {formatted.savingsPercentage} less than traditional agent fees!
+                {freeLaunch
+                  ? 'You keep the entire agent commission while PropLinka is free.'
+                  : `That's ${formatted.savingsPercentage} less than traditional agent fees!`}
               </p>
             </div>
             
             {/* Additional Info */}
             <div className="text-sm text-muted-foreground space-y-1">
               <p>✓ Free to list properties - no upfront costs</p>
-              <p>✓ Platform fee collected by lawyer at closing</p>
+              <p>{freeLaunch ? '✓ No platform fee during our launch' : '✓ Platform fee collected by lawyer at closing'}</p>
               <p>✓ Lawyer fees (~R15K-R40K) same as traditional model</p>
               <p>✓ Direct communication with buyers/sellers</p>
-              <p>✓ Only pay when transaction completes successfully</p>
+              {!freeLaunch && <p>✓ Only pay when transaction completes successfully</p>}
             </div>
           </>
         )}

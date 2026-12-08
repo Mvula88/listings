@@ -6,7 +6,7 @@ import { formatPrice } from '@/lib/utils/format'
 
 const PLATFORM_NAME = 'PropLinka'
 const PLATFORM_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://proplinka.com'
-// const PLATFORM_LOGO = `${PLATFORM_URL}/logo.png`
+// const PLATFORM_LOGO = `${PLATFORM_URL}/proplinka-logo.png`
 const FROM_EMAIL = 'support@proplinka.com'
 
 // Base email layout

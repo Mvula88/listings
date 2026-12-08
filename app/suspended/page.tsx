@@ -59,10 +59,10 @@ export default function SuspendedPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/30 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-page p-4">
       <div className="mb-8">
         <Image
-          src="/logo.png"
+          src="/proplinka-logo.png"
           alt="PropLinka"
           width={180}
           height={50}

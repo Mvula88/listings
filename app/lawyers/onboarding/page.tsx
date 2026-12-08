@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useFreeLaunch } from '@/lib/hooks/use-free-launch'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -43,6 +44,7 @@ interface UploadedFile {
 
 export default function LawyerOnboardingPage() {
   const [step, setStep] = useState(1)
+  const freeLaunch = useFreeLaunch()
   const [loading, setLoading] = useState(false)
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -565,6 +567,13 @@ export default function LawyerOnboardingPage() {
               <p className="text-sm text-muted-foreground mb-2">
                 PropLinka pays you a 10% commission on every platform fee collected. Choose how you'd like to receive your commission:
               </p>
+              {freeLaunch && (
+                <p className="text-sm rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
+                  During our launch PropLinka charges no platform fee, so there is nothing to collect or remit and no
+                  commission yet. You still get client leads for free. Commission starts once fees are introduced,
+                  which we will announce in advance.
+                </p>
+              )}
               <div className="bg-primary/10 rounded-lg p-4 mb-4">
                 <p className="text-sm font-semibold mb-2">How It Works:</p>
                 <ul className="text-sm text-muted-foreground space-y-1">

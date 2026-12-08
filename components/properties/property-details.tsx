@@ -20,9 +20,10 @@ import { formatPrice, formatDate } from '@/lib/utils/format'
 
 interface PropertyDetailsProps {
   property: any
+  freeLaunch?: boolean
 }
 
-export function PropertyDetails({ property }: PropertyDetailsProps) {
+export function PropertyDetails({ property, freeLaunch = false }: PropertyDetailsProps) {
   const currency = property.country?.currency || 'ZAR'
   const currencySymbol = property.country?.currency_symbol || 'R'
 
@@ -184,7 +185,7 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
       )}
 
       {/* Why PropLinka - Redesigned */}
-      <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20 overflow-hidden">
+      <Card className="bg-brand-50 border-brand-200 shadow-none overflow-hidden">
         <CardContent className="p-6 relative">
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative">
@@ -213,7 +214,7 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
               <BenefitItem
                 icon={CheckCircle}
                 title="Secure Process"
-                description="Pay platform fee only when transaction completes"
+                description={freeLaunch ? 'No PropLinka fee during our launch' : 'Pay platform fee only when transaction completes'}
               />
             </div>
           </div>

@@ -2,57 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Look and feel follows NamBuyer: warm off-white page, dark navy headings,
+   one green for buttons and links, flat white cards with thin borders. */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71% 4%;
+    --background: 40 22% 95%;        /* #f5f3ef warm off-white */
+    --foreground: 24 10% 10%;        /* body text, near black */
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
+    --card-foreground: 24 10% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
-    --primary: 217 91% 60%;
+    --popover-foreground: 24 10% 10%;
+    --primary: 142 72% 29%;          /* #15803d PropLinka green */
     --primary-foreground: 0 0% 100%;
-    --secondary: 142 76% 36%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
-    --accent: 142 76% 36%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --secondary: 140 40% 93%;        /* pale green */
+    --secondary-foreground: 142 72% 22%;
+    --muted: 40 12% 92%;
+    --muted-foreground: 25 6% 38%;
+    --accent: 140 40% 93%;
+    --accent-foreground: 142 72% 22%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    --border: 30 8% 88%;
+    --input: 30 8% 84%;
+    --ring: 142 72% 29%;
     --radius: 0.75rem;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
-    --success: 142 76% 36%;
+    --success: 142 72% 29%;
     --success-foreground: 0 0% 100%;
   }
 
   .dark {
-    --background: 224 71% 4%;
+    --background: 212 61% 7%;
     --foreground: 0 0% 95%;
-    --card: 224 71% 4%;
+    --card: 212 50% 10%;
     --card-foreground: 0 0% 95%;
-    --popover: 224 71% 4%;
+    --popover: 212 50% 10%;
     --popover-foreground: 0 0% 95%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 224 71% 4%;
-    --secondary: 142 76% 36%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 223 47% 11%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 142 76% 36%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62% 30%;
+    --primary: 142 60% 45%;
+    --primary-foreground: 212 61% 7%;
+    --secondary: 142 30% 18%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 212 40% 14%;
+    --muted-foreground: 30 8% 65%;
+    --accent: 142 30% 18%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 0 62% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 216 32% 17%;
-    --input: 216 32% 17%;
-    --ring: 217 91% 60%;
+    --border: 212 30% 18%;
+    --input: 212 30% 18%;
+    --ring: 142 60% 45%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
-    --success: 142 76% 36%;
+    --success: 142 60% 45%;
     --success-foreground: 0 0% 100%;
   }
 }
@@ -61,25 +63,45 @@
   * {
     border-color: hsl(var(--border));
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground;
   }
+  /* Headings use the semi-condensed cut */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-barlow), system-ui, sans-serif;
+    letter-spacing: -0.005em;
+  }
+
+  /* Phones: iPhones zoom in when a field's text is under 16px. Keep it at 16px. */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
 }
 
+/* Older class names, kept so existing pages still work, now flat colours */
 @layer utilities {
   .gradient-primary {
-    @apply bg-gradient-to-r from-blue-500 to-cyan-400;
+    @apply bg-brand-600;
   }
-  
+
   .gradient-secondary {
-    @apply bg-gradient-to-r from-green-500 to-emerald-400;
+    @apply bg-brand-500;
   }
-  
+
   .gradient-hero {
-    @apply bg-gradient-to-br from-blue-50 via-white to-cyan-50;
+    @apply bg-page;
   }
-  
+
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500;
+    @apply text-brand-600;
   }
 }

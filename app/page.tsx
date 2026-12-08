@@ -1,468 +1,270 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, Home, Users, DollarSign, Shield, TrendingDown, CheckCircle } from "lucide-react"
+import { ArrowRight, FileCheck2, MessageSquare, Scale, Tag, Users } from "lucide-react"
 import { getFeaturedProperties } from "@/lib/data/properties"
-import { FadeIn } from "@/components/ui/fade-in"
+import { withSampleFallback } from "@/lib/data/sample-properties"
+import { AuthHeaderServer } from "@/components/layout/auth-header-server"
+import { PageFooter } from "@/components/layout/page-footer"
 import { ScrollToTop } from "@/components/ui/scroll-to-top"
-import { SavingsSection } from "@/components/calculator/savings-section"
-import { FAQSection } from "@/components/faq/faq-section"
-import { PublicNav } from "@/components/layout/public-nav"
 import { PropertyCard } from "@/components/properties/property-card"
+import { HeroSearch } from "@/components/home/hero-search"
+import { propertyTypes } from "@/lib/property-types"
+import { isFreeLaunch } from "@/lib/settings"
+
+// Only claims that are true today: listings are moderated before they go live,
+// buyers message sellers on PropLinka, and lawyers are verified before they can join.
+const trustPoints = [
+  { icon: FileCheck2, title: "Every listing reviewed", text: "Our team checks each listing before it goes live." },
+  { icon: MessageSquare, title: "Talk to the owner directly", text: "Buyers and sellers message each other on PropLinka." },
+  { icon: Scale, title: "Verified lawyers", text: "A verified conveyancer handles the contract and transfer." },
+]
+
+const steps = [
+  {
+    title: "List your property",
+    text: "Add photos, the price and the details. It takes a few minutes and our team checks it before it goes live.",
+  },
+  {
+    title: "Buyers contact you",
+    text: "Interested buyers message you, ask for a viewing or make an offer. You stay in control of the price.",
+  },
+  {
+    title: "A lawyer does the transfer",
+    text: "Once you agree a price, a verified conveyancer drafts the contract and registers the transfer.",
+  },
+]
 
 export default async function HomePage() {
-  // Fetch real featured properties from Supabase
-  const featuredListings = await getFeaturedProperties(8)
+  const [realListings, freeLaunch] = await Promise.all([getFeaturedProperties(8), isFreeLaunch()])
+  // Local preview only: sample listings when the database has none
+  const { listings, isSample } = withSampleFallback(realListings)
+
+  const faqs = [
+    {
+      q: "Is it free to list my property?",
+      a: freeLaunch
+        ? "Yes. Listing is free, and during our launch there is no PropLinka fee when your property sells either. You only pay your own lawyer's conveyancing fees, as in any property sale."
+        : "Yes, listing is free. When your property sells, a one-off platform fee is collected by the lawyer at closing. It is far less than an estate agent's commission.",
+    },
+    {
+      q: "Why sell without an estate agent?",
+      a: "Agents usually charge 5-6% of the price. On a N$1,000,000 property that is N$50,000-N$60,000. With PropLinka you deal with buyers yourself and keep that money.",
+    },
+    {
+      q: "Who handles the legal side?",
+      a: "A verified conveyancing lawyer. Buyer and seller each choose one on PropLinka, and they draft the contract and register the transfer, exactly as in a traditional sale.",
+    },
+    {
+      q: "Does PropLinka inspect the properties?",
+      a: "No. Our team reviews every listing, but we don't inspect the property itself. Always view a property before you sign anything or pay.",
+    },
+    {
+      q: "What kind of property can I list?",
+      a: "Houses, apartments, townhouses, land and plots, farms and commercial property.",
+    },
+  ]
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Sticky Navigation */}
-      <PublicNav />
+    <div className="min-h-screen bg-page">
+      <AuthHeaderServer />
 
-      {/* Hero Section - Find Your Dream Property */}
+      {/* Hero: kept short so the first row of listings shows without scrolling */}
       <section className="relative overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <Image
-            src="/hero-bg.jpg"
-            alt="Modern luxury home"
-            fill
-            className="object-cover"
-            priority
-          />
-          {/* Deep blue overlay that matches brand colors */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-950/90 via-blue-900/85 to-slate-900/90" />
-          {/* Subtle warm accent for depth */}
-          <div className="absolute inset-0 bg-gradient-to-t from-amber-900/10 via-transparent to-transparent" />
-          {/* Light shimmer effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-blue-400/5 to-white/5" />
+        {/* Photo on the right, fading into the page on its left edge */}
+        <div className="hidden lg:block absolute top-0 right-0 w-[50%] max-w-[860px] h-[290px]">
+          <Image src="/hero-home.jpg" alt="" fill priority sizes="50vw" className="object-cover" />
+          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-page to-transparent" />
         </div>
 
-        <div className="container mx-auto px-4 relative z-10 pt-8 md:pt-10 pb-6">
-          <div className="max-w-4xl mx-auto">
-            {/* Main Headline */}
-            <FadeIn direction="down" duration={0.8}>
-              <h1 className="text-2xl md:text-3xl font-bold text-white text-center mb-2 font-[family-name:var(--font-poppins)]">
-                Sell your home <span className="bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">directly</span>. Let lawyers handle the deal.
-              </h1>
-              <p className="text-sm md:text-base text-white/90 text-center mb-3 max-w-3xl mx-auto font-[family-name:var(--font-poppins)]">
-                PropLinka connects you with real buyers and vetted property lawyers in one place.
-                No estate agents, no hidden commissions — just a clean, legal sale from listing to transfer.
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-xl pt-6 pb-5 sm:pt-8 sm:pb-6 lg:pt-5 lg:pb-6 lg:min-h-[290px] lg:flex lg:flex-col lg:justify-center">
+            {freeLaunch && (
+              <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded bg-fresh-300 px-2.5 py-1 text-[13px] font-semibold text-brand-900">
+                <Tag className="w-3.5 h-3.5" aria-hidden />
+                Launch offer: 100% free
               </p>
-            </FadeIn>
-          </div>
-        </div>
+            )}
+            <h1 className="text-[clamp(2.2rem,10vw,2.6rem)] leading-[1.04] sm:text-[2.9rem] font-bold text-ink">
+              Sell your property
+              <br />
+              <span className="relative inline-block text-brand-600">
+                without an agent.
+                <svg
+                  className="absolute left-[45%] -bottom-2.5 w-[52%] h-3.5 text-brand-600"
+                  viewBox="0 0 200 16"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden
+                >
+                  <path d="M2 13 C 60 3, 140 1, 198 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
 
+            <p className="mt-5 max-w-lg text-[17px] text-ink/85 leading-relaxed">
+              Buyers and sellers deal directly, and a verified lawyer handles the transfer. No estate agent, no
+              commission.
+            </p>
+            <Link
+              href="/register?type=seller"
+              className="mt-2 inline-flex items-center gap-1.5 py-1 text-[15px] font-semibold text-brand-700 hover:text-brand-800"
+            >
+              Selling? List it free <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Phones and tablets: photo under the text, edge to edge */}
+          <div className="lg:hidden relative aspect-[5/2] mb-4 -mx-4 sm:-mx-6">
+            <Image src="/hero-home.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          </div>
+
+          <HeroSearch />
+        </div>
       </section>
 
-      {/* Featured Listings */}
-      <section className="py-12 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
-              <div>
-                <h2 className="text-3xl md:text-4xl font-bold mb-2">Featured Properties</h2>
-                <p className="text-muted-foreground">Discover homes directly from owners - no agent fees</p>
-              </div>
-              <Link href="/browse">
-                <Button variant="outline" className="group transition-all hover:shadow-lg">
-                  View All Properties
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
+      {/* Latest properties */}
+      <section className="pt-7 pb-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Latest properties</h2>
+            {/* Property types, on the same line as the heading on wide screens */}
+            <div className="order-3 w-full lg:order-none lg:w-auto lg:flex-1 flex flex-wrap gap-2">
+              {propertyTypes.map((t) => (
+                <Link
+                  key={t.value}
+                  href={`/browse?type=${t.value}`}
+                  className="rounded-full border border-stone-300 bg-white px-3 py-1 text-sm font-medium text-stone-700 hover:border-brand-600 hover:text-brand-700 transition-colors"
+                >
+                  {t.label}
+                </Link>
+              ))}
             </div>
-          </FadeIn>
+            <Link
+              href="/browse"
+              className="ml-auto text-brand-600 hover:text-brand-700 font-semibold shrink-0 inline-flex items-center gap-1"
+            >
+              See all <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-          {featuredListings.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredListings.map((listing, index) => (
-                <FadeIn key={listing.id} delay={index * 0.1}>
-                  <PropertyCard property={listing as any} showSavings={false} />
-                </FadeIn>
+          {listings.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {listings.map((listing) => (
+                <PropertyCard key={listing.id} property={listing as any} showSavings={false} />
               ))}
             </div>
           ) : (
-            <FadeIn>
-              <div className="text-center py-16">
-                <Home className="h-16 w-16 text-muted-foreground/50 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">No featured properties yet</h3>
-                <p className="text-muted-foreground mb-6">
-                  Be the first to list your property and reach buyers directly
-                </p>
-                <Link href="/register">
-                  <Button size="lg">
-                    List Your Property
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
-            </FadeIn>
+            <div className="rounded-xl border border-dashed border-stone-300 py-16 text-center text-stone-500">
+              No properties listed yet.{" "}
+              <Link href="/register?type=seller" className="font-semibold text-brand-700 hover:text-brand-800">
+                Be the first
+              </Link>
+              .
+            </div>
+          )}
+
+          {isSample && (
+            <p className="mt-4 text-sm text-amber-800">
+              Sample listings: shown only on your computer while there are no real listings. Visitors never see these.
+            </p>
           )}
         </div>
       </section>
 
-      {/* How It Works - Modern Design */}
-      <section className="py-20 bg-gradient-to-b from-background via-muted/20 to-background relative overflow-hidden">
-        {/* Decorative background elements */}
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">How PropLinka Works</h2>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                From listing to transfer, all in one place. We remove agents from the middle and bring lawyers into the centre.
+      {/* Why PropLinka: the trust points, now under the listings */}
+      <section className="border-t border-stone-200 bg-white">
+        <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
+          {trustPoints.map(({ icon: Icon, title, text }) => (
+            <li key={title}>
+              <p className="flex items-center gap-2 font-semibold text-ink leading-tight">
+                <Icon className="w-[18px] h-[18px] shrink-0 text-brand-600" strokeWidth={2} aria-hidden />
+                {title}
               </p>
-            </div>
-          </FadeIn>
+              <p className="text-sm text-stone-600 mt-1">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <div className="grid md:grid-cols-3 gap-8 lg:gap-12 max-w-6xl mx-auto">
-            <FadeIn delay={0.1}>
-              <Card className="relative group hover:shadow-2xl transition-all duration-500 border-2 hover:border-primary/50 h-full bg-background/50 backdrop-blur overflow-hidden">
-                {/* Step number badge */}
-                <div className="absolute -top-4 -right-4 w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                  <span className="text-4xl font-bold text-primary/30">1</span>
-                </div>
-
-                <CardContent className="p-6 pt-8">
-                  <div className="relative mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-primary via-primary/90 to-primary/80 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-primary/25 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                      <Home className="h-8 w-8 text-primary-foreground" />
-                    </div>
-                  </div>
-
-                  <h3 className="font-bold text-xl mb-3 text-center">List your property in minutes</h3>
-                  <p className="text-sm text-muted-foreground text-center leading-relaxed">
-                    Add photos, price, and key details. Choose if you want "lawyer from day one" or only once you have a serious buyer. No long-term lock-in.
-                  </p>
-                </CardContent>
-
-                {/* Arrow connector for desktop */}
-                <div className="hidden md:block absolute top-1/2 -right-10 transform -translate-y-1/2 z-10">
-                  <ArrowRight className="h-6 w-6 text-primary/40" />
-                </div>
-              </Card>
-            </FadeIn>
-
-            <FadeIn delay={0.2}>
-              <Card className="relative group hover:shadow-2xl transition-all duration-500 border-2 hover:border-primary/50 h-full bg-background/50 backdrop-blur overflow-hidden">
-                {/* Step number badge */}
-                <div className="absolute -top-4 -right-4 w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                  <span className="text-4xl font-bold text-primary/30">2</span>
-                </div>
-
-                <CardContent className="p-6 pt-8">
-                  <div className="relative mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-primary via-primary/90 to-primary/80 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-primary/25 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                      <Users className="h-8 w-8 text-primary-foreground" />
-                    </div>
-                  </div>
-
-                  <h3 className="font-bold text-xl mb-3 text-center">Connect with direct buyers</h3>
-                  <p className="text-sm text-muted-foreground text-center leading-relaxed">
-                    Buyers contact you securely through PropLinka. You stay in control of viewings, negotiations and final price — we just make the process safe.
-                  </p>
-                </CardContent>
-
-                {/* Arrow connector for desktop */}
-                <div className="hidden md:block absolute top-1/2 -right-10 transform -translate-y-1/2 z-10">
-                  <ArrowRight className="h-6 w-6 text-primary/40" />
-                </div>
-              </Card>
-            </FadeIn>
-
-            <FadeIn delay={0.3}>
-              <Card className="relative group hover:shadow-2xl transition-all duration-500 border-2 hover:border-primary/50 h-full bg-background/50 backdrop-blur overflow-hidden">
-                {/* Step number badge */}
-                <div className="absolute -top-4 -right-4 w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                  <span className="text-4xl font-bold text-primary/30">3</span>
-                </div>
-
-                <CardContent className="p-6 pt-8">
-                  <div className="relative mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-green-500 via-green-600 to-green-700 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-green-500/25 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                      <Shield className="h-8 w-8 text-white" />
-                    </div>
-                  </div>
-
-                  <h3 className="font-bold text-xl mb-3 text-center">Lawyers close the deal</h3>
-                  <p className="text-sm text-muted-foreground text-center leading-relaxed">
-                    Once you and the buyer agree on a price, a vetted property lawyer steps in: drafting contracts, doing checks, and handling transfer until the property is lodged.
-                  </p>
-                </CardContent>
-              </Card>
-            </FadeIn>
+      {/* Sellers */}
+      <section className="bg-brand-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+          <div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-white">Got a property to sell?</h2>
+            <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
+              A house, a plot, a farm or a shop. List it in a few minutes, talk to buyers yourself and keep the
+              agent&apos;s commission.
+            </p>
+            <Link
+              href="/register?type=seller"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
+            >
+              List my property free <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-
-          {/* Call to action */}
-          <FadeIn delay={0.5}>
-            <div className="text-center mt-16">
-              <Link href="/how-it-works">
-                <Button size="lg" variant="outline" className="group">
-                  See Detailed Process
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-            </div>
-          </FadeIn>
+          <ul className="space-y-4">
+            {[
+              { icon: Tag, text: freeLaunch ? "No fees at all during our launch" : "Free to list" },
+              { icon: Users, text: "Buyers contact you directly" },
+              { icon: Scale, text: "A verified lawyer handles the transfer" },
+            ].map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-[17px] font-medium">
+                <Icon className="w-[18px] h-[18px] shrink-0 text-fresh-300" strokeWidth={2} aria-hidden />
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Interactive Savings Calculator with Lottie Animations */}
-      <SavingsSection />
-
-      {/* Why PropLinka - Modern Design */}
-      <section className="py-24 relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-muted/10 to-background" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
-
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <div className="text-center mb-16">
-              {/* No Agents Badge */}
-              <div className="flex justify-center mb-4">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 rounded-full border border-emerald-500/20">
-                  <span className="px-2 py-0.5 bg-emerald-500/20 rounded-full text-emerald-600 text-xs font-semibold uppercase tracking-wider">
-                    No Agents
-                  </span>
-                  <span className="text-sm text-muted-foreground">Sell your home with lawyers, not middlemen</span>
-                </div>
-              </div>
-
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">Why PropLinka</h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Built for owners and property lawyers
-              </p>
-              <p className="text-sm text-muted-foreground max-w-3xl mx-auto mt-2">
-                The platform keeps deals transparent, documents organised, and everyone on the same page.
-              </p>
-
-              {/* Benefit Pills */}
-              <div className="flex flex-wrap justify-center gap-3 mt-6">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                  Keep more from your sale price
-                </div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                  Contracts drafted by real lawyers
-                </div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                  Transparent fees, fixed upfront
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {/* For Home Owners */}
-            <FadeIn delay={0.1} className="h-full">
-              <Card className="relative group hover:shadow-2xl transition-all duration-500 border-2 hover:border-primary/50 h-full flex flex-col overflow-hidden bg-gradient-to-br from-background to-primary/5">
-                {/* Decorative corner accent */}
-                <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-bl-full" />
-
-                <CardHeader className="relative z-10">
-                  <div className="w-16 h-16 bg-gradient-to-br from-primary via-primary/90 to-primary/80 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-primary/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                    <Home className="h-8 w-8 text-primary-foreground" />
-                  </div>
-                  <CardTitle className="text-2xl mb-2">For Home Owners</CardTitle>
-                  <p className="text-lg text-muted-foreground font-semibold">Sell without agents. Keep more.</p>
-                </CardHeader>
-                <CardContent className="flex-1 relative z-10">
-                  <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span>No estate agent commissions eating your sale price</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Choose your own selling price and negotiate directly</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Clear visibility: offer, documents, and transfer stage in one dashboard</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Fixed legal fees shown before you accept a lawyer</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Support from humans if you get stuck in the process</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </FadeIn>
-
-            {/* For Property Lawyers */}
-            <FadeIn delay={0.2} className="h-full">
-              <Card className="relative group hover:shadow-2xl transition-all duration-500 border-2 hover:border-primary/50 h-full flex flex-col overflow-hidden bg-gradient-to-br from-background to-emerald-500/5">
-                {/* Decorative corner accent */}
-                <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-bl-full" />
-
-                <CardHeader className="relative z-10">
-                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                    <Shield className="h-8 w-8 text-white" />
-                  </div>
-                  <CardTitle className="text-2xl mb-2">For Property Lawyers</CardTitle>
-                  <p className="text-lg text-muted-foreground font-semibold">Quality matters, not cold calling.</p>
-                </CardHeader>
-                <CardContent className="flex-1 relative z-10">
-                  <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span>Receive pre-qualified, serious property deals from owners</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span>Set your own fixed fee packs for different property values</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span>Secure document uploads and digital signatures built-in</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span>Automatic status updates to keep both parties informed</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span>Grow your practice with transparent, digital-first workflows</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </FadeIn>
+      {/* How it works */}
+      <section className="py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">How it works</h2>
+            <Link
+              href="/how-it-works"
+              className="text-brand-600 hover:text-brand-700 font-semibold shrink-0 inline-flex items-center gap-1"
+            >
+              More detail <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
+          <ol className="grid gap-5 md:grid-cols-3">
+            {steps.map((step, i) => (
+              <li key={step.title} className="rounded-xl border border-stone-200 bg-white p-6">
+                <span className="font-display text-3xl font-bold text-brand-600">{i + 1}</span>
+                <h3 className="mt-2 text-xl font-bold text-ink">{step.title}</h3>
+                <p className="mt-2 text-stone-600 leading-relaxed">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* FAQ Section with Lottie Animation */}
-      <FAQSection />
-
-      {/* Modern CTA Section */}
-      <section className="py-24 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              {/* Badge */}
-              <div className="inline-flex items-center justify-center px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full mb-8">
-                <TrendingDown className="h-4 w-4 mr-2" />
-                <span className="text-sm font-medium">Start Saving Today</span>
-              </div>
-
-              {/* Headline */}
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                Ready to Save on Your{' '}
-                <span className="bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-400 bg-clip-text text-transparent">
-                  Next Property?
-                </span>
-              </h2>
-
-              {/* Subheadline */}
-              <p className="text-xl md:text-2xl mb-12 opacity-95 max-w-3xl mx-auto font-light">
-                Join thousands who are buying and selling smarter with PropLinka
-              </p>
-            </div>
-          </FadeIn>
-
-          {/* CTA Buttons */}
-          <FadeIn delay={0.2}>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Link href="/register">
-                <Button
-                  size="lg"
-                  className="group w-full sm:w-auto px-8 py-6 text-lg font-semibold bg-white text-blue-700 hover:bg-blue-50 shadow-2xl shadow-black/20 transition-all hover:scale-105"
-                >
-                  Get Started Free
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
-              <Link href="/how-it-works">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full sm:w-auto px-8 py-6 text-lg font-semibold bg-white/10 backdrop-blur-sm border-2 border-white/40 text-white hover:bg-white hover:text-blue-700 transition-all hover:scale-105"
-                >
-                  Learn More
-                </Button>
-              </Link>
-            </div>
-          </FadeIn>
-
-          {/* Trust indicators */}
-          <FadeIn delay={0.4}>
-            <div className="flex flex-wrap items-center justify-center gap-8 text-white/90">
-              <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5" />
-                <span className="text-sm font-medium">Secure & Verified</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                <span className="text-sm font-medium">Trusted by Thousands</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
-                <span className="text-sm font-medium">No Hidden Fees</span>
-              </div>
-            </div>
-          </FadeIn>
+      {/* Questions */}
+      <section id="help" className="scroll-mt-20 py-20 bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight text-center">Questions?</h2>
+          <div className="mt-10 divide-y divide-stone-200 border-y border-stone-200">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-5">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-ink">
+                  {f.q}
+                  <span className="text-brand-600 text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p className="mt-3 text-stone-600">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-8 text-center">
+            <Link href="/faq" className="font-semibold text-brand-700 hover:text-brand-800">
+              See all questions
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="font-bold mb-4">PropLinka</h3>
-              <p className="text-sm text-muted-foreground">
-                Linking buyers and sellers directly in Namibia and South Africa.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4">For Buyers</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/browse" className="hover:text-primary">Browse Properties</Link></li>
-                <li><Link href="/how-it-works" className="hover:text-primary">How It Works</Link></li>
-                <li><Link href="/lawyers" className="hover:text-primary">Find Lawyers</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4">For Sellers</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/list" className="hover:text-primary">List Property</Link></li>
-                <li><Link href="/pricing" className="hover:text-primary">Pricing</Link></li>
-                <li><Link href="/faq" className="hover:text-primary">FAQ</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/about" className="hover:text-primary">About Us</Link></li>
-                <li><Link href="/contact" className="hover:text-primary">Contact</Link></li>
-                <li><Link href="/terms" className="hover:text-primary">Terms & Privacy</Link></li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-            © 2025 PropLinka. All rights reserved.
-          </div>
-        </div>
-      </footer>
-
-      {/* Scroll to Top Button */}
+      <PageFooter />
       <ScrollToTop />
     </div>
   )

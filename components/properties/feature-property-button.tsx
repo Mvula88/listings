@@ -20,16 +20,21 @@ interface FeaturePropertyButtonProps {
   propertyId: string
   currentlyFeatured?: boolean
   featuredUntil?: string
+  /** Paid boosts are switched off during the free launch */
+  freeLaunch?: boolean
 }
 
 export function FeaturePropertyButton({
   propertyId,
   currentlyFeatured = false,
-  featuredUntil
+  featuredUntil,
+  freeLaunch = false
 }: FeaturePropertyButtonProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState<string | null>(null)
   const router = useRouter()
+
+  if (freeLaunch) return null
 
   const plans = [
     {

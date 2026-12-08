@@ -189,7 +189,7 @@ export function generateOrganizationStructuredData() {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
+    logo: `${SITE_URL}/proplinka-logo.png`,
     description: 'Commission-free real estate platform connecting buyers and sellers directly',
     sameAs: [
       'https://twitter.com/proplinka',

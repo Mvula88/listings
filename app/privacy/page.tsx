@@ -1,9 +1,10 @@
 // Privacy Policy Page
 
 import { Metadata } from 'next'
-import { Card } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { ScrollToTop } from '@/components/ui/scroll-to-top'
+import { AuthHeaderServer } from '@/components/layout/auth-header-server'
+import { PageFooter } from '@/components/layout/page-footer'
+import { PageIntro } from '@/components/layout/page-intro'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | PropLinka',
@@ -14,19 +15,14 @@ export default function PrivacyPolicyPage() {
   const lastUpdated = 'November 1, 2025'
 
   return (
-    <div className="container mx-auto py-12 max-w-4xl">
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="space-y-4">
-          <h1 className="text-4xl font-bold">Privacy Policy</h1>
-          <p className="text-muted-foreground">
-            Last updated: {lastUpdated}
-          </p>
-        </div>
+    <div className="min-h-screen flex flex-col bg-page">
+      <AuthHeaderServer />
 
-        <Separator />
+      <PageIntro title="Privacy Policy" text={`Last updated: ${lastUpdated}`} />
 
-        <Card className="p-8 prose prose-gray dark:prose-invert max-w-none">
+      <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        {/* TODO: replace placeholder contact details (privacy@ and support@proplinka.com are on a domain the owner no longer controls) */}
+        <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 space-y-8 text-stone-600 leading-relaxed [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-ink [&_h2]:tracking-tight [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ul]:mb-3 [&_strong]:text-ink [&_a]:text-brand-700">
           {/* Introduction */}
           <section>
             <h2>1. Introduction</h2>
@@ -261,10 +257,10 @@ export default function PrivacyPolicyPage() {
               <li>Other applicable local regulations</li>
             </ul>
           </section>
-        </Card>
+        </div>
       </div>
 
-      {/* Scroll to Top Button */}
+      <PageFooter />
       <ScrollToTop />
     </div>
   )

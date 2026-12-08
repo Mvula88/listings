@@ -1,397 +1,232 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Eye, Sliders, ShieldCheck, Home, Users, Scale, Briefcase, Globe, Heart, ArrowRight, Sparkles, CheckCircle } from "lucide-react"
+import { ArrowRight, Briefcase, CheckCircle, Eye, Home, Scale, ShieldCheck, Sliders, Users } from "lucide-react"
 import { AuthHeaderServer } from "@/components/layout/auth-header-server"
 import { PageFooter } from "@/components/layout/page-footer"
-import { FadeIn } from "@/components/ui/fade-in"
+import { PageIntro } from "@/components/layout/page-intro"
 import { ScrollToTop } from "@/components/ui/scroll-to-top"
-import { AboutAnimation } from "@/components/about/about-animation"
+
+const sectionHeading = "text-2xl sm:text-3xl font-bold text-ink tracking-tight"
+const container = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+const card = "rounded-xl border border-stone-200 bg-white p-6"
+
+const pieces = [
+  { icon: Home, title: "Verified property owners" },
+  { icon: Users, title: "Serious, real buyers" },
+  { icon: Scale, title: "Qualified property lawyers" },
+]
+
+const problems = [
+  { who: "Owners", text: "were afraid to sell alone because of the legal risk." },
+  { who: "Lawyers", text: "were disconnected from real buyers and sellers." },
+  { who: "Buyers", text: "were stuck behind gatekeeping and unclear processes." },
+]
+
+const solutions = ["Owners list freely", "Buyers connect directly", "Lawyers protect every deal"]
+
+const dealQualities = [
+  { icon: Eye, label: "Transparent" },
+  { icon: ShieldCheck, label: "Secure" },
+  { icon: Scale, label: "Lawyer-backed" },
+  { icon: Sliders, label: "Digitally tracked" },
+]
+
+const values = [
+  { icon: Eye, title: "Clarity", text: "Everything is visible, structured and honest." },
+  { icon: Sliders, title: "Control", text: "Owners stay in charge of their price, timeline and decision." },
+  { icon: ShieldCheck, title: "Trust", text: "Lawyers handle what matters most: your legal protection." },
+]
+
+const vision = [
+  "Selling property is not stressful",
+  "Lawyers are easy to reach",
+  "Property deals are transparent",
+  "Everyone has equal access to safe property transactions",
+]
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen bg-page">
       <AuthHeaderServer />
 
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary/10 via-primary/5 to-background overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
-        <div className="absolute top-10 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+      <PageIntro
+        title="About PropLinka"
+        text="We're not another property platform. PropLinka was built to fix a broken system."
+      />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-8">
-              <div className="flex-1 text-center md:text-left">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-6">
-                  <Heart className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">Our Story</span>
-                </div>
-                <h1 className="text-4xl md:text-5xl font-bold mb-4 font-[family-name:var(--font-poppins)]">
-                  About <span className="bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">PropLinka</span>
-                </h1>
-                <p className="text-xl text-primary font-semibold mb-4">
-                  We're not another property platform.
+      {/* The problem */}
+      <section className="py-14 sm:py-16">
+        <div className={container}>
+          <p className="max-w-3xl text-lg text-stone-600 leading-relaxed">
+            For too long, property owners have been pushed into expensive agent contracts just to sell their own
+            homes, losing control, transparency and a large part of their equity to commissions they didn&apos;t
+            choose.
+          </p>
+          <p className="mt-6 max-w-3xl text-xl font-semibold text-ink">
+            We built PropLinka so owners could sell directly, safely and legally.
+          </p>
+        </div>
+      </section>
+
+      {/* Mission */}
+      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
+        <div className={container}>
+          <h2 className={sectionHeading}>What we&apos;re building</h2>
+          <p className="mt-2 max-w-2xl text-stone-600">
+            Our mission is simple: give property owners full control of their sale while making the legal process
+            smooth and trustworthy. We bring three pieces of the property puzzle together in one place:
+          </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {pieces.map(({ icon: Icon, title }) => (
+              <div key={title} className={card}>
+                <span className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-brand-600" />
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-ink">{title}</h3>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 font-semibold text-ink">
+            No middlemen. No pressure. No hidden fees. Just clarity, protection and control.
+          </p>
+        </div>
+      </section>
+
+      {/* Why we exist */}
+      <section className="py-14 sm:py-16">
+        <div className={container}>
+          <h2 className={sectionHeading}>Why we exist</h2>
+          <p className="mt-2 text-stone-600">We saw the problem first-hand:</p>
+          <ul className="mt-6 grid gap-5 md:grid-cols-3">
+            {problems.map((p) => (
+              <li key={p.who} className={card}>
+                <p className="text-stone-600">
+                  <span className="font-semibold text-ink">{p.who}</span> {p.text}
                 </p>
-                <p className="text-lg text-muted-foreground">
-                  PropLinka was built to fix a broken system.
-                </p>
-              </div>
-              <div className="flex-shrink-0">
-                <AboutAnimation />
-              </div>
-            </div>
-          </FadeIn>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-stone-600">So we built a platform where:</p>
+          <ul className="mt-4 grid gap-3 md:grid-cols-3">
+            {solutions.map((s) => (
+              <li key={s} className="flex items-center gap-2 font-semibold text-ink">
+                <CheckCircle className="w-5 h-5 shrink-0 text-brand-600" />
+                {s}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Problem Statement */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-3xl mx-auto">
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                For too long, property owners have been forced into expensive agent contracts just to sell their own homes —
-                losing control, transparency, and large portions of their equity to commissions they didn't choose.
-              </p>
-              <p className="text-xl font-semibold mt-6 text-foreground">
-                We built PropLinka so owners could sell directly, safely, and legally.
-              </p>
-            </div>
-          </FadeIn>
+      {/* What makes us different */}
+      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
+        <div className={container}>
+          <h2 className={sectionHeading}>What makes us different</h2>
+          <div className="mt-6 max-w-3xl space-y-2 text-stone-600">
+            <p className="font-semibold text-ink">PropLinka is not an estate agency.</p>
+            <p>We don&apos;t take control of your property. We don&apos;t lock you into contracts.</p>
+            <p className="font-semibold text-brand-700">We are a legal-first property technology platform.</p>
+          </div>
+          <p className="mt-8 text-stone-600">Every deal is designed to be:</p>
+          <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+            {dealQualities.map(({ icon: Icon, label }) => (
+              <li key={label} className="rounded-xl border border-stone-200 bg-white p-4 flex items-center gap-3">
+                <Icon className="w-5 h-5 shrink-0 text-brand-600" />
+                <span className="font-medium text-ink">{label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Our Mission */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-4">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">Our Mission</span>
-                </div>
-                <h2 className="text-3xl font-bold mb-4">What We're Building</h2>
-                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Our mission is simple: Give property owners full control of their sale while making the legal process seamless and trustworthy.
-                </p>
+      {/* Values */}
+      <section className="py-14 sm:py-16">
+        <div className={container}>
+          <h2 className={sectionHeading}>Our values</h2>
+          <p className="mt-2 text-stone-600">At the core of PropLinka are three principles:</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {values.map(({ icon: Icon, title, text }) => (
+              <div key={title} className={card}>
+                <span className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-brand-600" />
+                </span>
+                <h3 className="mt-4 text-xl font-bold text-ink">{title}</h3>
+                <p className="mt-2 text-stone-600">{text}</p>
               </div>
-
-              <p className="text-center text-muted-foreground mb-8">
-                We connect three powerful pieces of the property puzzle in one place:
-              </p>
-
-              <div className="grid md:grid-cols-3 gap-6">
-                <Card className="text-center border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Home className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-lg font-semibold">Verified Property Owners</h3>
-                  </CardContent>
-                </Card>
-                <Card className="text-center border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Users className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-lg font-semibold">Serious, Real Buyers</h3>
-                  </CardContent>
-                </Card>
-                <Card className="text-center border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Scale className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-lg font-semibold">Qualified Property Lawyers</h3>
-                  </CardContent>
-                </Card>
-              </div>
-
-              <div className="mt-12 text-center">
-                <p className="text-lg font-medium text-foreground">No middlemen. No pressure. No hidden fees.</p>
-                <p className="text-xl font-bold text-primary mt-2">Just clarity, protection, and control.</p>
-              </div>
-            </div>
-          </FadeIn>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Why We Exist */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-8 text-center">Why We Exist</h2>
-
-              <p className="text-lg text-muted-foreground text-center mb-8">We saw the problem firsthand:</p>
-
-              <div className="grid md:grid-cols-3 gap-6 mb-12">
-                <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-6 border-2 border-red-200 dark:border-red-900">
-                  <p className="text-muted-foreground">
-                    Owners were <span className="font-semibold text-foreground">afraid to sell alone</span> because of legal risk.
-                  </p>
-                </div>
-                <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-6 border-2 border-red-200 dark:border-red-900">
-                  <p className="text-muted-foreground">
-                    Lawyers were <span className="font-semibold text-foreground">disconnected</span> from real buyers and sellers.
-                  </p>
-                </div>
-                <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-6 border-2 border-red-200 dark:border-red-900">
-                  <p className="text-muted-foreground">
-                    Buyers were <span className="font-semibold text-foreground">stuck behind gatekeeping</span> and unclear processes.
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-lg text-muted-foreground text-center mb-8">So we built a platform where:</p>
-
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-green-50 dark:bg-green-950/20 rounded-xl p-6 border-2 border-green-200 dark:border-green-900 text-center">
-                  <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                  <p className="font-semibold text-foreground">Owners list freely</p>
-                </div>
-                <div className="bg-green-50 dark:bg-green-950/20 rounded-xl p-6 border-2 border-green-200 dark:border-green-900 text-center">
-                  <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                  <p className="font-semibold text-foreground">Buyers connect directly</p>
-                </div>
-                <div className="bg-green-50 dark:bg-green-950/20 rounded-xl p-6 border-2 border-green-200 dark:border-green-900 text-center">
-                  <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                  <p className="font-semibold text-foreground">Lawyers protect every deal</p>
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* What Makes Us Different */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-8 text-center">What Makes Us Different</h2>
-
-              <Card className="border-2 shadow-lg mb-8">
-                <CardContent className="p-8">
-                  <p className="text-lg text-muted-foreground mb-4">
-                    <span className="font-bold text-foreground">PropLinka is not an estate agency.</span>
-                  </p>
-                  <p className="text-muted-foreground mb-2">We don't take control of your property.</p>
-                  <p className="text-muted-foreground mb-4">We don't lock you into contracts.</p>
-                  <p className="text-xl font-semibold text-primary">
-                    We are a legal-first property technology platform.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <p className="text-center text-muted-foreground mb-6">Every deal is designed to be:</p>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-4 text-center">
-                    <Eye className="h-8 w-8 text-primary mx-auto mb-2" />
-                    <p className="font-medium">Transparent</p>
-                  </CardContent>
-                </Card>
-                <Card className="border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-4 text-center">
-                    <ShieldCheck className="h-8 w-8 text-primary mx-auto mb-2" />
-                    <p className="font-medium">Secure</p>
-                  </CardContent>
-                </Card>
-                <Card className="border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-4 text-center">
-                    <Scale className="h-8 w-8 text-primary mx-auto mb-2" />
-                    <p className="font-medium">Lawyer-backed</p>
-                  </CardContent>
-                </Card>
-                <Card className="border-2 hover:border-primary/30 transition-all hover:shadow-lg">
-                  <CardContent className="p-4 text-center">
-                    <Sliders className="h-8 w-8 text-primary mx-auto mb-2" />
-                    <p className="font-medium">Digitally tracked</p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* Our Values */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold mb-4">Our Values</h2>
-                <p className="text-muted-foreground">At the core of PropLinka are three principles:</p>
-              </div>
-
-              <div className="grid md:grid-cols-3 gap-8">
-                <Card className="border-2 hover:border-primary/50 transition-all hover:shadow-xl">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
-                      <Eye className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Clarity</h3>
-                    <p className="text-muted-foreground">
-                      Everything is visible, structured, and honest
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="border-2 hover:border-primary/50 transition-all hover:shadow-xl">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
-                      <Sliders className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Control</h3>
-                    <p className="text-muted-foreground">
-                      Owners stay in charge of their price, timeline, and decision
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="border-2 hover:border-primary/50 transition-all hover:shadow-xl">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
-                      <ShieldCheck className="h-7 w-7 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Trust</h3>
-                    <p className="text-muted-foreground">
-                      Lawyers handle what matters most: your legal protection
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* For Lawyers */}
-      <section className="py-16 bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-background">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-3xl mx-auto text-center">
-              <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <Briefcase className="h-8 w-8 text-emerald-600" />
-              </div>
-              <h2 className="text-3xl font-bold mb-4">For Lawyers</h2>
-              <p className="text-lg text-muted-foreground mb-6">
-                We give property lawyers a better system:
-              </p>
-              <p className="text-lg text-foreground">
-                Rather than chasing clients, you receive real, ready property transactions through a clean,
-                professional platform — so you can focus on what you do best: <span className="font-semibold text-emerald-600">protecting people and closing deals</span>.
-              </p>
-              <div className="mt-8">
-                <Link href="/lawyers/onboarding">
-                  <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700">
-                    Join as a Conveyancer
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* For the Future */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Globe className="h-8 w-8 text-primary" />
-                </div>
-                <h2 className="text-3xl font-bold mb-4">For the Future</h2>
-                <p className="text-lg text-muted-foreground">
-                  PropLinka is not just about selling houses. We are building the infrastructure for
-                  <span className="font-semibold text-foreground"> trust-based property ownership in Africa and beyond</span>.
-                </p>
-              </div>
-
-              <p className="text-center text-muted-foreground mb-8">Our vision is a future where:</p>
-
-              <div className="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-                <div className="flex items-center gap-3 bg-muted/50 rounded-xl p-4 border-2">
-                  <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
-                  <p className="text-foreground">Selling property is not stressful</p>
-                </div>
-                <div className="flex items-center gap-3 bg-muted/50 rounded-xl p-4 border-2">
-                  <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
-                  <p className="text-foreground">Lawyers are easily accessible</p>
-                </div>
-                <div className="flex items-center gap-3 bg-muted/50 rounded-xl p-4 border-2">
-                  <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
-                  <p className="text-foreground">Property deals are transparent</p>
-                </div>
-                <div className="flex items-center gap-3 bg-muted/50 rounded-xl p-4 border-2">
-                  <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
-                  <p className="text-foreground">Everyone has equal access to safe property transactions</p>
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* Built for Real People */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <FadeIn>
-            <div className="max-w-3xl mx-auto text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <Heart className="h-8 w-8 text-primary" />
-              </div>
-              <h2 className="text-3xl font-bold mb-6">Built for Real People</h2>
-              <p className="text-lg text-muted-foreground mb-6">
-                PropLinka was built by people who understand property, law, and technology — and who believe that
-                <span className="font-semibold text-foreground"> ownership should empower people, not punish them</span>.
-              </p>
-              <p className="text-xl font-semibold text-primary">
-                If you believe property ownership should be simpler, safer, and fairer — you belong here.
-              </p>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <FadeIn>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full mb-6">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm font-medium">Join Us</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Take Control?</h2>
-            <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
-              Join PropLinka and experience property transactions the way they should be — transparent, secure, and in your hands.
+      {/* For lawyers */}
+      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
+        <div className={`${container} md:flex md:items-center md:justify-between md:gap-10`}>
+          <div className="max-w-2xl">
+            <h2 className={`${sectionHeading} flex items-center gap-3`}>
+              <Briefcase className="w-6 h-6 text-brand-600" />
+              For lawyers
+            </h2>
+            <p className="mt-3 text-stone-600 leading-relaxed">
+              Rather than chasing clients, you receive real, ready property transactions through a clean,
+              professional platform. You can focus on what you do best: protecting people and closing deals.
             </p>
-            <div className="flex gap-4 justify-center flex-wrap">
-              <Link href="/register">
-                <Button size="lg" className="bg-white text-blue-700 hover:bg-blue-50">
-                  Get Started Free
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10">
-                  Contact Us
-                </Button>
-              </Link>
-            </div>
-          </FadeIn>
+          </div>
+          <Link
+            href="/lawyers/onboarding"
+            className="mt-6 md:mt-0 inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3 text-[15px] font-semibold text-white transition-colors"
+          >
+            Join as a conveyancer <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* The future */}
+      <section className="py-14 sm:py-16">
+        <div className={container}>
+          <h2 className={sectionHeading}>For the future</h2>
+          <p className="mt-2 max-w-2xl text-stone-600">
+            PropLinka is not just about selling houses. We are building the infrastructure for trust-based property
+            ownership in Africa and beyond. Our vision is a future where:
+          </p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-2 max-w-3xl">
+            {vision.map((v) => (
+              <li key={v} className="flex items-center gap-2 text-ink">
+                <CheckCircle className="w-5 h-5 shrink-0 text-brand-600" />
+                {v}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 max-w-2xl text-stone-600 leading-relaxed">
+            PropLinka was built by people who understand property, law and technology, and who believe that
+            ownership should empower people, not punish them.
+          </p>
+        </div>
+      </section>
+
+      {/* Call to action */}
+      <section className="bg-brand-900 text-white">
+        <div className={`${container} py-14 sm:py-16`}>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">Ready to take control?</h2>
+          <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
+            If you believe property ownership should be simpler, safer and fairer, you belong here.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
+            >
+              Get started free <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/40 hover:bg-white/10 text-white font-semibold px-6 py-3.5"
+            >
+              Contact us
+            </Link>
+          </div>
         </div>
       </section>
 
       <PageFooter />
-
-      {/* Scroll to Top Button */}
       <ScrollToTop />
     </div>
   )

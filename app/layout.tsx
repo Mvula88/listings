@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Barlow, Barlow_Semi_Condensed } from "next/font/google";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-const poppins = Poppins({
+// Barlow for text, Barlow Semi Condensed for headings and prices
+const barlow = Barlow({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-poppins"
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-barlow",
+});
+const barlowCondensed = Barlow_Semi_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -41,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} ${poppins.variable}`}>
+      <body className={`${barlow.variable} ${barlowCondensed.variable} font-sans antialiased`}>
         <GoogleAnalytics />
         <ToastProvider>
           {children}

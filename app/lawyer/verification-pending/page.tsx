@@ -53,7 +53,7 @@ export default function VerificationPendingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-page flex items-center justify-center p-4">
       <Card className="max-w-2xl w-full">
         <CardHeader className="text-center pb-8">
           <div className="mx-auto mb-6 w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center">

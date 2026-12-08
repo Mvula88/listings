@@ -6,6 +6,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/lib/types/database'
+import { supabaseUrl, supabaseAnonKey } from './env'
 
 export type AdminRole = 'super_admin' | 'admin' | 'moderator'
 export type AdminPermission = string // TODO: Define specific admin permissions enum
@@ -27,8 +28,8 @@ export async function isAdmin(request: NextRequest): Promise<{
   supabase: any
 }> {
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useFreeLaunch } from '@/lib/hooks/use-free-launch'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,7 +13,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, AlertCircle, Check, TrendingDown, Shield, Users, Sparkles } from 'lucide-react'
+import { Loader2, AlertCircle, TrendingDown, Shield, Users, Sparkles } from 'lucide-react'
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -25,6 +26,7 @@ export default function RegisterPage() {
     country: ''
   })
   const [loading, setLoading] = useState(false)
+  const freeLaunch = useFreeLaunch()
   const [error, setError] = useState<string | null>(null)
   const [countries, setCountries] = useState<any[]>([])
   const router = useRouter()
@@ -115,7 +117,7 @@ export default function RegisterPage() {
           <div className="mb-8">
             <Link href="/" className="inline-block">
               <Image
-                src="/logo.png"
+                src="/proplinka-logo.png"
                 alt="PropLinka"
                 width={180}
                 height={50}
@@ -124,7 +126,7 @@ export default function RegisterPage() {
             </Link>
           </div>
 
-          <Card className="border-2 shadow-lg">
+          <Card className="border border-stone-200 shadow-none">
             <CardHeader className="space-y-1">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full w-fit mb-2">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -296,79 +298,40 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* Right Side - Benefits with Background Image */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden">
-        {/* Background Image */}
-        <Image
-          src="/hero-bg.jpg"
-          alt="Property"
-          fill
-          className="object-cover"
-          priority
-        />
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/50" />
+      {/* Right side: why join, on the dark green band used across the site */}
+      <div className="hidden lg:flex flex-1 bg-brand-900 text-white">
+        <div className="flex flex-col justify-center p-12 max-w-lg mx-auto">
+          <h2 className="text-3xl font-bold mb-8 text-white">Why join PropLinka?</h2>
 
-        <div className="relative z-10 flex flex-col justify-center p-12 max-w-lg mx-auto text-white">
-          <h2 className="text-3xl font-bold mb-6 font-[family-name:var(--font-poppins)]">
-            Why join <span className="text-primary">PropLinka</span>?
-          </h2>
-
-          <div className="space-y-6">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                <TrendingDown className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Save up to 92% on fees</h3>
-                <p className="text-sm text-white/70">
-                  Our tiered flat-fee model saves you tens of thousands compared to agent commissions
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                <Users className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Direct communication</h3>
-                <p className="text-sm text-white/70">
-                  Connect directly with buyers or sellers - no middlemen, no delays
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                <Shield className="h-5 w-5 text-emerald-400" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Verified lawyers</h3>
-                <p className="text-sm text-white/70">
-                  Access to verified conveyancing lawyers with transparent flat-rate pricing
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                <Check className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">No upfront costs</h3>
-                <p className="text-sm text-white/70">
-                  Free to list, free to browse. Only pay when your deal closes successfully
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-            <p className="text-sm text-white/80">
-              <span className="font-semibold text-white">Join 1,000+ users</span> who have already saved over R10 million in agent commissions
-            </p>
-          </div>
+          <ul className="space-y-6">
+            {[
+              {
+                icon: TrendingDown,
+                title: freeLaunch ? 'Free during our launch' : 'No agent commission',
+                text: freeLaunch
+                  ? 'List and sell without paying PropLinka anything. You keep the agent commission.'
+                  : 'Free to list. A small one-off fee at closing instead of a 5-6% agent commission.',
+              },
+              {
+                icon: Users,
+                title: 'Deal directly',
+                text: 'Buyers and sellers talk to each other on PropLinka. No middleman.',
+              },
+              {
+                icon: Shield,
+                title: 'Verified lawyers',
+                text: 'A verified conveyancing lawyer drafts the contract and registers the transfer.',
+              },
+            ].map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex items-start gap-4">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-fresh-300" aria-hidden />
+                <div>
+                  <h3 className="font-semibold text-lg mb-1">{title}</h3>
+                  <p className="text-white/75">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
