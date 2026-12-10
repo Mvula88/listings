@@ -1,12 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FadeIn } from '@/components/ui/fade-in'
 import { getMyOffers } from '@/lib/actions/offers'
 import { OfferCard } from '@/components/offers/offer-card'
-import { DollarSign, Clock, CheckCircle, XCircle, TrendingUp, TrendingDown } from 'lucide-react'
+import { Clock, CheckCircle, TrendingUp, TrendingDown } from 'lucide-react'
 
 export default async function OffersPage() {
   const supabase = await createClient()
@@ -35,127 +33,99 @@ export default async function OffersPage() {
   const sellerPending = sellerOffers.filter((o: any) => o.status === 'pending').length
   const sellerTotal = sellerOffers.length
 
+  const stats = [
+    {
+      label: userType === 'seller' ? 'Pending offers' : 'Your active offers',
+      value: userType === 'seller' ? sellerPending : buyerPending,
+      note: 'Waiting for a reply',
+      icon: Clock,
+    },
+    { label: 'Accepted offers', value: buyerAccepted, note: 'Moving on to a deal', icon: CheckCircle },
+    { label: 'Offers made', value: buyerOffers.length, note: 'As a buyer', icon: TrendingUp },
+    { label: 'Offers received', value: sellerTotal, note: 'As a seller', icon: TrendingDown },
+  ]
+
+  const tabTrigger =
+    'gap-2 rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2.5 pt-1 text-[14px] font-medium text-graphite shadow-none data-[state=active]:border-charcoal data-[state=active]:bg-transparent data-[state=active]:text-charcoal data-[state=active]:shadow-none'
+
+  const emptyState = (title: string, text: string, cta?: { href: string; label: string }) => (
+    <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
+      <p className="text-[16px] font-semibold text-charcoal">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-[14px] text-graphite">{text}</p>
+      {cta && (
+        <Link
+          href={cta.href}
+          className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+        >
+          {cta.label}
+        </Link>
+      )}
+    </div>
+  )
+
   return (
     <div className="space-y-6">
-      <FadeIn>
-        <div>
-          <h1 className="text-3xl font-bold">Offers</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your property offers
-          </p>
-        </div>
-      </FadeIn>
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Offers</h1>
+        <p className="mt-1 text-[15px] text-graphite">Offers you made and offers on your properties.</p>
+      </header>
 
-      {/* Stats */}
-      <FadeIn delay={0.1}>
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                {userType === 'seller' ? 'Pending Offers' : 'Your Active Offers'}
-              </CardTitle>
-              <Clock className="h-4 w-4 text-orange-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {userType === 'seller' ? sellerPending : buyerPending}
-              </div>
-              <p className="text-xs text-muted-foreground">Awaiting response</p>
-            </CardContent>
-          </Card>
+      {/* Numbers */}
+      <section aria-label="Offer numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-medium text-charcoal">{label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+              </span>
+            </div>
+            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+          </div>
+        ))}
+      </section>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Accepted Offers</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{buyerAccepted}</div>
-              <p className="text-xs text-muted-foreground">Proceeding to transaction</p>
-            </CardContent>
-          </Card>
+      {/* Offers */}
+      <Tabs defaultValue={userType === 'seller' ? 'received' : 'made'}>
+        <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">
+          <TabsTrigger value="made" className={tabTrigger}>
+            Offers made ({buyerOffers.length})
+          </TabsTrigger>
+          <TabsTrigger value="received" className={tabTrigger}>
+            Offers received ({sellerOffers.length})
+          </TabsTrigger>
+        </TabsList>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Offers Made</CardTitle>
-              <TrendingUp className="h-4 w-4 text-blue-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{buyerOffers.length}</div>
-              <p className="text-xs text-muted-foreground">As a buyer</p>
-            </CardContent>
-          </Card>
+        {/* Offers made (as buyer) */}
+        <TabsContent value="made" className="mt-5">
+          {buyerOffers.length === 0 ? (
+            emptyState('No offers yet', 'Find a property you like and make an offer. It will show up here.', {
+              href: '/browse',
+              label: 'Browse properties',
+            })
+          ) : (
+            <div className="space-y-3">
+              {buyerOffers.map((offer: any) => (
+                <OfferCard key={offer.id} offer={offer} role="buyer" />
+              ))}
+            </div>
+          )}
+        </TabsContent>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Offers Received</CardTitle>
-              <TrendingDown className="h-4 w-4 text-purple-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{sellerTotal}</div>
-              <p className="text-xs text-muted-foreground">As a seller</p>
-            </CardContent>
-          </Card>
-        </div>
-      </FadeIn>
-
-      {/* Offers Tabs */}
-      <FadeIn delay={0.2}>
-        <Tabs defaultValue={userType === 'seller' ? 'received' : 'made'}>
-          <TabsList>
-            <TabsTrigger value="made" className="gap-2">
-              <TrendingUp className="h-4 w-4" />
-              Offers Made ({buyerOffers.length})
-            </TabsTrigger>
-            <TabsTrigger value="received" className="gap-2">
-              <TrendingDown className="h-4 w-4" />
-              Offers Received ({sellerOffers.length})
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Offers Made (as Buyer) */}
-          <TabsContent value="made" className="mt-6">
-            {buyerOffers.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <DollarSign className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <h3 className="text-lg font-semibold">No offers yet</h3>
-                  <p className="text-muted-foreground text-center max-w-sm">
-                    Browse properties and make offers to see them here
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {buyerOffers.map((offer: any) => (
-                  <OfferCard key={offer.id} offer={offer} role="buyer" />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          {/* Offers Received (as Seller) */}
-          <TabsContent value="received" className="mt-6">
-            {sellerOffers.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <DollarSign className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <h3 className="text-lg font-semibold">No offers received</h3>
-                  <p className="text-muted-foreground text-center max-w-sm">
-                    When buyers make offers on your properties, they'll appear here
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {sellerOffers.map((offer: any) => (
-                  <OfferCard key={offer.id} offer={offer} role="seller" />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
-      </FadeIn>
+        {/* Offers received (as seller) */}
+        <TabsContent value="received" className="mt-5">
+          {sellerOffers.length === 0 ? (
+            emptyState('No offers received', 'When buyers make offers on your properties, they show up here.')
+          ) : (
+            <div className="space-y-3">
+              {sellerOffers.map((offer: any) => (
+                <OfferCard key={offer.id} offer={offer} role="seller" />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

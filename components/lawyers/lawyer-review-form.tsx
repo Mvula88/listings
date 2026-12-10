@@ -144,13 +144,15 @@ export function LawyerReviewForm({
             key={star}
             type="button"
             onClick={() => onChange(star)}
-            className="focus:outline-none focus:ring-2 focus:ring-primary rounded"
+            aria-label={`${star} star${star === 1 ? '' : 's'}`}
+            aria-pressed={star <= rating}
+            className="flex h-11 w-11 items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <Star
               className={`h-8 w-8 ${
                 star <= rating
-                  ? 'fill-yellow-400 text-yellow-400'
-                  : 'fill-muted text-muted'
+                  ? 'fill-amber-400 text-amber-400'
+                  : 'fill-[#ececec] text-[#d6d6d6]'
               } transition-colors`}
             />
           </button>
@@ -163,10 +165,10 @@ export function LawyerReviewForm({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold mb-2">
-          {existingReview ? 'Update Your Review' : 'Review Your Lawyer'}
+        <h1 className="mb-1 text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">
+          {existingReview ? 'Update your review' : 'Review your lawyer'}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-graphite">
           Share your experience working with {lawyer.profile?.full_name} from{' '}
           {lawyer.firm_name}
         </p>
@@ -182,15 +184,15 @@ export function LawyerReviewForm({
       )}
 
       {/* Property & Transaction Info */}
-      <Card className="p-6">
-        <h3 className="font-semibold mb-2">Transaction Details</h3>
-        <p className="text-sm text-muted-foreground mb-1">
+      <Card className="rounded-[14px] border-hairline p-4 shadow-none md:p-6">
+        <h3 className="mb-2 text-[17px] font-semibold text-charcoal">Deal details</h3>
+        <p className="text-sm text-graphite mb-1">
           <strong>Property:</strong> {transaction.property?.title}
         </p>
-        <p className="text-sm text-muted-foreground mb-1">
+        <p className="text-sm text-graphite mb-1">
           <strong>Your Role:</strong> {userRole === 'buyer' ? 'Buyer' : 'Seller'}
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-graphite">
           <strong>Completed:</strong>{' '}
           {new Date(transaction.updated_at).toLocaleDateString()}
         </p>
@@ -199,7 +201,7 @@ export function LawyerReviewForm({
       {/* Review Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Overall Rating */}
-        <Card className="p-6">
+        <Card className="rounded-[14px] border-hairline p-4 shadow-none md:p-6">
           <StarRating
             rating={selectedRating}
             onChange={(rating) => {
@@ -214,8 +216,8 @@ export function LawyerReviewForm({
         </Card>
 
         {/* Detailed Ratings */}
-        <Card className="p-6">
-          <h3 className="font-semibold mb-4">Detailed Ratings (Optional)</h3>
+        <Card className="rounded-[14px] border-hairline p-4 shadow-none md:p-6">
+          <h3 className="mb-4 text-[17px] font-semibold text-charcoal">Detailed ratings (optional)</h3>
           <div className="space-y-4">
             <StarRating
               rating={commRating}
@@ -247,7 +249,7 @@ export function LawyerReviewForm({
         </Card>
 
         {/* Written Review */}
-        <Card className="p-6">
+        <Card className="rounded-[14px] border-hairline p-4 shadow-none md:p-6">
           <Label htmlFor="review_text" className="mb-2 block">
             Your Review *
           </Label>
@@ -263,13 +265,13 @@ export function LawyerReviewForm({
               {errors.review_text.message}
             </p>
           )}
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-graphite mt-1">
             Minimum 20 characters, maximum 1000 characters
           </p>
         </Card>
 
         {/* Recommendation */}
-        <Card className="p-6">
+        <Card className="rounded-[14px] border-hairline p-4 shadow-none md:p-6">
           <div className="flex items-start gap-2">
             <Checkbox
               id="would_recommend"
@@ -282,7 +284,7 @@ export function LawyerReviewForm({
               <Label htmlFor="would_recommend" className="cursor-pointer">
                 I would recommend this lawyer to others
               </Label>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-sm text-graphite mt-1">
                 This helps other users find trustworthy conveyancers
               </p>
             </div>
@@ -290,20 +292,20 @@ export function LawyerReviewForm({
         </Card>
 
         {/* Submit Button */}
-        <div className="flex gap-4">
-          <Button type="submit" disabled={isSubmitting} size="lg">
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting} className="h-11 rounded-[10px] px-6 font-semibold">
             {isSubmitting
               ? 'Submitting...'
               : existingReview
-                ? 'Update Review'
-                : 'Submit Review'}
+                ? 'Update review'
+                : 'Submit review'}
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => router.back()}
             disabled={isSubmitting}
-            size="lg"
+            className="h-11 rounded-[10px] border-hairline px-6"
           >
             Cancel
           </Button>

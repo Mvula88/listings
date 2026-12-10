@@ -107,7 +107,12 @@ const navItems: NavItem[] = [
   },
 ]
 
-export function DashboardNav({ userType }: { userType?: string }) {
+/**
+ * Dashboard menu.
+ * sidebar: vertical list (tablet and desktop).
+ * tabs: sideways-scrolling row with an underline on the active item (phones).
+ */
+export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: string; variant?: 'sidebar' | 'tabs' }) {
   const pathname = usePathname()
 
   // Default to 'buyer' if no userType is set
@@ -118,24 +123,50 @@ export function DashboardNav({ userType }: { userType?: string }) {
     return item.userTypes.includes(effectiveUserType)
   })
 
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
+
+  if (variant === 'tabs') {
+    return (
+      <nav aria-label="Dashboard" className="no-scrollbar flex gap-5 overflow-x-auto px-4">
+        {filteredItems.map((item) => {
+          const active = isActive(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'flex min-h-[44px] shrink-0 items-center border-b-2 pb-2 pt-3 text-[14px] font-medium transition-colors',
+                active ? 'border-charcoal text-charcoal' : 'border-transparent text-graphite hover:text-charcoal'
+              )}
+            >
+              {item.title}
+            </Link>
+          )
+        })}
+      </nav>
+    )
+  }
+
   return (
-    <nav className="space-y-1 p-4">
+    <nav aria-label="Dashboard" className="space-y-0.5 p-3">
       {filteredItems.map((item) => {
         const Icon = item.icon
-        const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-        
+        const active = isActive(item.href)
+
         return (
           <Link
             key={item.href}
             href={item.href}
+            aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              'flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] transition-colors',
+              active
+                ? 'bg-mint font-semibold text-brand-700'
+                : 'font-medium text-[#4a4a4a] hover:bg-[#f4f4f4] hover:text-charcoal'
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-[18px] w-[18px]" aria-hidden />
             {item.title}
           </Link>
         )

@@ -1,14 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Heart, MapPin, Bed, Bath, Square, Eye, Building } from 'lucide-react'
 import Link from 'next/link'
-import { FadeIn } from '@/components/ui/fade-in'
-import Image from 'next/image'
-import { formatPrice } from '@/lib/utils/format'
-import { FavoriteButton } from '@/components/properties/favorite-button'
+import { ListingCard } from '@/components/home/listing-card'
+import type { HomeListing } from '@/lib/data/home-listings'
 
 export default async function SavedPropertiesPage() {
   const supabase = await createClient()
@@ -57,148 +51,66 @@ export default async function SavedPropertiesPage() {
     (fav: any) => fav.property && fav.property.status === 'active'
   ) || []
 
+  // Same card as the homepage
+  const listings: HomeListing[] = savedProperties.map((fav: any) => {
+    const p = fav.property
+    const photo = [...(p.property_images || [])].sort(
+      (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
+    )[0]
+    return {
+      id: p.id,
+      title: p.title,
+      propertyType: p.property_type,
+      price: p.price,
+      currency: p.country?.currency || 'ZAR',
+      city: (p.city || '').trim(),
+      bedrooms: p.bedrooms,
+      bathrooms: p.bathrooms,
+      squareMeters: p.square_meters,
+      photoUrl: photo?.url ?? null,
+    }
+  })
+
   return (
     <div className="space-y-6">
-      <FadeIn>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Saved Properties</h1>
-          <p className="text-muted-foreground">
-            Properties you&apos;ve saved for later
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Saved properties</h1>
+          <p className="mt-1 text-[15px] text-graphite">
+            {listings.length > 0
+              ? `${listings.length} ${listings.length === 1 ? 'property' : 'properties'} saved for later`
+              : 'Properties you save for later show up here.'}
           </p>
         </div>
-      </FadeIn>
+        {listings.length > 0 && (
+          <Link
+            href="/browse"
+            className="inline-flex h-10 items-center justify-center rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal transition-colors hover:bg-[#f4f4f4]"
+          >
+            Browse more
+          </Link>
+        )}
+      </header>
 
-      {/* Stats */}
-      <FadeIn delay={0.1}>
-        <Card className="border-2">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Saved</CardTitle>
-            <Heart className="h-4 w-4 text-red-500 fill-red-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{savedProperties.length}</div>
-            <p className="text-xs text-muted-foreground">
-              {savedProperties.length === 1 ? 'property' : 'properties'} saved
-            </p>
-          </CardContent>
-        </Card>
-      </FadeIn>
-
-      {/* Saved Properties List */}
-      {savedProperties.length > 0 ? (
-        <FadeIn delay={0.2}>
-          <Card className="border-2">
-            <CardHeader>
-              <CardTitle className="text-2xl flex items-center gap-2">
-                <Heart className="h-6 w-6 text-red-500" />
-                Your Saved Properties
-              </CardTitle>
-              <CardDescription>
-                Click on a property to view details or remove it from your saved list
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {savedProperties.map((favorite: any, index: number) => {
-                  const property = favorite.property
-                  return (
-                    <FadeIn key={favorite.id} delay={index * 0.05}>
-                      <Card className="overflow-hidden hover:shadow-lg transition-all group">
-                        {/* Image */}
-                        <div className="relative aspect-[4/3] overflow-hidden">
-                          {property.property_images?.[0] ? (
-                            <Image
-                              src={property.property_images[0].url}
-                              alt={property.title}
-                              fill
-                              className="object-cover group-hover:scale-105 transition-transform"
-                            />
-                          ) : (
-                            <div className="flex items-center justify-center h-full bg-muted">
-                              <Building className="h-12 w-12 text-muted-foreground" />
-                            </div>
-                          )}
-                          <div className="absolute top-2 right-2">
-                            <FavoriteButton
-                              propertyId={property.id}
-                              initialFavorited={true}
-                              variant="icon"
-                            />
-                          </div>
-                          <Badge className="absolute top-2 left-2 capitalize">
-                            {property.property_type}
-                          </Badge>
-                        </div>
-
-                        {/* Content */}
-                        <CardContent className="p-4">
-                          <h3 className="font-semibold text-lg line-clamp-1 mb-2">
-                            {property.title}
-                          </h3>
-                          <div className="flex items-center gap-1 text-muted-foreground text-sm mb-3">
-                            <MapPin className="h-3 w-3" />
-                            <span className="line-clamp-1">
-                              {property.city}, {property.province}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-3 text-sm text-muted-foreground mb-3">
-                            {property.bedrooms && (
-                              <div className="flex items-center gap-1">
-                                <Bed className="h-4 w-4" />
-                                <span>{property.bedrooms}</span>
-                              </div>
-                            )}
-                            {property.bathrooms && (
-                              <div className="flex items-center gap-1">
-                                <Bath className="h-4 w-4" />
-                                <span>{property.bathrooms}</span>
-                              </div>
-                            )}
-                            {property.square_meters && (
-                              <div className="flex items-center gap-1">
-                                <Square className="h-4 w-4" />
-                                <span>{property.square_meters}m²</span>
-                              </div>
-                            )}
-                          </div>
-
-                          <p className="text-xl font-bold text-primary mb-4">
-                            {formatPrice(property.price, property.country?.currency || 'ZAR')}
-                          </p>
-
-                          <Link href={`/properties/${property.id}`}>
-                            <Button className="w-full">
-                              <Eye className="h-4 w-4 mr-2" />
-                              View Property
-                            </Button>
-                          </Link>
-                        </CardContent>
-                      </Card>
-                    </FadeIn>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </FadeIn>
+      {listings.length > 0 ? (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} favorited />
+          ))}
+        </div>
       ) : (
-        <FadeIn delay={0.2}>
-          <Card className="border-2 border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-16">
-              <Heart className="h-16 w-16 text-muted-foreground/50 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No saved properties yet</h3>
-              <p className="text-muted-foreground text-center mb-6 max-w-sm">
-                Browse properties and click the heart icon to save them for later.
-              </p>
-              <Link href="/browse">
-                <Button size="lg">
-                  Browse Properties
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </FadeIn>
+        <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
+          <p className="text-[17px] font-semibold text-charcoal">No saved properties yet</p>
+          <p className="mx-auto mt-1 max-w-sm text-[14px] text-graphite">
+            Browse properties and tap the heart to save the ones you like.
+          </p>
+          <Link
+            href="/browse"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700"
+          >
+            Browse properties
+          </Link>
+        </div>
       )}
     </div>
   )

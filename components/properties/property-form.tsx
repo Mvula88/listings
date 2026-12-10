@@ -8,8 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Home, MapPin, DollarSign, Image as ImageIcon, Loader2 } from 'lucide-react'
-import { FadeIn } from '@/components/ui/fade-in'
+import { Home, MapPin, Banknote, Image as ImageIcon, Loader2 } from 'lucide-react'
 import { ImageUpload } from '@/components/properties/image-upload'
 import { useImageUpload } from '@/lib/hooks/use-image-upload'
 import { toast } from 'sonner'
@@ -74,14 +73,14 @@ export function PropertyForm({ countries }: PropertyFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic Information */}
-      <FadeIn delay={0.1}>
-        <Card className="border-2">
+      <div>
+        <Card className="rounded-[14px] border-hairline shadow-none">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <Home className="h-5 w-5 text-primary" />
               Basic Information
             </CardTitle>
-            <CardDescription>Tell us about your property</CardDescription>
+            <CardDescription className="text-[14px] text-graphite">Tell us about your property</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -130,7 +129,7 @@ export function PropertyForm({ countries }: PropertyFormProps) {
               <div>
                 <Label htmlFor="price">Asking Price *</Label>
                 <div className="relative mt-1">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="price"
                     name="price"
@@ -145,17 +144,17 @@ export function PropertyForm({ countries }: PropertyFormProps) {
             </div>
           </CardContent>
         </Card>
-      </FadeIn>
+      </div>
 
       {/* Location */}
-      <FadeIn delay={0.2}>
-        <Card className="border-2">
+      <div>
+        <Card className="rounded-[14px] border-hairline shadow-none">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <MapPin className="h-5 w-5 text-primary" />
               Location
             </CardTitle>
-            <CardDescription>Where is your property located?</CardDescription>
+            <CardDescription className="text-[14px] text-graphite">Where is your property located?</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -226,14 +225,14 @@ export function PropertyForm({ countries }: PropertyFormProps) {
             </div>
           </CardContent>
         </Card>
-      </FadeIn>
+      </div>
 
       {/* Property Details */}
-      <FadeIn delay={0.3}>
-        <Card className="border-2">
+      <div>
+        <Card className="rounded-[14px] border-hairline shadow-none">
           <CardHeader>
-            <CardTitle>Property Details</CardTitle>
-            <CardDescription>Specifications and features</CardDescription>
+            <CardTitle className="text-[17px] font-semibold text-charcoal">Property Details</CardTitle>
+            <CardDescription className="text-[14px] text-graphite">Specifications and features</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid md:grid-cols-3 gap-4">
@@ -279,17 +278,17 @@ export function PropertyForm({ countries }: PropertyFormProps) {
             </div>
           </CardContent>
         </Card>
-      </FadeIn>
+      </div>
 
       {/* Images */}
-      <FadeIn delay={0.4}>
-        <Card className="border-2">
+      <div>
+        <Card className="rounded-[14px] border-hairline shadow-none">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <ImageIcon className="h-5 w-5 text-primary" />
               Property Images
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-[14px] text-graphite">
               Upload high-quality photos to attract more buyers
             </CardDescription>
           </CardHeader>
@@ -301,15 +300,15 @@ export function PropertyForm({ countries }: PropertyFormProps) {
             />
           </CardContent>
         </Card>
-      </FadeIn>
+      </div>
 
       {/* Submit */}
-      <FadeIn delay={0.5}>
-        <div className="flex gap-4">
+      <div>
+        <div className="flex gap-3">
           <Button
             type="button"
             variant="outline"
-            className="flex-1"
+            className="h-11 flex-1 rounded-[10px] border-hairline text-[15px] font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]"
             size="lg"
             onClick={() => router.back()}
             disabled={isLoading}
@@ -318,7 +317,7 @@ export function PropertyForm({ countries }: PropertyFormProps) {
           </Button>
           <Button
             type="submit"
-            className="flex-1"
+            className="h-11 flex-1 rounded-[10px] bg-brand-600 text-[15px] font-semibold shadow-none hover:bg-brand-700"
             size="lg"
             disabled={isLoading}
           >
@@ -328,15 +327,15 @@ export function PropertyForm({ countries }: PropertyFormProps) {
                 {uploading && progress
                   ? `Uploading ${progress.loaded}/${progress.total}...`
                   : uploading
-                  ? 'Uploading Images...'
+                  ? 'Uploading photos...'
                   : 'Creating...'}
               </>
             ) : (
-              'Create Listing'
+              'Submit listing'
             )}
           </Button>
         </div>
-      </FadeIn>
+      </div>
     </form>
   )
 }

@@ -77,13 +77,13 @@ export function LawyerPracticeSettings({ lawyer }: LawyerPracticeSettingsProps) 
   }
 
   return (
-    <Card>
+    <Card className="rounded-[14px] border-hairline shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Briefcase className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
+          <Briefcase className="h-5 w-5 text-brand-600" />
           Practice Settings
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[14px] text-graphite">
           Update your legal practice information
         </CardDescription>
       </CardHeader>
@@ -176,7 +176,7 @@ export function LawyerPracticeSettings({ lawyer }: LawyerPracticeSettingsProps) 
           </div>
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading} className="h-10 rounded-[10px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

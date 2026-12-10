@@ -81,7 +81,7 @@ export function RoleSwitcher({ roles, activeRole }: RoleSwitcherProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="w-full justify-between" disabled={loading}>
+        <Button variant="outline" className="h-10 w-full justify-between rounded-[10px] border-hairline text-[14px] font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]" disabled={loading}>
           <div className="flex items-center gap-2">
             <CurrentIcon className="h-4 w-4" />
             <span>{roleConfig[currentRole]?.label || 'User'}</span>

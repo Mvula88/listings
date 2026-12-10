@@ -3,8 +3,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   Building,
   MapPin,
@@ -31,17 +29,17 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
   const getStatusBadge = () => {
     switch (transaction.status) {
       case 'initiated':
-        return <Badge className="bg-blue-500">Initiated</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">Started</span>
       case 'lawyers_selected':
-        return <Badge className="bg-purple-500">Lawyers Selected</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-mint text-brand-700">Lawyers selected</span>
       case 'in_progress':
-        return <Badge className="bg-orange-500">In Progress</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-mint text-brand-700">In progress</span>
       case 'pending_payment':
-        return <Badge className="bg-yellow-500">Pending Payment</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-amber-50 text-amber-800">Payment due</span>
       case 'completed':
-        return <Badge className="bg-green-500">Completed</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-brand-600 text-white">Completed</span>
       default:
-        return <Badge variant="outline">{transaction.status}</Badge>
+        return <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">{transaction.status}</span>
     }
   }
 
@@ -63,11 +61,11 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
   }
 
   return (
-    <Card className="overflow-hidden hover:shadow-md transition-shadow">
+    <Card className="overflow-hidden rounded-[14px] border-hairline shadow-none">
       <CardContent className="p-0">
         <div className="flex flex-col md:flex-row">
           {/* Property Image */}
-          <div className="relative w-full md:w-48 h-48 md:h-auto bg-muted shrink-0">
+          <div className="relative w-full md:w-48 h-48 md:h-auto bg-photo-empty shrink-0">
             {primaryImage?.url ? (
               <Image
                 src={primaryImage.url}
@@ -77,7 +75,7 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
               />
             ) : (
               <div className="flex items-center justify-center h-full">
-                <Building className="h-12 w-12 text-muted-foreground" />
+                <Building className="h-10 w-10 text-graphite" aria-hidden />
               </div>
             )}
           </div>
@@ -87,10 +85,10 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
             {/* Header */}
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-semibold line-clamp-1">
+                <h3 className="text-[17px] font-semibold text-charcoal line-clamp-1">
                   {property?.title}
                 </h3>
-                <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                <div className="flex items-center gap-1 text-sm text-graphite mt-1">
                   <MapPin className="h-3 w-3" />
                   {property?.city}, {property?.province}
                 </div>
@@ -100,13 +98,13 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
 
             {/* Progress Bar */}
             <div className="space-y-1">
-              <div className="flex justify-between text-xs text-muted-foreground">
+              <div className="flex justify-between text-xs text-graphite">
                 <span>Progress</span>
                 <span>{getStatusProgress()}%</span>
               </div>
-              <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <div className="h-2 bg-hairline rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-primary transition-all"
+                  className="h-full bg-brand-600"
                   style={{ width: `${getStatusProgress()}%` }}
                 />
               </div>
@@ -115,13 +113,13 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
             {/* Details */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-muted-foreground">Agreed Price</p>
-                <p className="font-bold text-primary">
+                <p className="text-graphite">Agreed Price</p>
+                <p className="font-bold text-charcoal tabular-nums">
                   {formatPrice(transaction.agreed_price, property?.country?.currency_symbol)}
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground">
+                <p className="text-graphite">
                   {userRole === 'buyer' ? 'Seller' : 'Buyer'}
                 </p>
                 <p className="font-medium flex items-center gap-1">
@@ -132,22 +130,22 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
             </div>
 
             {/* Timeline */}
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-4 text-xs text-graphite">
               <span className="flex items-center gap-1">
                 <Clock className="h-3 w-3" />
                 Started {formatDistanceToNow(new Date(transaction.created_at), { addSuffix: true })}
               </span>
               {transaction.completed_at && (
                 <span className="flex items-center gap-1">
-                  <CheckCircle className="h-3 w-3 text-green-500" />
+                  <CheckCircle className="h-3 w-3 text-brand-600" aria-hidden />
                   Completed {formatDistanceToNow(new Date(transaction.completed_at), { addSuffix: true })}
                 </span>
               )}
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-between pt-2 border-t">
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hairline">
+              <div className="flex items-center gap-3 text-sm text-graphite">
                 <span className="flex items-center gap-1">
                   <FileText className="h-4 w-4" />
                   Documents
@@ -155,16 +153,17 @@ export function TransactionCard({ transaction, userRole }: TransactionCardProps)
                 {transaction.lawyer_buyer_id && transaction.lawyer_seller_id && (
                   <span className="flex items-center gap-1">
                     <Users className="h-4 w-4" />
-                    Lawyers Assigned
+                    Lawyers assigned
                   </span>
                 )}
               </div>
-              <Button asChild>
-                <Link href={`/transactions/${transaction.id}`}>
-                  View Details
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
+              <Link
+                href={`/transactions/${transaction.id}`}
+                className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[14px] font-semibold text-white hover:bg-brand-700"
+              >
+                View details
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </div>
         </div>

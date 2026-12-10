@@ -1,9 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import {
   Briefcase,
   Star,
@@ -77,289 +73,183 @@ export default async function PracticePage() {
 
   const verificationStatus = lawyer.verified ? 'approved' : 'pending'
 
+  const stats = [
+    { label: 'All deals', value: String(totalTransactions), note: 'Since you joined', icon: Briefcase },
+    {
+      label: 'Completed',
+      value: String(completedTransactions),
+      note: totalTransactions > 0 ? `${Math.round((completedTransactions / totalTransactions) * 100)}% of your deals` : 'None yet',
+      icon: CheckCircle,
+    },
+    { label: 'Active deals', value: String(activeTransactions), note: 'In progress', icon: Clock },
+    {
+      label: 'Commission earned',
+      value: `R${totalEarnings.toLocaleString()}`,
+      // New deals carry no platform fee during the launch, so there is no commission on them yet
+      note: totalEarnings > 0 ? '10% of platform fees collected' : 'No commission during our launch',
+      icon: DollarSign,
+    },
+  ]
+
+  const details = [
+    lawyer.years_experience ? { icon: Award, text: `${lawyer.years_experience} years of experience` } : null,
+    lawyer.bar_number ? { icon: CheckCircle, text: `Bar number: ${lawyer.bar_number}` } : null,
+    profile?.email ? { icon: Mail, text: profile.email } : null,
+    lawyer.office_phone ? { icon: Phone, text: lawyer.office_phone } : null,
+    lawyer.office_address ? { icon: MapPin, text: lawyer.office_address } : null,
+  ].filter(Boolean) as { icon: typeof Mail; text: string }[]
+
+  const sectionTitle = 'mb-3 text-[20px] font-bold text-charcoal md:text-[22px]'
+
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">My Practice</h1>
-          <p className="text-muted-foreground mt-2">
-            Manage your legal practice profile and view performance
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Your practice</h1>
+          <p className="mt-1 text-[15px] text-graphite">Your profile as buyers and sellers see it, and how your deals are going.</p>
+        </div>
+        <Link
+          href="/settings"
+          className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal hover:bg-[#f4f4f4]"
+        >
+          <Edit className="h-4 w-4" aria-hidden />
+          Edit profile
+        </Link>
+      </header>
+
+      {/* Verification */}
+      {verificationStatus !== 'approved' && (
+        <div className="rounded-[14px] border border-amber-200 bg-amber-50 p-4">
+          <p className="text-[15px] font-semibold text-amber-900">Verification pending</p>
+          <p className="mt-0.5 text-[14px] text-amber-900">
+            We are checking your practice details. This usually takes 1 to 2 business days.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/settings">
-            <Edit className="h-4 w-4 mr-2" />
-            Edit Profile
-          </Link>
-        </Button>
-      </div>
-
-      {/* Verification Status Alert */}
-      {verificationStatus !== 'approved' && (
-        <Card className={
-          verificationStatus === 'pending'
-            ? 'border-yellow-200 bg-yellow-50'
-            : 'border-red-200 bg-red-50'
-        }>
-          <CardHeader>
-            <CardTitle className={
-              verificationStatus === 'pending' ? 'text-yellow-800' : 'text-red-800'
-            }>
-              {verificationStatus === 'pending' ? 'Verification Pending' : 'Verification Required'}
-            </CardTitle>
-            <CardDescription className={
-              verificationStatus === 'pending' ? 'text-yellow-700' : 'text-red-700'
-            }>
-              {verificationStatus === 'pending'
-                ? 'Your practice credentials are being reviewed. This usually takes 1-2 business days.'
-                : 'Please complete your verification to start accepting clients.'}
-            </CardDescription>
-          </CardHeader>
-        </Card>
       )}
 
-      {/* Practice Info Card */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                <Briefcase className="h-8 w-8 text-primary" />
-              </div>
-              <div>
-                <CardTitle className="text-xl">{lawyer.firm_name || profile?.full_name}</CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">
-                  {verificationStatus === 'approved' ? (
-                    <Badge className="bg-green-100 text-green-700">
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Verified
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">
-                      <Clock className="h-3 w-3 mr-1" />
-                      {verificationStatus === 'pending' ? 'Pending Verification' : 'Not Verified'}
-                    </Badge>
-                  )}
-                </CardDescription>
-              </div>
-            </div>
-            {avgRating > 0 && (
-              <div className="flex items-center gap-1">
-                <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                <span className="font-semibold">{avgRating.toFixed(1)}</span>
-                <span className="text-muted-foreground">({reviews?.length} reviews)</span>
-              </div>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-3">
-              {lawyer.practice_areas && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Practice Areas</p>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {(Array.isArray(lawyer.practice_areas) ? lawyer.practice_areas : [lawyer.practice_areas]).map((area: string) => (
-                      <Badge key={area} variant="outline">{area}</Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {lawyer.years_experience && (
-                <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-muted-foreground" />
-                  <span>{lawyer.years_experience} years of experience</span>
-                </div>
-              )}
-
-              {lawyer.bar_number && (
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-muted-foreground" />
-                  <span>Bar Number: {lawyer.bar_number}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              {profile?.email && (
-                <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{profile.email}</span>
-                </div>
-              )}
-
-              {lawyer.office_phone && (
-                <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span>{lawyer.office_phone}</span>
-                </div>
-              )}
-
-              {lawyer.office_address && (
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{lawyer.office_address}</span>
-                </div>
-              )}
-
-              {lawyer.website && (
-                <div className="flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-muted-foreground" />
-                  <a href={lawyer.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                    {lawyer.website}
-                  </a>
-                </div>
+      {/* Profile */}
+      <section aria-label="Practice profile" className="rounded-[14px] border border-hairline bg-white p-5 md:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint">
+              <Briefcase className="h-6 w-6 text-brand-600" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-[18px] font-bold text-charcoal">{lawyer.firm_name || profile?.full_name}</h2>
+              {verificationStatus === 'approved' ? (
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-brand-700">
+                  <CheckCircle className="h-3 w-3" aria-hidden />
+                  Verified
+                </span>
+              ) : (
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#f4f4f4] px-2 py-0.5 text-[12px] font-medium text-charcoal">
+                  <Clock className="h-3 w-3" aria-hidden />
+                  Pending verification
+                </span>
               )}
             </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Performance Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Deals</CardTitle>
-            <Briefcase className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalTransactions}</div>
-            <p className="text-xs text-muted-foreground">
-              All time transactions
+          {avgRating > 0 && (
+            <p className="flex items-center gap-1 text-[14px]">
+              <Star className="h-4 w-4 fill-charcoal text-charcoal" aria-hidden />
+              <span className="font-semibold text-charcoal">{avgRating.toFixed(1)}</span>
+              <span className="text-graphite">({reviews?.length} reviews)</span>
             </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{completedTransactions}</div>
-            <Progress
-              value={totalTransactions > 0 ? (completedTransactions / totalTransactions) * 100 : 0}
-              className="mt-2"
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Deals</CardTitle>
-            <Clock className="h-4 w-4 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeTransactions}</div>
-            <p className="text-xs text-muted-foreground">
-              In progress
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary/50 bg-primary/5">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Commission Earned</CardTitle>
-            <DollarSign className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-primary">
-              R{totalEarnings.toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              10% of platform fees
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Reviews Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Client Reviews</CardTitle>
-          <CardDescription>
-            Feedback from your clients
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!reviews || reviews.length === 0 ? (
-            <div className="text-center py-12">
-              <Star className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No reviews yet</p>
-              <p className="text-sm text-muted-foreground mt-2">
-                Reviews will appear here after clients rate your services
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {reviews.map((review: any) => (
-                <div key={review.id} className="border rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-1 mb-2">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            className={`h-4 w-4 ${
-                              star <= review.rating
-                                ? 'fill-yellow-400 text-yellow-400'
-                                : 'text-gray-300'
-                            }`}
-                          />
-                        ))}
-                        <span className="ml-2 text-sm text-muted-foreground">
-                          {new Date(review.created_at).toLocaleDateString()}
-                        </span>
-                      </div>
-                      {review.comment && (
-                        <p className="text-sm">{review.comment}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Quick Links */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="hover:border-primary/50 transition-colors">
-          <Link href="/lawyer-deals">
-            <CardHeader>
-              <CardTitle className="text-base">Deal Management</CardTitle>
-              <CardDescription>
-                View and manage your active transactions
-              </CardDescription>
-            </CardHeader>
-          </Link>
-        </Card>
+        {lawyer.practice_areas && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {(Array.isArray(lawyer.practice_areas) ? lawyer.practice_areas : [lawyer.practice_areas]).map((area: string) => (
+              <span key={area} className="rounded-full border border-hairline px-2.5 py-1 text-[12px] font-medium text-charcoal">
+                {area}
+              </span>
+            ))}
+          </div>
+        )}
 
-        <Card className="hover:border-primary/50 transition-colors">
-          <Link href="/clients">
-            <CardHeader>
-              <CardTitle className="text-base">Clients</CardTitle>
-              <CardDescription>
-                View your client history and contacts
-              </CardDescription>
-            </CardHeader>
-          </Link>
-        </Card>
+        {(details.length > 0 || lawyer.website) && (
+          <ul className="mt-4 grid gap-2 text-[14px] text-charcoal sm:grid-cols-2">
+            {details.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex min-w-0 items-center gap-2">
+                <Icon className="h-4 w-4 shrink-0 text-graphite" aria-hidden />
+                <span className="truncate">{text}</span>
+              </li>
+            ))}
+            {lawyer.website && (
+              <li className="flex min-w-0 items-center gap-2">
+                <Globe className="h-4 w-4 shrink-0 text-graphite" aria-hidden />
+                <a href={lawyer.website} target="_blank" rel="noopener noreferrer" className="truncate text-brand-700 hover:underline">
+                  {lawyer.website}
+                </a>
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
 
-        <Card className="hover:border-primary/50 transition-colors">
-          <Link href="/messages">
-            <CardHeader>
-              <CardTitle className="text-base">Messages</CardTitle>
-              <CardDescription>
-                Communicate with clients and parties
-              </CardDescription>
-            </CardHeader>
+      {/* Numbers */}
+      <section aria-label="Your deals" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-medium text-charcoal">{label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+              </span>
+            </div>
+            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Reviews */}
+      <section aria-labelledby="reviews">
+        <h2 id="reviews" className={sectionTitle}>Client reviews</h2>
+        {!reviews || reviews.length === 0 ? (
+          <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center">
+            <p className="text-[16px] font-semibold text-charcoal">No reviews yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Reviews appear here after clients rate your service.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-hairline rounded-[14px] border border-hairline bg-white">
+            {reviews.map((review: any) => (
+              <li key={review.id} className="px-4 py-3.5">
+                <div className="flex items-center gap-1" aria-label={`${review.rating} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      aria-hidden
+                      className={`h-4 w-4 ${star <= review.rating ? 'fill-charcoal text-charcoal' : 'text-[#d6d6d6]'}`}
+                    />
+                  ))}
+                  <span className="ml-2 text-[13px] text-graphite">{new Date(review.created_at).toLocaleDateString()}</span>
+                </div>
+                {review.comment && <p className="mt-1.5 text-[14px] text-charcoal">{review.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Quick links */}
+      <section aria-label="Quick links" className="grid gap-3 sm:grid-cols-3">
+        {[
+          { href: '/lawyer-deals', label: 'Your deals', note: 'Deals you are handling' },
+          { href: '/clients', label: 'Clients', note: 'Client history and contacts' },
+          { href: '/messages', label: 'Messages', note: 'Talk to clients' },
+        ].map(({ href, label, note }) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-[12px] border border-hairline bg-white px-4 py-3 transition-colors hover:bg-[#fafafa]"
+          >
+            <span className="block text-[15px] font-medium text-charcoal">{label}</span>
+            <span className="block text-[13px] text-graphite">{note}</span>
           </Link>
-        </Card>
-      </div>
+        ))}
+      </section>
     </div>
   )
 }

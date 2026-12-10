@@ -49,27 +49,27 @@ export function DangerZone() {
   }
 
   return (
-    <Card className="border-red-200">
+    <Card className="rounded-[14px] border-red-200 shadow-none">
       <CardHeader>
-        <CardTitle className="text-red-600 flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-red-600">
           <AlertTriangle className="h-5 w-5" />
           Danger Zone
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[14px] text-graphite">
           Irreversible actions
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium">Delete Account</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="font-medium text-charcoal">Delete Account</p>
+            <p className="text-sm text-graphite">
               Permanently delete your account and all data
             </p>
           </div>
           <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm">
+              <Button variant="outline" size="sm" className="h-10 rounded-[10px] border-red-300 bg-white font-medium text-red-600 shadow-none hover:bg-red-50 hover:text-red-700">
                 Delete Account
               </Button>
             </AlertDialogTrigger>

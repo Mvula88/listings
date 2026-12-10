@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,14 +50,17 @@ export function DeletePropertyButton({ propertyId, propertyTitle }: DeleteProper
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" className="flex-1 md:flex-initial text-red-600 hover:text-red-700 hover:bg-red-50">
-          <Trash2 className="h-4 w-4 mr-2" />
+        <button
+          type="button"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 sm:flex-none"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
           Delete
-        </Button>
+        </button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Property</AlertDialogTitle>
+          <AlertDialogTitle>Delete this listing?</AlertDialogTitle>
           <AlertDialogDescription>
             Are you sure you want to delete &quot;{propertyTitle}&quot;? This action cannot be undone.
             The property will be removed from all listings and search results.

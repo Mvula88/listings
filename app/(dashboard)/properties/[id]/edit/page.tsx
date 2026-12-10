@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
-import { FadeIn } from '@/components/ui/fade-in'
 import { PropertyEditForm } from '@/components/properties/property-edit-form'
 import { Toaster } from 'sonner'
 
@@ -51,17 +50,13 @@ export default async function EditPropertyPage({ params }: EditPropertyPageProps
     .order('name')
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-3xl">
       <Toaster position="top-center" />
 
-      <FadeIn>
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Edit Property</h1>
-          <p className="text-muted-foreground text-lg">
-            Update your property details and images
-          </p>
-        </div>
-      </FadeIn>
+      <header className="mb-6 md:mb-8">
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Edit listing</h1>
+        <p className="mt-1 text-[15px] text-graphite">Update the details and photos of your property.</p>
+      </header>
 
       <PropertyEditForm
         property={property}

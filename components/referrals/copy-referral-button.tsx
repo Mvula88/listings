@@ -18,11 +18,17 @@ export function CopyReferralButton({ referralLink }: CopyReferralButtonProps) {
   }
 
   return (
-    <Button onClick={handleCopy} variant={copied ? "default" : "outline"}>
+    <Button
+      onClick={handleCopy}
+      variant="outline"
+      className={copied
+        ? "h-10 rounded-[10px] border-brand-600 bg-mint font-semibold text-brand-700 shadow-none hover:bg-mint"
+        : "h-10 rounded-[10px] border-hairline bg-white font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]"}
+    >
       {copied ? (
         <>
           <Check className="h-4 w-4 mr-2" />
-          Copied!
+          Copied
         </>
       ) : (
         <>

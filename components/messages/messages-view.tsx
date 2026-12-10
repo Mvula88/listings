@@ -4,10 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { MessageList } from './message-list'
 import { MessageThread } from './message-thread'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { MessageSquare, ArrowLeft } from 'lucide-react'
-import { cn } from '@/lib/utils/cn'
+import { MessageSquare } from 'lucide-react'
 
 interface MessagesViewProps {
   conversations: any[]
@@ -40,11 +37,20 @@ export function MessagesView({
     router.push('/messages')
   }
 
-  // Mobile view: Show either list or thread
+  const listHeader = (
+    <div className="border-b border-hairline px-4 py-3.5">
+      <h1 className="text-[22px] font-extrabold tracking-[-0.015em] text-navy">Messages</h1>
+      <p className="text-[13px] text-graphite">
+        {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
+      </p>
+    </div>
+  )
+
+  // Mobile view: show either the list or the open conversation
   if (isMobile) {
     if (selectedConversation) {
       return (
-        <div className="h-full flex flex-col">
+        <div className="flex h-full flex-col overflow-hidden rounded-[14px] border border-hairline bg-white">
           <MessageThread
             conversation={selectedConversation}
             currentUserId={currentUserId}
@@ -56,13 +62,8 @@ export function MessagesView({
     }
 
     return (
-      <div className="h-full flex flex-col bg-background">
-        <div className="p-4 border-b bg-card">
-          <h1 className="text-xl font-semibold">Messages</h1>
-          <p className="text-sm text-muted-foreground">
-            {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
-          </p>
-        </div>
+      <div className="flex h-full flex-col overflow-hidden rounded-[14px] border border-hairline bg-white">
+        {listHeader}
         <div className="flex-1 overflow-y-auto">
           <MessageList
             conversations={conversations}
@@ -74,17 +75,11 @@ export function MessagesView({
     )
   }
 
-  // Desktop view: Side-by-side layout
+  // Desktop view: list on the left, conversation on the right
   return (
-    <div className="h-full flex bg-background rounded-lg border overflow-hidden">
-      {/* Conversations List - Left Panel */}
-      <div className="w-80 lg:w-96 border-r flex flex-col bg-card">
-        <div className="p-4 border-b">
-          <h2 className="text-lg font-semibold">Messages</h2>
-          <p className="text-sm text-muted-foreground">
-            {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
-          </p>
-        </div>
+    <div className="flex h-full overflow-hidden rounded-[14px] border border-hairline bg-white">
+      <div className="flex w-80 flex-col border-r border-hairline lg:w-96">
+        {listHeader}
         <div className="flex-1 overflow-y-auto">
           <MessageList
             conversations={conversations}
@@ -94,8 +89,7 @@ export function MessagesView({
         </div>
       </div>
 
-      {/* Message Thread - Right Panel */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {selectedConversation ? (
           <MessageThread
             conversation={selectedConversation}
@@ -103,14 +97,14 @@ export function MessagesView({
             isMobile={false}
           />
         ) : (
-          <div className="h-full flex items-center justify-center bg-muted/30">
-            <div className="text-center p-8">
-              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                <MessageSquare className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-medium mb-2">Select a conversation</h3>
-              <p className="text-sm text-muted-foreground max-w-xs">
-                Choose a conversation from the list to view messages
+          <div className="flex h-full items-center justify-center bg-[#fafafa]">
+            <div className="p-8 text-center">
+              <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-mint">
+                <MessageSquare className="h-6 w-6 text-brand-600" aria-hidden />
+              </span>
+              <p className="text-[16px] font-semibold text-charcoal">Choose a conversation</p>
+              <p className="mx-auto mt-1 max-w-xs text-[14px] text-graphite">
+                Pick a conversation on the left to read and reply.
               </p>
             </div>
           </div>

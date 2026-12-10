@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -62,30 +61,30 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
   const getStatusBadge = () => {
     switch (viewing.status) {
       case 'pending':
-        return <Badge className="bg-orange-500">Pending</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-amber-50 text-amber-800">Pending</span>
       case 'confirmed':
-        return <Badge className="bg-green-500">Confirmed</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-brand-600 text-white">Confirmed</span>
       case 'completed':
-        return <Badge className="bg-blue-500">Completed</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-mint text-brand-700">Completed</span>
       case 'cancelled':
-        return <Badge variant="destructive">Cancelled</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-red-50 text-red-700">Cancelled</span>
       case 'no_show':
-        return <Badge variant="destructive">No Show</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-red-50 text-red-700">No show</span>
       default:
-        return <Badge variant="outline">{viewing.status}</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">{viewing.status}</span>
     }
   }
 
   const getFinancingBadge = () => {
     switch (viewing.financing_status) {
       case 'cash':
-        return <Badge variant="outline" className="gap-1"><Banknote className="h-3 w-3" /> Cash Buyer</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-hairline text-charcoal"><Banknote className="h-3 w-3" aria-hidden /> Cash buyer</span>
       case 'pre_approved':
-        return <Badge variant="outline" className="gap-1 text-green-600 border-green-300">Pre-Approved</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-brand-200 text-brand-700">Pre-approved</span>
       case 'financing_in_progress':
-        return <Badge variant="outline" className="gap-1 text-orange-600 border-orange-300">Financing in Progress</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-amber-200 text-amber-800">Financing in progress</span>
       case 'exploring':
-        return <Badge variant="outline">Exploring Options</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-hairline text-charcoal">Exploring options</span>
       default:
         return null
     }
@@ -165,11 +164,11 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
 
   return (
     <>
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rounded-[14px] border-hairline shadow-none">
         <CardContent className="p-0">
           <div className="flex flex-col md:flex-row">
             {/* Property Image */}
-            <div className="relative w-full md:w-48 h-48 md:h-auto bg-muted shrink-0">
+            <div className="relative w-full md:w-48 h-44 md:h-auto bg-photo-empty shrink-0">
               {primaryImage?.url ? (
                 <Image
                   src={primaryImage.url}
@@ -179,7 +178,7 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
                 />
               ) : (
                 <div className="flex items-center justify-center h-full">
-                  <Building className="h-12 w-12 text-muted-foreground" />
+                  <Building className="h-10 w-10 text-graphite" aria-hidden />
                 </div>
               )}
             </div>
@@ -191,15 +190,15 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
                 <div>
                   <Link
                     href={`/properties/${property?.id}`}
-                    className="text-lg font-semibold hover:text-primary transition-colors line-clamp-1"
+                    className="text-[17px] font-semibold text-charcoal hover:underline line-clamp-1"
                   >
                     {property?.title}
                   </Link>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                  <div className="flex items-center gap-1 text-sm text-graphite mt-1">
                     <MapPin className="h-3 w-3" />
                     {property?.city}, {property?.province}
                   </div>
-                  <p className="text-lg font-bold text-primary mt-1">
+                  <p className="mt-1 text-[16px] font-bold text-charcoal tabular-nums">
                     {formatPrice(property?.price, property?.country?.currency_symbol)}
                   </p>
                 </div>
@@ -212,28 +211,28 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
               {/* Viewing Details */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="space-y-1">
-                  <p className="text-muted-foreground">
-                    {viewing.status === 'confirmed' ? 'Confirmed Date' : 'Requested Date'}
+                  <p className="text-graphite">
+                    {viewing.status === 'confirmed' ? 'Confirmed date' : 'Requested date'}
                   </p>
                   <p className="font-medium flex items-center gap-1">
-                    <Calendar className="h-4 w-4 text-primary" />
+                    <Calendar className="h-4 w-4 text-brand-600" aria-hidden />
                     {formatDate(viewing.confirmed_date || viewing.requested_date)}
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-muted-foreground">
-                    {viewing.status === 'confirmed' ? 'Time' : 'Preferred Time'}
+                  <p className="text-graphite">
+                    {viewing.status === 'confirmed' ? 'Time' : 'Preferred time'}
                   </p>
                   <p className="font-medium flex items-center gap-1">
-                    <Clock className="h-4 w-4 text-primary" />
+                    <Clock className="h-4 w-4 text-brand-600" aria-hidden />
                     {viewing.confirmed_time || formatTimeSlot(viewing.requested_time_slot)}
                   </p>
                 </div>
               </div>
 
               {/* Other Party Info */}
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <div className="flex items-center gap-3 rounded-[12px] bg-[#fafafa] p-3">
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-mint flex items-center justify-center">
                   {otherParty?.avatar_url ? (
                     <Image
                       src={otherParty.avatar_url}
@@ -243,27 +242,27 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
                       className="rounded-full"
                     />
                   ) : (
-                    <User className="h-5 w-5 text-primary" />
+                    <User className="h-5 w-5 text-brand-600" aria-hidden />
                   )}
                 </div>
-                <div className="flex-1">
-                  <p className="font-medium">{otherParty?.full_name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {role === 'buyer' ? 'Property Owner' : 'Interested Buyer'}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-charcoal">{otherParty?.full_name}</p>
+                  <p className="text-sm text-graphite">
+                    {role === 'buyer' ? 'Property owner' : 'Interested buyer'}
                   </p>
                 </div>
                 {viewing.status === 'confirmed' && (
                   <div className="flex gap-2">
                     {otherParty?.phone && (
-                      <Button size="icon" variant="outline" asChild>
-                        <a href={`tel:${otherParty.phone}`}>
+                      <Button size="icon" variant="outline" asChild className="h-11 w-11 rounded-full border-hairline">
+                        <a href={`tel:${otherParty.phone}`} aria-label={`Call ${otherParty.full_name}`}>
                           <Phone className="h-4 w-4" />
                         </a>
                       </Button>
                     )}
                     {otherParty?.email && (
-                      <Button size="icon" variant="outline" asChild>
-                        <a href={`mailto:${otherParty.email}`}>
+                      <Button size="icon" variant="outline" asChild className="h-11 w-11 rounded-full border-hairline">
+                        <a href={`mailto:${otherParty.email}`} aria-label={`Email ${otherParty.full_name}`}>
                           <Mail className="h-4 w-4" />
                         </a>
                       </Button>
@@ -275,20 +274,20 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
               {/* Message */}
               {viewing.buyer_message && (
                 <div className="text-sm">
-                  <p className="text-muted-foreground mb-1">Message:</p>
+                  <p className="text-graphite mb-1">Message:</p>
                   <p className="italic">"{viewing.buyer_message}"</p>
                 </div>
               )}
 
               {/* Actions */}
-              <div className="flex flex-wrap gap-2 pt-2 border-t">
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline">
                 {role === 'seller' && viewing.status === 'pending' && (
                   <>
-                    <Button onClick={() => setShowConfirmDialog(true)} disabled={loading}>
+                    <Button onClick={() => setShowConfirmDialog(true)} disabled={loading} className="h-10 rounded-[10px] font-semibold">
                       <CheckCircle className="h-4 w-4 mr-2" />
                       Confirm
                     </Button>
-                    <Button variant="outline" onClick={() => setShowCancelDialog(true)} disabled={loading}>
+                    <Button variant="outline" onClick={() => setShowCancelDialog(true)} disabled={loading} className="h-10 rounded-[10px] border-hairline">
                       <XCircle className="h-4 w-4 mr-2" />
                       Decline
                     </Button>
@@ -297,28 +296,28 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
 
                 {role === 'seller' && viewing.status === 'confirmed' && (
                   <>
-                    <Button onClick={handleComplete} disabled={loading}>
+                    <Button onClick={handleComplete} disabled={loading} className="h-10 rounded-[10px] font-semibold">
                       {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
-                      Mark Completed
+                      Mark as done
                     </Button>
-                    <Button variant="outline" onClick={handleNoShow} disabled={loading}>
-                      No Show
+                    <Button variant="outline" onClick={handleNoShow} disabled={loading} className="h-10 rounded-[10px] border-hairline">
+                      No show
                     </Button>
-                    <Button variant="ghost" onClick={() => setShowCancelDialog(true)} disabled={loading}>
+                    <Button variant="ghost" onClick={() => setShowCancelDialog(true)} disabled={loading} className="h-10 rounded-[10px]">
                       Cancel
                     </Button>
                   </>
                 )}
 
                 {role === 'buyer' && (viewing.status === 'pending' || viewing.status === 'confirmed') && (
-                  <Button variant="outline" onClick={() => setShowCancelDialog(true)} disabled={loading}>
+                  <Button variant="outline" onClick={() => setShowCancelDialog(true)} disabled={loading} className="h-10 rounded-[10px] border-hairline">
                     <XCircle className="h-4 w-4 mr-2" />
-                    Cancel Viewing
+                    Cancel viewing
                   </Button>
                 )}
 
-                <Button variant="ghost" asChild>
-                  <Link href={`/properties/${property?.id}`}>View Property</Link>
+                <Button variant="ghost" asChild className="h-10 rounded-[10px]">
+                  <Link href={`/properties/${property?.id}`}>View property</Link>
                 </Button>
               </div>
             </div>
@@ -330,7 +329,7 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm Viewing</DialogTitle>
+            <DialogTitle>Confirm viewing</DialogTitle>
             <DialogDescription>
               Confirm the viewing date and time for this property
             </DialogDescription>
@@ -370,7 +369,7 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
             </Button>
             <Button onClick={handleConfirm} disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Confirm Viewing
+              Confirm viewing
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -380,7 +379,7 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
       <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel Viewing</DialogTitle>
+            <DialogTitle>Cancel viewing</DialogTitle>
             <DialogDescription>
               Are you sure you want to cancel this viewing?
             </DialogDescription>
@@ -401,7 +400,7 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
             </Button>
             <Button variant="destructive" onClick={handleCancel} disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Cancel Viewing
+              Cancel viewing
             </Button>
           </DialogFooter>
         </DialogContent>

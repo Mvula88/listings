@@ -171,6 +171,10 @@ export async function getAllSettings(): Promise<Map<string, any>> {
 
     return settings
   } catch (error) {
+    // Next.js signals "this page must render live" by throwing; let that through,
+    // otherwise the page could be pre-built once with default settings and never
+    // pick up changes made in Admin > Settings (e.g. turning off the free launch)
+    if ((error as { digest?: string })?.digest === 'DYNAMIC_SERVER_USAGE') throw error
     console.error('Error in getAllSettings:', error)
     return new Map(Object.entries(DEFAULT_VALUES))
   }

@@ -1,9 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import { Users, Mail, Phone, Building, User } from 'lucide-react'
 import Link from 'next/link'
 
@@ -160,173 +157,131 @@ export default async function ClientsPage() {
       .slice(0, 2)
   }
 
+  // One accent colour: green for done, red for cancelled, grey for the rest
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 text-green-700'
-      case 'in_progress':
-        return 'bg-blue-100 text-blue-700'
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-700'
+        return 'bg-mint text-brand-700'
       case 'cancelled':
-        return 'bg-red-100 text-red-700'
+        return 'bg-red-50 text-red-700'
       default:
-        return 'bg-gray-100 text-gray-700'
+        return 'bg-[#f4f4f4] text-charcoal'
     }
   }
 
+  const stats = [
+    { label: 'All clients', value: clients.length, note: 'From all your deals', icon: Users },
+    { label: 'Buyers', value: buyers.length, note: 'Buying property', icon: User },
+    { label: 'Sellers', value: sellers.length, note: 'Selling property', icon: Building },
+  ]
+
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold">Clients</h1>
-        <p className="text-muted-foreground mt-2">
-          View and manage your clients from property transactions
-        </p>
-      </div>
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Clients</h1>
+        <p className="mt-1 text-[15px] text-graphite">Buyers and sellers from the deals you handle.</p>
+      </header>
 
-      {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{clients.length}</div>
-            <p className="text-xs text-muted-foreground">
-              From all transactions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Buyers</CardTitle>
-            <User className="h-4 w-4 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{buyers.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Property buyers
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Sellers</CardTitle>
-            <Building className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{sellers.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Property sellers
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Clients List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Clients</CardTitle>
-          <CardDescription>
-            Clients you have worked with across all transactions
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {clients.length === 0 ? (
-            <div className="text-center py-12">
-              <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No clients yet</p>
-              <p className="text-sm text-muted-foreground mt-2">
-                Clients will appear here when you are assigned to transactions
-              </p>
+      <section aria-label="Client numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-medium text-charcoal">{label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+              </span>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {clients.map((client) => (
-                <div key={client.id} className="border rounded-lg p-4">
-                  <div className="flex items-start gap-4">
-                    <Avatar className="h-12 w-12">
-                      <AvatarFallback className="bg-primary/10">
-                        {getInitials(client.full_name)}
-                      </AvatarFallback>
-                    </Avatar>
+            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+          </div>
+        ))}
+      </section>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold">{client.full_name}</h3>
-                        <Badge variant="outline" className={
-                          client.user_type === 'buyer'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : 'bg-green-50 text-green-700 border-green-200'
-                        }>
-                          {client.user_type === 'buyer' ? 'Buyer' : 'Seller'}
-                        </Badge>
-                        <Badge variant="secondary">
-                          {client.transaction_count} {client.transaction_count === 1 ? 'deal' : 'deals'}
-                        </Badge>
-                      </div>
+      <section aria-labelledby="all-clients">
+        <h2 id="all-clients" className="mb-3 text-[20px] font-bold text-charcoal md:text-[22px]">All clients</h2>
+        {clients.length === 0 ? (
+          <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center">
+            <p className="text-[16px] font-semibold text-charcoal">No clients yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Clients appear here when you are chosen as the lawyer on a deal.</p>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {clients.map((client) => (
+              <li key={client.id} className="rounded-[14px] border border-hairline bg-white p-4">
+                <div className="flex items-start gap-3">
+                  <Avatar className="h-11 w-11 shrink-0">
+                    <AvatarFallback className="bg-mint text-[14px] font-semibold text-brand-700">
+                      {getInitials(client.full_name)}
+                    </AvatarFallback>
+                  </Avatar>
 
-                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Mail className="h-3 w-3" />
-                          {client.email}
-                        </span>
-                        {client.phone && (
-                          <span className="flex items-center gap-1">
-                            <Phone className="h-3 w-3" />
-                            {client.phone}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Recent Transactions */}
-                      <div className="mt-3">
-                        <p className="text-xs text-muted-foreground mb-2">Recent Transactions:</p>
-                        <div className="flex flex-wrap gap-2">
-                          {client.transactions.slice(0, 3).map((t) => (
-                            <Link key={t.id} href={`/lawyer-deals/${t.id}`}>
-                              <Badge
-                                variant="outline"
-                                className={`cursor-pointer hover:bg-muted ${getStatusColor(t.status)}`}
-                              >
-                                {t.property_title.slice(0, 30)}{t.property_title.length > 30 ? '...' : ''}
-                              </Badge>
-                            </Link>
-                          ))}
-                          {client.transactions.length > 3 && (
-                            <Badge variant="outline">
-                              +{client.transactions.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-[15px] font-semibold text-charcoal">{client.full_name}</h3>
+                      <span className="rounded-full bg-[#f4f4f4] px-2 py-0.5 text-[12px] font-medium text-charcoal">
+                        {client.user_type === 'buyer' ? 'Buyer' : 'Seller'}
+                      </span>
+                      <span className="text-[13px] text-graphite">
+                        {client.transaction_count} {client.transaction_count === 1 ? 'deal' : 'deals'}
+                      </span>
                     </div>
 
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={`mailto:${client.email}`}>
-                          <Mail className="h-4 w-4" />
-                        </a>
-                      </Button>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-graphite">
+                      <span className="flex min-w-0 items-center gap-1">
+                        <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{client.email}</span>
+                      </span>
                       {client.phone && (
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={`tel:${client.phone}`}>
-                            <Phone className="h-4 w-4" />
-                          </a>
-                        </Button>
+                        <span className="flex items-center gap-1">
+                          <Phone className="h-3.5 w-3.5" aria-hidden />
+                          {client.phone}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Recent deals */}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {client.transactions.slice(0, 3).map((t) => (
+                        <Link
+                          key={t.id}
+                          href={`/lawyer-deals/${t.id}`}
+                          className={`max-w-full truncate rounded-full px-2.5 py-1 text-[12px] font-medium hover:underline ${getStatusColor(t.status)}`}
+                        >
+                          {t.property_title.slice(0, 30)}{t.property_title.length > 30 ? '...' : ''}
+                        </Link>
+                      ))}
+                      {client.transactions.length > 3 && (
+                        <span className="rounded-full bg-[#f4f4f4] px-2.5 py-1 text-[12px] text-graphite">
+                          +{client.transactions.length - 3} more
+                        </span>
                       )}
                     </div>
                   </div>
+
+                  <div className="flex shrink-0 gap-1">
+                    <a
+                      href={`mailto:${client.email}`}
+                      aria-label={`Email ${client.full_name}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-hairline text-charcoal hover:bg-[#f4f4f4]"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden />
+                    </a>
+                    {client.phone && (
+                      <a
+                        href={`tel:${client.phone}`}
+                        aria-label={`Call ${client.full_name}`}
+                        className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-hairline text-charcoal hover:bg-[#f4f4f4]"
+                      >
+                        <Phone className="h-4 w-4" aria-hidden />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

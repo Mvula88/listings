@@ -2,11 +2,6 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FadeIn } from '@/components/ui/fade-in'
 import { getTransaction, getTransactionDocuments } from '@/lib/actions/documents'
 import { buyerDocumentTypes, sellerDocumentTypes, documentTypeLabels, DocumentType } from '@/lib/types/documents'
 import { DocumentUpload } from '@/components/documents/document-upload'
@@ -64,337 +59,277 @@ export default async function TransactionDetailPage({
   const completedRequired = requiredDocs.filter(type => myDocTypes.has(type)).length
   const docProgress = Math.round((completedRequired / requiredDocs.length) * 100)
 
-  const getStatusBadge = () => {
-    switch (transaction.status) {
-      case 'initiated':
-        return <Badge className="bg-blue-500">Initiated</Badge>
-      case 'lawyers_selected':
-        return <Badge className="bg-purple-500">Lawyers Selected</Badge>
-      case 'in_progress':
-        return <Badge className="bg-orange-500">In Progress</Badge>
-      case 'pending_payment':
-        return <Badge className="bg-yellow-500">Pending Payment</Badge>
-      case 'completed':
-        return <Badge className="bg-green-500">Completed</Badge>
-      default:
-        return <Badge variant="outline">{transaction.status}</Badge>
-    }
+  const statusStyles: Record<string, { label: string; className: string }> = {
+    initiated: { label: 'Started', className: 'bg-[#f2f2f2] text-charcoal' },
+    lawyers_selected: { label: 'Lawyers selected', className: 'bg-mint text-brand-700' },
+    in_progress: { label: 'In progress', className: 'bg-mint text-brand-700' },
+    pending_payment: { label: 'Payment due', className: 'bg-amber-50 text-amber-800' },
+    completed: { label: 'Completed', className: 'bg-brand-600 text-white' },
+    cancelled: { label: 'Cancelled', className: 'bg-red-50 text-red-700' },
+  }
+  const status = statusStyles[transaction.status] ?? {
+    label: String(transaction.status).replace(/_/g, ' '),
+    className: 'bg-[#f2f2f2] text-charcoal',
   }
 
   const steps = [
-    { key: 'initiated', label: 'Initiated', completed: true },
+    { key: 'initiated', label: 'Started', completed: true },
     { key: 'documents', label: 'Documents', completed: docProgress === 100 },
     { key: 'lawyers_selected', label: 'Lawyers', completed: ['lawyers_selected', 'in_progress', 'pending_payment', 'completed'].includes(transaction.status) },
     { key: 'in_progress', label: 'Processing', completed: ['in_progress', 'pending_payment', 'completed'].includes(transaction.status) },
     { key: 'completed', label: 'Completed', completed: transaction.status === 'completed' },
   ]
 
+  const panel = 'rounded-[14px] border border-hairline bg-white p-4 md:p-5'
+  const panelTitle = 'text-[17px] font-semibold text-charcoal'
+  const secondaryButton =
+    'flex h-10 w-full items-center gap-2 rounded-[10px] border border-hairline bg-white px-3 text-[14px] font-medium text-charcoal transition-colors hover:bg-[#f4f4f4]'
+  const longDate = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <FadeIn>
-        <div className="flex items-center gap-4 mb-6">
-          <Link href="/transactions">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-3xl font-bold">Transaction Details</h1>
-            <p className="text-muted-foreground">
-              Reference: #{transaction.id.slice(0, 8).toUpperCase()}
-            </p>
-          </div>
-          {getStatusBadge()}
+      <header className="flex items-start gap-3">
+        <Link
+          href="/transactions"
+          aria-label="Back to your deals"
+          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-charcoal hover:bg-[#f4f4f4]"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Deal details</h1>
+          <p className="mt-1 text-[15px] text-graphite">Reference #{transaction.id.slice(0, 8).toUpperCase()}</p>
         </div>
-      </FadeIn>
+        <span className={`mt-2 inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium ${status.className}`}>
+          {status.label}
+        </span>
+      </header>
 
-      {/* Progress Steps */}
-      <FadeIn delay={0.1}>
-        <Card>
-          <CardContent className="py-6">
-            <div className="flex items-center justify-between">
-              {steps.map((step, index) => (
-                <div key={step.key} className="flex items-center">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        step.completed
-                          ? 'bg-green-500 text-white'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {step.completed ? (
-                        <CheckCircle className="h-5 w-5" />
-                      ) : (
-                        <span>{index + 1}</span>
-                      )}
-                    </div>
-                    <span className="text-xs mt-2 text-center">{step.label}</span>
+      {/* Progress */}
+      <section aria-label="Progress" className={panel}>
+        <ol className="flex items-start">
+          {steps.map((step, index) => (
+            <li key={step.key} className="flex flex-1 items-start last:flex-none">
+              <div className="flex w-14 flex-col items-center text-center sm:w-20">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold ${
+                    step.completed ? 'bg-brand-600 text-white' : 'border border-hairline bg-white text-graphite'
+                  }`}
+                >
+                  {step.completed ? <CheckCircle className="h-4 w-4" aria-hidden /> : index + 1}
+                </span>
+                <span className={`mt-1.5 text-[12px] ${step.completed ? 'font-medium text-charcoal' : 'text-graphite'}`}>
+                  {step.label}
+                  <span className="sr-only">{step.completed ? ' (done)' : ' (not yet)'}</span>
+                </span>
+              </div>
+              {index < steps.length - 1 && (
+                <span
+                  aria-hidden
+                  className={`mt-4 h-0.5 flex-1 ${steps[index + 1].completed ? 'bg-brand-600' : 'bg-hairline'}`}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Main column */}
+        <div className="space-y-6 lg:col-span-2">
+          {/* Property */}
+          <section className={panel}>
+            <h2 className={`${panelTitle} mb-4 flex items-center gap-2`}>
+              <Home className="h-[18px] w-[18px] text-brand-600" aria-hidden />
+              Property
+            </h2>
+            <div className="flex flex-col gap-4 md:flex-row">
+              <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-[12px] bg-photo-empty md:h-36 md:w-48">
+                {primaryImage?.url ? (
+                  <Image src={primaryImage.url} alt={property?.title || 'Property'} fill className="object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <Building className="h-10 w-10 text-graphite" aria-hidden />
                   </div>
-                  {index < steps.length - 1 && (
-                    <div
-                      className={`w-16 md:w-24 h-1 mx-2 ${
-                        steps[index + 1].completed ? 'bg-green-500' : 'bg-muted'
-                      }`}
-                    />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-3">
+                <div>
+                  <Link href={`/properties/${property?.id}`} className="text-[16px] font-semibold text-charcoal hover:underline">
+                    {property?.title}
+                  </Link>
+                  <p className="mt-0.5 flex items-center gap-1 text-[13px] text-graphite">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {[property?.address, property?.city, property?.province].filter(Boolean).join(', ')}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-4 text-[14px] text-charcoal">
+                  {property?.bedrooms != null && (
+                    <span className="flex items-center gap-1.5">
+                      <BedDouble className="h-4 w-4 text-graphite" aria-hidden />
+                      {property.bedrooms} bed
+                    </span>
+                  )}
+                  {property?.bathrooms != null && (
+                    <span className="flex items-center gap-1.5">
+                      <Bath className="h-4 w-4 text-graphite" aria-hidden />
+                      {property.bathrooms} bath
+                    </span>
+                  )}
+                  {property?.property_size != null && (
+                    <span className="flex items-center gap-1.5">
+                      <Ruler className="h-4 w-4 text-graphite" aria-hidden />
+                      {property.property_size} m²
+                    </span>
                   )}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </FadeIn>
-
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Property Info */}
-          <FadeIn delay={0.15}>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Home className="h-5 w-5" />
-                  Property Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="relative w-full md:w-48 h-36 bg-muted rounded-lg overflow-hidden shrink-0">
-                    {primaryImage?.url ? (
-                      <Image
-                        src={primaryImage.url}
-                        alt={property?.title || 'Property'}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <Building className="h-12 w-12 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 space-y-3">
-                    <div>
-                      <Link href={`/properties/${property?.id}`} className="text-lg font-semibold hover:text-primary">
-                        {property?.title}
-                      </Link>
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {property?.address}, {property?.city}, {property?.province}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-4 text-sm">
-                      <span className="flex items-center gap-1">
-                        <BedDouble className="h-4 w-4 text-muted-foreground" />
-                        {property?.bedrooms} Beds
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Bath className="h-4 w-4 text-muted-foreground" />
-                        {property?.bathrooms} Baths
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Ruler className="h-4 w-4 text-muted-foreground" />
-                        {property?.property_size}m²
-                      </span>
-                    </div>
-                    <div className="pt-2 border-t">
-                      <p className="text-sm text-muted-foreground">Agreed Price</p>
-                      <p className="text-2xl font-bold text-primary">
-                        {formatPrice(transaction.agreed_price, property?.country?.currency_symbol)}
-                      </p>
-                    </div>
-                  </div>
+                <div className="border-t border-hairline pt-3">
+                  <p className="text-[12px] text-graphite">Agreed price</p>
+                  <p className="text-[22px] font-bold text-charcoal tabular-nums">
+                    {formatPrice(transaction.agreed_price, property?.country?.currency_symbol)}
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
-          </FadeIn>
+              </div>
+            </div>
+          </section>
 
           {/* Documents */}
-          <FadeIn delay={0.2}>
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5" />
-                      Documents
-                    </CardTitle>
-                    <CardDescription>
-                      Upload and manage transaction documents
-                    </CardDescription>
-                  </div>
-                  <DocumentUpload transactionId={transaction.id} userRole={userRole!} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                {/* Document Checklist */}
-                <div className="mb-6 p-4 bg-muted/50 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">Your Required Documents</span>
-                    <span className="text-sm text-muted-foreground">
-                      {completedRequired}/{requiredDocs.length} uploaded
-                    </span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden mb-3">
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${docProgress}%` }}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    {requiredDocs.map((type) => (
-                      <div
-                        key={type}
-                        className={`flex items-center gap-2 ${
-                          myDocTypes.has(type) ? 'text-green-600' : 'text-muted-foreground'
-                        }`}
-                      >
-                        {myDocTypes.has(type) ? (
-                          <CheckCircle className="h-4 w-4" />
-                        ) : (
-                          <AlertCircle className="h-4 w-4" />
-                        )}
-                        {documentTypeLabels[type as DocumentType]}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          <section className={panel}>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className={`${panelTitle} flex items-center gap-2`}>
+                  <FileText className="h-[18px] w-[18px] text-brand-600" aria-hidden />
+                  Documents
+                </h2>
+                <p className="mt-0.5 text-[14px] text-graphite">Upload and keep track of the documents for this deal.</p>
+              </div>
+              <DocumentUpload transactionId={transaction.id} userRole={userRole!} />
+            </div>
 
-                {/* Document List */}
-                <DocumentList
-                  documents={documents}
-                  currentUserId={user.id}
-                  userRole={userRole!}
-                />
-              </CardContent>
-            </Card>
-          </FadeIn>
+            {/* Checklist */}
+            <div className="mb-5 rounded-[12px] bg-[#fafafa] p-4">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="text-[14px] font-medium text-charcoal">Your required documents</span>
+                <span className="text-[13px] text-graphite">
+                  {completedRequired} of {requiredDocs.length} uploaded
+                </span>
+              </div>
+              <div
+                className="mb-3 h-2 overflow-hidden rounded-full bg-hairline"
+                role="progressbar"
+                aria-valuenow={docProgress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Documents uploaded"
+              >
+                <div className="h-full bg-brand-600" style={{ width: `${docProgress}%` }} />
+              </div>
+              <ul className="grid gap-2 text-[14px] sm:grid-cols-2">
+                {requiredDocs.map((type) => (
+                  <li
+                    key={type}
+                    className={`flex items-center gap-2 ${myDocTypes.has(type) ? 'text-brand-700' : 'text-graphite'}`}
+                  >
+                    {myDocTypes.has(type) ? (
+                      <CheckCircle className="h-4 w-4 shrink-0" aria-hidden />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+                    )}
+                    {documentTypeLabels[type as DocumentType]}
+                    <span className="sr-only">{myDocTypes.has(type) ? ' (uploaded)' : ' (still needed)'}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <DocumentList documents={documents} currentUserId={user.id} userRole={userRole!} />
+          </section>
         </div>
 
-        {/* Sidebar */}
+        {/* Side column */}
         <div className="space-y-6">
-          {/* Other Party */}
-          <FadeIn delay={0.25}>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {userRole === 'buyer' ? 'Seller' : 'Buyer'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    {otherParty?.avatar_url ? (
-                      <Image
-                        src={otherParty.avatar_url}
-                        alt={otherParty.full_name}
-                        width={48}
-                        height={48}
-                        className="rounded-full"
-                      />
-                    ) : (
-                      <User className="h-6 w-6 text-primary" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium">{otherParty?.full_name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {userRole === 'buyer' ? 'Property Owner' : 'Buyer'}
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  {otherParty?.email && (
-                    <Button variant="outline" className="w-full justify-start" asChild>
-                      <a href={`mailto:${otherParty.email}`}>
-                        <Mail className="h-4 w-4 mr-2" />
-                        {otherParty.email}
-                      </a>
-                    </Button>
-                  )}
-                  {otherParty?.phone && (
-                    <Button variant="outline" className="w-full justify-start" asChild>
-                      <a href={`tel:${otherParty.phone}`}>
-                        <Phone className="h-4 w-4 mr-2" />
-                        {otherParty.phone}
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </FadeIn>
-
-          {/* Transaction Info */}
-          <FadeIn delay={0.3}>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Transaction Info</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Payment Type</p>
-                  <p className="font-medium capitalize">
-                    {transaction.offer?.[0]?.payment_type?.replace('_', ' ') || 'Not specified'}
-                  </p>
-                </div>
-                {transaction.offer?.[0]?.financing_status && (
-                  <div>
-                    <p className="text-sm text-muted-foreground">Financing Status</p>
-                    <p className="font-medium capitalize">
-                      {transaction.offer[0].financing_status.replace('_', ' ')}
-                    </p>
-                  </div>
+          {/* Other party */}
+          <section className={panel}>
+            <h2 className={`${panelTitle} mb-3`}>{userRole === 'buyer' ? 'Seller' : 'Buyer'}</h2>
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mint">
+                {otherParty?.avatar_url ? (
+                  <Image src={otherParty.avatar_url} alt={otherParty.full_name} width={44} height={44} className="rounded-full" />
+                ) : (
+                  <User className="h-5 w-5 text-brand-600" aria-hidden />
                 )}
-                <div>
-                  <p className="text-sm text-muted-foreground">Started</p>
-                  <p className="font-medium">
-                    {new Date(transaction.created_at).toLocaleDateString('en-ZA', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </p>
-                </div>
-                {transaction.completed_at && (
-                  <div>
-                    <p className="text-sm text-muted-foreground">Completed</p>
-                    <p className="font-medium text-green-600">
-                      {new Date(transaction.completed_at).toLocaleDateString('en-ZA', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </FadeIn>
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-medium text-charcoal">{otherParty?.full_name}</p>
+                <p className="text-[13px] text-graphite">{userRole === 'buyer' ? 'Property owner' : 'Buyer'}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {otherParty?.email && (
+                <a href={`mailto:${otherParty.email}`} className={secondaryButton}>
+                  <Mail className="h-4 w-4 shrink-0 text-graphite" aria-hidden />
+                  <span className="truncate">{otherParty.email}</span>
+                </a>
+              )}
+              {otherParty?.phone && (
+                <a href={`tel:${otherParty.phone}`} className={secondaryButton}>
+                  <Phone className="h-4 w-4 shrink-0 text-graphite" aria-hidden />
+                  <span className="truncate">{otherParty.phone}</span>
+                </a>
+              )}
+            </div>
+          </section>
 
-          {/* Actions */}
+          {/* Deal info */}
+          <section className={panel}>
+            <h2 className={`${panelTitle} mb-3`}>Deal info</h2>
+            <dl className="space-y-3">
+              <div>
+                <dt className="text-[12px] text-graphite">Payment type</dt>
+                <dd className="text-[14px] font-medium capitalize text-charcoal">
+                  {transaction.offer?.[0]?.payment_type?.replace('_', ' ') || 'Not specified'}
+                </dd>
+              </div>
+              {transaction.offer?.[0]?.financing_status && (
+                <div>
+                  <dt className="text-[12px] text-graphite">Financing status</dt>
+                  <dd className="text-[14px] font-medium capitalize text-charcoal">
+                    {transaction.offer[0].financing_status.replace('_', ' ')}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-[12px] text-graphite">Started</dt>
+                <dd className="text-[14px] font-medium text-charcoal">{longDate(transaction.created_at)}</dd>
+              </div>
+              {transaction.completed_at && (
+                <div>
+                  <dt className="text-[12px] text-graphite">Completed</dt>
+                  <dd className="text-[14px] font-medium text-brand-700">{longDate(transaction.completed_at)}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+
+          {/* Next step */}
           {transaction.status === 'initiated' && (
-            <FadeIn delay={0.35}>
-              <Card className="border-primary">
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Clock className="h-4 w-4" />
-                    Next Step
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Upload your required documents and select a lawyer to proceed with the transaction.
-                  </p>
-                  <Button className="w-full" asChild>
-                    <Link href={`/transactions/${transaction.id}/select-lawyers`}>
-                      Select Lawyer
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            </FadeIn>
+            <section className="rounded-[14px] border border-brand-200 bg-mint p-4 md:p-5">
+              <h2 className={`${panelTitle} mb-2 flex items-center gap-2`}>
+                <Clock className="h-4 w-4 text-brand-600" aria-hidden />
+                Next step
+              </h2>
+              <p className="mb-4 text-[14px] text-[#4a4a4a]">
+                Upload your required documents and choose a lawyer to move the deal forward.
+              </p>
+              <Link
+                href={`/transactions/${transaction.id}/select-lawyers`}
+                className="inline-flex h-10 w-full items-center justify-center rounded-[10px] bg-brand-600 px-4 text-[14px] font-semibold text-white hover:bg-brand-700"
+              >
+                Choose your lawyer
+              </Link>
+            </section>
           )}
         </div>
       </div>

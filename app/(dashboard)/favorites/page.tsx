@@ -1,10 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { PropertyCard } from '@/components/properties/property-card'
-import { Button } from '@/components/ui/button'
-import { Heart } from 'lucide-react'
 import Link from 'next/link'
-import { isFreeLaunch } from '@/lib/settings'
+import { ListingCard } from '@/components/home/listing-card'
+import type { HomeListing } from '@/lib/data/home-listings'
 
 export const metadata = {
   title: 'Saved Properties | Propzuri',
@@ -19,8 +17,6 @@ export default async function FavoritesPage() {
   if (!user) {
     redirect('/login')
   }
-
-  const freeLaunch = await isFreeLaunch()
 
   // Get user's favorites with property details
   const { data: favorites } = await supabase
@@ -40,47 +36,60 @@ export default async function FavoritesPage() {
 
   const properties = favorites?.map((f: any) => f.property).filter(Boolean) || []
 
+  // Same card as the homepage
+  const listings: HomeListing[] = properties.map((p: any) => {
+    const photo = [...(p.property_images || [])].sort(
+      (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
+    )[0]
+    return {
+      id: p.id,
+      title: p.title,
+      propertyType: p.property_type,
+      price: p.price,
+      currency: p.currency || p.country?.currency || 'ZAR',
+      city: (p.city || '').trim(),
+      bedrooms: p.bedrooms,
+      bathrooms: p.bathrooms,
+      squareMeters: p.square_meters,
+      photoUrl: photo?.url ?? null,
+    }
+  })
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Saved Properties</h1>
-          <p className="text-muted-foreground mt-2">
-            {properties.length} {properties.length === 1 ? 'property' : 'properties'} saved
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Saved properties</h1>
+          <p className="mt-1 text-[15px] text-graphite">
+            {listings.length} {listings.length === 1 ? 'property' : 'properties'} saved
           </p>
         </div>
-        <Link href="/browse">
-          <Button variant="outline">
-            Browse More Properties
-          </Button>
+        <Link
+          href="/browse"
+          className="inline-flex h-10 items-center justify-center rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal transition-colors hover:bg-[#f4f4f4]"
+        >
+          Browse more
         </Link>
-      </div>
+      </header>
 
-      {properties.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {properties.map((property: any) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              initialFavorited={true}
-              freeLaunch={freeLaunch}
-            />
+      {listings.length > 0 ? (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} favorited />
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-muted/30 rounded-lg border-2 border-dashed">
-          <div className="max-w-sm mx-auto">
-            <Heart className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-            <h3 className="text-lg font-semibold mb-2">No saved properties yet</h3>
-            <p className="text-muted-foreground mb-6">
-              Start browsing and save properties you're interested in
-            </p>
-            <Link href="/browse">
-              <Button>
-                Browse Properties
-              </Button>
-            </Link>
-          </div>
+        <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
+          <p className="text-[17px] font-semibold text-charcoal">No saved properties yet</p>
+          <p className="mx-auto mt-1 max-w-sm text-[14px] text-graphite">
+            Browse properties and tap the heart to save the ones you like.
+          </p>
+          <Link
+            href="/browse"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700"
+          >
+            Browse properties
+          </Link>
         </div>
       )}
     </div>

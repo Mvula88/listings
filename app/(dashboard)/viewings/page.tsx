@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Link from 'next/link'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getMyViewings } from '@/lib/actions/viewings'
 import { ViewingCard } from '@/components/viewings/viewing-card'
@@ -56,95 +56,82 @@ export default async function ViewingsPage() {
     const sellerPending = sellerViewings.filter((v: any) => v.status === 'pending').length
     const sellerConfirmed = sellerViewings.filter((v: any) => v.status === 'confirmed').length
 
+    const stats = [
+      {
+        label: userType === 'seller' ? 'Viewing requests' : 'Requested',
+        value: userType === 'seller' ? sellerPending : buyerPending,
+        note: 'Waiting for a reply',
+        icon: Clock,
+      },
+      {
+        label: 'Confirmed',
+        value: userType === 'seller' ? sellerConfirmed : buyerConfirmed,
+        note: 'Upcoming viewings',
+        icon: CheckCircle,
+      },
+      { label: 'As a buyer', value: buyerViewings.length, note: 'Viewings you asked for', icon: Eye },
+      { label: 'As a seller', value: sellerViewings.length, note: 'Requests for your properties', icon: Calendar },
+    ]
+
+    const tabTrigger =
+      'gap-2 rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2.5 pt-1 text-[14px] font-medium text-graphite shadow-none data-[state=active]:border-charcoal data-[state=active]:bg-transparent data-[state=active]:text-charcoal data-[state=active]:shadow-none'
+
+    const emptyState = (title: string, text: string, cta?: { href: string; label: string }) => (
+      <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
+        <p className="text-[16px] font-semibold text-charcoal">{title}</p>
+        <p className="mx-auto mt-1 max-w-sm text-[14px] text-graphite">{text}</p>
+        {cta && (
+          <Link
+            href={cta.href}
+            className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+          >
+            {cta.label}
+          </Link>
+        )}
+      </div>
+    )
+
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Property Viewings</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your scheduled property viewings
-          </p>
-        </div>
+        <header>
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Viewings</h1>
+          <p className="mt-1 text-[15px] text-graphite">Viewings you asked for and requests for your properties.</p>
+        </header>
 
-        {/* Stats */}
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                {userType === 'seller' ? 'Viewing Requests' : 'Requested'}
-              </CardTitle>
-              <Clock className="h-4 w-4 text-orange-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {userType === 'seller' ? sellerPending : buyerPending}
+        {/* Numbers */}
+        <section aria-label="Viewing numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {stats.map(({ label, value, note, icon: Icon }) => (
+            <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[14px] font-medium text-charcoal">{label}</p>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                  <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground">Pending confirmation</p>
-            </CardContent>
-          </Card>
+              <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+              <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+            </div>
+          ))}
+        </section>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Confirmed</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {userType === 'seller' ? sellerConfirmed : buyerConfirmed}
-              </div>
-              <p className="text-xs text-muted-foreground">Upcoming viewings</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total as Buyer</CardTitle>
-              <Eye className="h-4 w-4 text-blue-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{buyerViewings.length}</div>
-              <p className="text-xs text-muted-foreground">Properties viewed</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total as Seller</CardTitle>
-              <Calendar className="h-4 w-4 text-purple-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{sellerViewings.length}</div>
-              <p className="text-xs text-muted-foreground">Viewing requests</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Viewings Tabs */}
         <Tabs defaultValue={userType === 'seller' ? 'seller' : 'buyer'}>
-          <TabsList>
-            <TabsTrigger value="buyer" className="gap-2">
-              <Eye className="h-4 w-4" />
-              As Buyer ({buyerViewings.length})
+          <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">
+            <TabsTrigger value="buyer" className={tabTrigger}>
+              As a buyer ({buyerViewings.length})
             </TabsTrigger>
-            <TabsTrigger value="seller" className="gap-2">
-              <Calendar className="h-4 w-4" />
-              As Seller ({sellerViewings.length})
+            <TabsTrigger value="seller" className={tabTrigger}>
+              As a seller ({sellerViewings.length})
             </TabsTrigger>
           </TabsList>
 
-          {/* Buyer Viewings */}
-          <TabsContent value="buyer" className="mt-6">
+          <TabsContent value="buyer" className="mt-5">
             {buyerViewings.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <Eye className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <h3 className="text-lg font-semibold">No viewings yet</h3>
-                  <p className="text-muted-foreground text-center max-w-sm">
-                    Browse properties and request viewings to see them here
-                  </p>
-                </CardContent>
-              </Card>
+              emptyState('No viewings yet', 'Ask to view a property you like. Your requests show up here.', {
+                href: '/browse',
+                label: 'Browse properties',
+              })
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {buyerViewings.map((viewing: any) => (
                   <ViewingCard key={viewing.id} viewing={viewing} role="buyer" />
                 ))}
@@ -152,20 +139,11 @@ export default async function ViewingsPage() {
             )}
           </TabsContent>
 
-          {/* Seller Viewings */}
-          <TabsContent value="seller" className="mt-6">
+          <TabsContent value="seller" className="mt-5">
             {sellerViewings.length === 0 ? (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <Calendar className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <h3 className="text-lg font-semibold">No viewing requests</h3>
-                  <p className="text-muted-foreground text-center max-w-sm">
-                    When buyers request viewings for your properties, they'll appear here
-                  </p>
-                </CardContent>
-              </Card>
+              emptyState('No viewing requests', 'When buyers ask to view your properties, the requests show up here.')
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {sellerViewings.map((viewing: any) => (
                   <ViewingCard key={viewing.id} viewing={viewing} role="seller" />
                 ))}
@@ -179,12 +157,10 @@ export default async function ViewingsPage() {
     console.error('ViewingsPage error:', error)
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold">Property Viewings</h1>
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Unable to load viewings. Please try again later.</p>
-          </CardContent>
-        </Card>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Viewings</h1>
+        <div className="rounded-[14px] border border-hairline bg-white px-6 py-12 text-center">
+          <p className="text-[14px] text-graphite">We couldn&apos;t load your viewings. Please try again in a moment.</p>
+        </div>
       </div>
     )
   }

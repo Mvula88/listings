@@ -46,7 +46,7 @@ export default async function ReviewLawyerPage({ params }: PageProps) {
     }>()
 
   if (error || !transaction) {
-    redirect('/dashboard/transactions')
+    redirect('/transactions')
   }
 
   // Check if user is part of this transaction
@@ -54,12 +54,12 @@ export default async function ReviewLawyerPage({ params }: PageProps) {
   const isSeller = transaction.seller_id === user.id
 
   if (!isBuyer && !isSeller) {
-    redirect('/dashboard/transactions')
+    redirect('/transactions')
   }
 
   // Check if transaction is completed
   if (transaction.status !== 'completed') {
-    redirect(`/dashboard/transactions/${transactionId}`)
+    redirect(`/transactions/${transactionId}`)
   }
 
   // Determine which lawyer to review
@@ -67,7 +67,7 @@ export default async function ReviewLawyerPage({ params }: PageProps) {
   const userRole = isBuyer ? 'buyer' : 'seller'
 
   if (!lawyerToReview) {
-    redirect(`/dashboard/transactions/${transactionId}`)
+    redirect(`/transactions/${transactionId}`)
   }
 
   // Check if user has already reviewed
@@ -79,7 +79,7 @@ export default async function ReviewLawyerPage({ params }: PageProps) {
     .single()
 
   return (
-    <div className="container mx-auto py-8 max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       <LawyerReviewForm
         transaction={transaction}
         lawyer={lawyerToReview}

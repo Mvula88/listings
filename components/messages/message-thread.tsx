@@ -183,30 +183,30 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
   }, [])
 
   return (
-    <div className="h-full flex flex-col bg-background">
+    <div className="flex h-full flex-col bg-white">
       {/* Header */}
-      <div className="border-b bg-card px-4 py-3 flex items-center gap-3 shrink-0">
+      <div className="flex shrink-0 items-center gap-3 border-b border-hairline px-4 py-3">
         {isMobile && onBack && (
-          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0 -ml-2">
-            <ArrowLeft className="h-5 w-5" />
+          <Button variant="ghost" size="icon" onClick={onBack} className="-ml-2 h-11 w-11 shrink-0 rounded-full" aria-label="Back to conversations">
+            <ArrowLeft className="h-5 w-5" aria-hidden />
           </Button>
         )}
 
         <Avatar className="h-10 w-10 shrink-0">
           <AvatarImage src={conversation.participant?.avatar_url} />
-          <AvatarFallback className="bg-primary/10 text-primary font-medium">
+          <AvatarFallback className="bg-mint text-brand-700 font-medium">
             {initials || <User className="h-4 w-4" />}
           </AvatarFallback>
         </Avatar>
 
         <div className="flex-1 min-w-0">
-          <h2 className="font-semibold truncate">
+          <h2 className="truncate text-[15px] font-semibold text-charcoal">
             {conversation.participant?.full_name || 'Unknown User'}
           </h2>
           {conversation.property && (
             <Link
               href={`/properties/${conversation.property.id}`}
-              className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 truncate"
+              className="flex items-center gap-1 truncate text-[12px] text-graphite hover:text-charcoal hover:underline"
             >
               <Home className="h-3 w-3 shrink-0" />
               <span className="truncate">{conversation.property.title}</span>
@@ -217,7 +217,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
         {conversation.property?.property_images?.[0] && (
           <Link
             href={`/properties/${conversation.property.id}`}
-            className="relative h-10 w-10 rounded-lg overflow-hidden bg-muted shrink-0 hidden sm:block"
+            className="relative hidden h-10 w-10 shrink-0 overflow-hidden rounded-[10px] bg-photo-empty sm:block"
           >
             <Image
               src={conversation.property.property_images[0].url}
@@ -231,15 +231,15 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="shrink-0">
-              <MoreVertical className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="More options">
+              <MoreVertical className="h-5 w-5" aria-hidden />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {conversation.property && (
               <DropdownMenuItem asChild>
                 <Link href={`/properties/${conversation.property.id}`}>
-                  View Property
+                  View property
                 </Link>
               </DropdownMenuItem>
             )}
@@ -250,17 +250,17 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
       {/* Messages Area */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 bg-muted/30"
+        className="flex-1 overflow-y-auto bg-[#fafafa] p-4"
       >
         {loading ? (
           <div className="h-full flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <Loader2 className="h-8 w-8 animate-spin text-graphite" />
           </div>
         ) : messages.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <div className="text-center">
-              <p className="text-muted-foreground mb-2">No messages yet</p>
-              <p className="text-sm text-muted-foreground">Send a message to start the conversation</p>
+              <p className="text-graphite mb-2">No messages yet</p>
+              <p className="text-sm text-graphite">Send a message to start the conversation</p>
             </div>
           </div>
         ) : (
@@ -269,7 +269,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
               <div key={group.date}>
                 {/* Date separator */}
                 <div className="flex items-center justify-center mb-4">
-                  <div className="bg-background px-3 py-1 rounded-full text-xs text-muted-foreground border">
+                  <div className="rounded-full border border-hairline bg-white px-3 py-1 text-[12px] text-graphite">
                     {group.date}
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
                             {showAvatar && (
                               <Avatar className="h-8 w-8">
                                 <AvatarImage src={conversation.participant?.avatar_url} />
-                                <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                                <AvatarFallback className="bg-mint text-brand-700 text-xs">
                                   {initials || <User className="h-3 w-3" />}
                                 </AvatarFallback>
                               </Avatar>
@@ -307,19 +307,19 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
                         {/* Message bubble */}
                         <div
                           className={cn(
-                            'max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 shadow-sm',
+                            'max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[70%]',
                             isOwn
-                              ? 'bg-primary text-primary-foreground rounded-br-md'
-                              : 'bg-card border rounded-bl-md',
+                              ? 'rounded-br-md bg-brand-600 text-white'
+                              : 'rounded-bl-md border border-hairline bg-white text-charcoal',
                             isTemp && 'opacity-70'
                           )}
                         >
-                          <p className="text-sm whitespace-pre-wrap break-words">
+                          <p className="whitespace-pre-wrap break-words text-[14px]">
                             {message.content}
                           </p>
                           <div className={cn(
                             'flex items-center justify-end gap-1 mt-1',
-                            isOwn ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                            isOwn ? 'text-white/75' : 'text-graphite'
                           )}>
                             <span className="text-[10px]">
                               {new Date(message.created_at).toLocaleTimeString('en-US', {
@@ -350,23 +350,25 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
       </div>
 
       {/* Input Area */}
-      <div className="border-t bg-card p-3 shrink-0">
+      <div className="shrink-0 border-t border-hairline bg-white p-3">
         <div className="flex items-end gap-2">
           <Textarea
             ref={textareaRef}
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
+            placeholder="Type a message"
+            aria-label="Message"
             disabled={sending}
-            className="min-h-[44px] max-h-[120px] resize-none rounded-2xl bg-muted/50 border-0 focus-visible:ring-1 focus-visible:ring-primary"
+            className="min-h-[44px] max-h-[120px] resize-none rounded-[22px] border-hairline bg-white text-[16px] md:text-[14px] focus-visible:ring-1 focus-visible:ring-brand-600"
             rows={1}
           />
           <Button
             onClick={sendMessage}
             disabled={!newMessage.trim() || sending}
             size="icon"
-            className="h-11 w-11 rounded-full shrink-0"
+            className="h-11 w-11 shrink-0 rounded-full"
+            aria-label="Send message"
           >
             {sending ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -375,7 +377,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
             )}
           </Button>
         </div>
-        <p className="text-[10px] text-muted-foreground text-center mt-2">
+        <p className="mt-2 hidden text-center text-[11px] text-graphite md:block">
           Press Enter to send, Shift+Enter for new line
         </p>
       </div>

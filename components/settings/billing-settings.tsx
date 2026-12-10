@@ -8,33 +8,33 @@ import Link from 'next/link'
 
 export function BillingSettings() {
   return (
-    <Card>
+    <Card className="rounded-[14px] border-hairline shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CreditCard className="h-5 w-5" />
-          Billing
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
+          <CreditCard className="h-5 w-5 text-brand-600" />
+          Listings and deals
         </CardTitle>
-        <CardDescription>
-          Manage your billing information
+        <CardDescription className="text-[14px] text-graphite">
+          Your featured listings and your deal history
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium">Featured Listings</p>
-            <p className="text-sm text-muted-foreground">View and manage your featured properties</p>
+            <p className="font-medium text-charcoal">Featured Listings</p>
+            <p className="text-sm text-graphite">View and manage your featured properties</p>
           </div>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="h-10 rounded-[10px] border-hairline bg-white font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]">
             <Link href="/featured">View Featured</Link>
           </Button>
         </div>
         <Separator />
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium">Transaction History</p>
-            <p className="text-sm text-muted-foreground">View your property transactions</p>
+            <p className="font-medium text-charcoal">Transaction History</p>
+            <p className="text-sm text-graphite">View your property transactions</p>
           </div>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="h-10 rounded-[10px] border-hairline bg-white font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]">
             <Link href="/transactions">View History</Link>
           </Button>
         </div>

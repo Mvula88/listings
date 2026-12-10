@@ -29,12 +29,11 @@ export function ListPropertyButton({ userType }: ListPropertyButtonProps) {
   // If already a seller, just show a regular link
   if (userType === 'seller') {
     return (
-      <Button variant="default" size="sm" asChild>
-        <Link href="/properties/new" className="flex items-center gap-2">
-          <PlusCircle className="h-4 w-4" />
-          List Property
-        </Link>
-      </Button>
+      <Link href="/properties/new" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700">
+        <PlusCircle className="h-4 w-4" aria-hidden />
+        <span className="hidden sm:inline">List your property</span>
+        <span className="sm:hidden">List</span>
+      </Link>
     )
   }
 
@@ -62,15 +61,11 @@ export function ListPropertyButton({ userType }: ListPropertyButtonProps) {
 
   return (
     <>
-      <Button
-        variant="default"
-        size="sm"
-        onClick={() => setIsDialogOpen(true)}
-        className="flex items-center gap-2"
-      >
-        <PlusCircle className="h-4 w-4" />
-        List Property
-      </Button>
+      <button type="button" onClick={() => setIsDialogOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700">
+        <PlusCircle className="h-4 w-4" aria-hidden />
+        <span className="hidden sm:inline">List your property</span>
+        <span className="sm:hidden">List</span>
+      </button>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
@@ -88,9 +83,9 @@ export function ListPropertyButton({ userType }: ListPropertyButtonProps) {
             <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
               <TrendingUp className="h-5 w-5 text-primary mt-0.5" />
               <div>
-                <p className="text-sm font-medium">Save up to 92% on fees</p>
+                <p className="text-sm font-medium">Free to list, no agent commission</p>
                 <p className="text-xs text-muted-foreground">
-                  Our flat-fee model saves you thousands compared to agent commissions
+                  List your property for free and keep what an estate agent would have charged
                 </p>
               </div>
             </div>

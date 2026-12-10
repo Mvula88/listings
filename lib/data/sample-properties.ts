@@ -16,7 +16,7 @@ const raw = [
     title: 'Modern family home in Klein Windhoek',
     property_type: 'house', price: 2850000, bedrooms: 4, bathrooms: 3, square_meters: 280,
     city: 'Windhoek', province: 'Khomas', country: NA, featured: true,
-    photos: ['photo-1568605114967-8130f3a36994', 'photo-1560448076-213b0099830f', 'photo-1556909114-f6e7ad7d3136'],
+    photos: ['photo-1568605114967-8130f3a36994', 'photo-1556909114-f6e7ad7d3136', 'photo-1556909114-f6e7ad7d3136'],
   },
   {
     title: 'Beach house near the Jetty',
@@ -53,7 +53,7 @@ const raw = [
     title: 'Contemporary home with pool',
     property_type: 'house', price: 6800000, bedrooms: 5, bathrooms: 4, square_meters: 450,
     city: 'Sandton', province: 'Gauteng', country: ZA, featured: false,
-    photos: ['photo-1613490493576-7fde63acd811', 'photo-1560448076-213b0099830f'],
+    photos: ['photo-1613490493576-7fde63acd811', 'photo-1556909114-f6e7ad7d3136'],
   },
   {
     title: 'Seaside cottage close to the cliffs',
@@ -121,7 +121,7 @@ export const sampleHomeListings: SampleCard[] = [
   card(7, 'apartment', 'Windhoek', 980000, 2, 2, 95, 'photo-1522708323590-d24dbb6b0267'),
   card(8, 'commercial', 'Oshakati', 2100000, null, null, 240, null),
   card(9, 'apartment', 'Swakopmund', 1150000, 2, 2, 88, 'photo-1540518614846-7eded433c457'),
-  card(10, 'house', 'Windhoek', 3200000, 4, 3, 360, 'photo-1560448076-213b0099830f'),
+  card(10, 'house', 'Windhoek', 3200000, 4, 3, 360, 'photo-1613490493576-7fde63acd811'),
   card(11, 'townhouse', 'Ongwediva', 940000, 2, 2, 120, 'photo-1556909114-f6e7ad7d3136'),
   card(12, 'land', 'Windhoek', 520000, null, null, 800, null),
   card(13, 'farm', 'Okahandja', 8500000, 5, 3, 4200000, null),

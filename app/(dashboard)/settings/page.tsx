@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { FadeIn } from '@/components/ui/fade-in'
 import {
   ProfileSettingsForm,
   NotificationSettingsForm,
@@ -73,54 +72,25 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <FadeIn>
-        <div>
-          <h1 className="text-3xl font-bold mb-2">Settings</h1>
-          <p className="text-muted-foreground">
-            Manage your account settings and preferences
-          </p>
-        </div>
-      </FadeIn>
+    <div className="max-w-3xl space-y-6">
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Settings</h1>
+        <p className="mt-1 text-[15px] text-graphite">Your profile, notifications and account security.</p>
+      </header>
 
-      {/* Profile Settings */}
-      <FadeIn delay={0.1}>
-        <ProfileSettingsForm
-          profile={profile}
-          email={user.email || ''}
-        />
-      </FadeIn>
+      <ProfileSettingsForm profile={profile} email={user.email || ''} />
 
-      {/* Notification Settings */}
-      <FadeIn delay={0.2}>
-        <NotificationSettingsForm
-          preferences={notificationPrefs}
-        />
-      </FadeIn>
+      <NotificationSettingsForm preferences={notificationPrefs} />
 
-      {/* Security Settings */}
-      <FadeIn delay={0.3}>
-        <SecuritySettingsForm />
-      </FadeIn>
+      <SecuritySettingsForm />
 
-      {/* Billing Settings (for sellers) */}
-      {profile?.user_type === 'seller' && (
-        <FadeIn delay={0.4}>
-          <BillingSettings />
-        </FadeIn>
-      )}
+      {/* Listings and deals (sellers) */}
+      {profile?.user_type === 'seller' && <BillingSettings />}
 
-      {/* Lawyer Practice Settings */}
-      {profile?.user_type === 'lawyer' && lawyer && (
-        <FadeIn delay={0.4}>
-          <LawyerPracticeSettings lawyer={lawyer} />
-        </FadeIn>
-      )}
+      {/* Practice details (lawyers) */}
+      {profile?.user_type === 'lawyer' && lawyer && <LawyerPracticeSettings lawyer={lawyer} />}
 
-      {/* Danger Zone */}
-      <FadeIn delay={0.5}>
-        <DangerZone />
-      </FadeIn>
+      <DangerZone />
     </div>
   )
 }

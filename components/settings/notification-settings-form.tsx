@@ -67,13 +67,13 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
   }
 
   return (
-    <Card>
+    <Card className="rounded-[14px] border-hairline shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Bell className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
+          <Bell className="h-5 w-5 text-brand-600" />
           Notification Preferences
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[14px] text-graphite">
           Choose how you want to be notified
         </CardDescription>
       </CardHeader>
@@ -85,7 +85,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="emailInquiries">Property Inquiries</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Get notified when someone inquires about your listing
                 </p>
               </div>
@@ -101,7 +101,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="emailMessages">Messages</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Receive email notifications for new messages
                 </p>
               </div>
@@ -117,7 +117,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="emailTransactions">Transactions</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Get updates about your property transactions
                 </p>
               </div>
@@ -133,7 +133,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="emailMarketing">Marketing & Tips</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Receive tips, product updates, and promotional offers
                 </p>
               </div>
@@ -153,7 +153,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="smsInquiries">Inquiry Alerts</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Get SMS when someone inquires about your listing
                 </p>
               </div>
@@ -169,7 +169,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="smsTransactions">Transaction Updates</Label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-graphite">
                   Get SMS for important transaction updates
                 </p>
               </div>
@@ -184,7 +184,7 @@ export function NotificationSettingsForm({ preferences }: NotificationSettingsFo
           </div>
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading} className="h-10 rounded-[10px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

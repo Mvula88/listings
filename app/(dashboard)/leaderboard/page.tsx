@@ -1,8 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Trophy, Medal, Award, TrendingUp } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { getLeaderboard } from '@/lib/actions/rewards'
 
 export const metadata = {
@@ -10,21 +8,20 @@ export const metadata = {
   description: 'Top referrers on Propzuri',
 }
 
-function getTierColor(tier: string) {
-  const colors = {
-    bronze: 'bg-orange-600',
-    silver: 'bg-gray-400',
-    gold: 'bg-yellow-500',
-    platinum: 'bg-purple-600',
-  }
-  return colors[tier as keyof typeof colors] || colors.bronze
-}
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function getRankIcon(rank: number) {
-  if (rank === 1) return <Trophy className="h-6 w-6 text-yellow-500" />
-  if (rank === 2) return <Medal className="h-6 w-6 text-gray-400" />
-  if (rank === 3) return <Award className="h-6 w-6 text-orange-600" />
-  return null
+function Avatar({ name, url, size }: { name: string; url?: string | null; size: number }) {
+  return url ? (
+    <Image src={url} alt={name} width={size} height={size} className="shrink-0 rounded-full object-cover" />
+  ) : (
+    <span
+      aria-hidden
+      style={{ width: size, height: size }}
+      className="flex shrink-0 items-center justify-center rounded-full bg-mint text-[15px] font-semibold text-brand-700"
+    >
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
 }
 
 export default async function LeaderboardPage() {
@@ -51,230 +48,75 @@ export default async function LeaderboardPage() {
   }
 
   return (
-    <div className="container max-w-4xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="text-center mb-8">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <Trophy className="h-10 w-10 text-yellow-500" />
-          <h1 className="text-4xl font-bold">Referral Leaderboard</h1>
-        </div>
-        <p className="text-xl text-muted-foreground">
-          Celebrating our top referrers and community champions
-        </p>
-      </div>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Leaderboard</h1>
+        <p className="mt-1 text-[15px] text-graphite">People who have earned the most referral points.</p>
+      </header>
 
-      {/* User's Rank Card (if logged in) */}
+      {/* Your rank */}
       {userRank && (
-        <Card className="mb-8 bg-gradient-to-br from-blue-500 to-blue-700 text-white border-0">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="text-5xl font-bold">#{userRank.rank}</div>
-                <div>
-                  <p className="text-sm text-white/80">Your Rank</p>
-                  <p className="text-2xl font-bold">{userRank.lifetime_points} points</p>
-                  <Badge className={`${getTierColor(userRank.tier)} text-white mt-2`}>
-                    {userRank.tier.toUpperCase()}
-                  </Badge>
-                </div>
-              </div>
-              <TrendingUp className="h-12 w-12 text-white/50" />
-            </div>
-          </CardContent>
-        </Card>
+        <section aria-label="Your rank" className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-hairline bg-mint p-5">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-wide text-brand-700">Your rank</p>
+            <p className="mt-1 text-[30px] font-extrabold leading-none text-navy">#{userRank.rank}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-[22px] font-bold text-charcoal tabular-nums">{userRank.lifetime_points} points</p>
+            <p className="text-[14px] text-graphite">{capitalise(userRank.tier)} tier</p>
+          </div>
+        </section>
       )}
 
-      {/* Top 3 Podium */}
-      {leaderboard.length >= 3 && (
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {/* 2nd Place */}
-          <div className="md:order-1 order-2">
-            <Card className="border-2 border-gray-400">
-              <CardContent className="pt-6 text-center">
-                <div className="flex justify-center mb-3">
-                  <Medal className="h-12 w-12 text-gray-400" />
-                </div>
-                <div className="text-4xl font-bold mb-2">2</div>
-                {leaderboard[1].user.avatar_url ? (
-                  <Image
-                    src={leaderboard[1].user.avatar_url}
-                    alt={leaderboard[1].user.full_name}
-                    width={80}
-                    height={80}
-                    className="rounded-full mx-auto mb-3"
-                  />
-                ) : (
-                  <div className="h-20 w-20 rounded-full bg-muted mx-auto mb-3 flex items-center justify-center">
-                    <span className="text-2xl font-bold">
-                      {leaderboard[1].user.full_name.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <p className="font-semibold mb-1">{leaderboard[1].user.full_name}</p>
-                <p className="text-2xl font-bold text-gray-600 mb-2">
-                  {leaderboard[1].lifetime_points}
-                </p>
-                <Badge className={`${getTierColor(leaderboard[1].tier)} text-white`}>
-                  {leaderboard[1].tier.toUpperCase()}
-                </Badge>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* 1st Place */}
-          <div className="md:order-2 order-1">
-            <Card className="border-4 border-yellow-500 transform md:scale-110">
-              <CardContent className="pt-6 text-center">
-                <div className="flex justify-center mb-3">
-                  <Trophy className="h-16 w-16 text-yellow-500" />
-                </div>
-                <div className="text-5xl font-bold mb-2">1</div>
-                {leaderboard[0].user.avatar_url ? (
-                  <Image
-                    src={leaderboard[0].user.avatar_url}
-                    alt={leaderboard[0].user.full_name}
-                    width={100}
-                    height={100}
-                    className="rounded-full mx-auto mb-3 border-4 border-yellow-500"
-                  />
-                ) : (
-                  <div className="h-24 w-24 rounded-full bg-muted mx-auto mb-3 flex items-center justify-center border-4 border-yellow-500">
-                    <span className="text-3xl font-bold">
-                      {leaderboard[0].user.full_name.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <p className="font-semibold text-lg mb-1">{leaderboard[0].user.full_name}</p>
-                <p className="text-3xl font-bold text-yellow-600 mb-2">
-                  {leaderboard[0].lifetime_points}
-                </p>
-                <Badge className={`${getTierColor(leaderboard[0].tier)} text-white`}>
-                  {leaderboard[0].tier.toUpperCase()}
-                </Badge>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* 3rd Place */}
-          <div className="md:order-3 order-3">
-            <Card className="border-2 border-orange-600">
-              <CardContent className="pt-6 text-center">
-                <div className="flex justify-center mb-3">
-                  <Award className="h-12 w-12 text-orange-600" />
-                </div>
-                <div className="text-4xl font-bold mb-2">3</div>
-                {leaderboard[2].user.avatar_url ? (
-                  <Image
-                    src={leaderboard[2].user.avatar_url}
-                    alt={leaderboard[2].user.full_name}
-                    width={80}
-                    height={80}
-                    className="rounded-full mx-auto mb-3"
-                  />
-                ) : (
-                  <div className="h-20 w-20 rounded-full bg-muted mx-auto mb-3 flex items-center justify-center">
-                    <span className="text-2xl font-bold">
-                      {leaderboard[2].user.full_name.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <p className="font-semibold mb-1">{leaderboard[2].user.full_name}</p>
-                <p className="text-2xl font-bold text-orange-600 mb-2">
-                  {leaderboard[2].lifetime_points}
-                </p>
-                <Badge className={`${getTierColor(leaderboard[2].tier)} text-white`}>
-                  {leaderboard[2].tier.toUpperCase()}
-                </Badge>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )}
-
-      {/* Full Leaderboard */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Rankings</CardTitle>
-          <CardDescription>
-            Complete leaderboard of all referrers
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {leaderboard.length > 0 ? (
-            <div className="space-y-2">
-              {leaderboard.map((entry: any, index: number) => {
-                const rank = index + 1
-                const isCurrentUser = user && entry.user_id === user.id
-
-                return (
-                  <div
-                    key={entry.user_id}
-                    className={`flex items-center gap-4 p-4 rounded-lg transition-colors ${
-                      isCurrentUser
-                        ? 'bg-blue-50 border-2 border-blue-500'
-                        : rank <= 3
-                        ? 'bg-muted/50'
-                        : 'hover:bg-muted/30'
-                    }`}
+      {/* Rankings */}
+      <section aria-labelledby="rankings">
+        <h2 id="rankings" className="mb-3 text-[20px] font-bold text-charcoal md:text-[22px]">Rankings</h2>
+        {leaderboard.length > 0 ? (
+          <ol className="divide-y divide-hairline rounded-[14px] border border-hairline bg-white">
+            {leaderboard.map((entry: any, index: number) => {
+              const rank = index + 1
+              const isCurrentUser = user && entry.user_id === user.id
+              return (
+                <li
+                  key={entry.user_id}
+                  className={`flex items-center gap-3 px-4 py-3 ${isCurrentUser ? 'bg-mint' : ''}`}
+                >
+                  <span
+                    className={`w-8 shrink-0 text-center text-[16px] font-bold tabular-nums ${rank <= 3 ? 'text-brand-700' : 'text-graphite'}`}
                   >
-                    {/* Rank */}
-                    <div className="w-12 text-center">
-                      {getRankIcon(rank) || (
-                        <span className="text-xl font-bold text-muted-foreground">
-                          {rank}
-                        </span>
+                    {rank}
+                  </span>
+                  <Avatar name={entry.user.full_name} url={entry.user.avatar_url} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium text-charcoal">
+                      {entry.user.full_name}
+                      {isCurrentUser && (
+                        <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-brand-700">You</span>
                       )}
-                    </div>
-
-                    {/* Avatar */}
-                    {entry.user.avatar_url ? (
-                      <Image
-                        src={entry.user.avatar_url}
-                        alt={entry.user.full_name}
-                        width={48}
-                        height={48}
-                        className="rounded-full"
-                      />
-                    ) : (
-                      <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
-                        <span className="font-bold">
-                          {entry.user.full_name.charAt(0)}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Name and Tier */}
-                    <div className="flex-1">
-                      <p className="font-semibold">
-                        {entry.user.full_name}
-                        {isCurrentUser && (
-                          <Badge variant="secondary" className="ml-2">
-                            You
-                          </Badge>
-                        )}
-                      </p>
-                      <Badge className={`${getTierColor(entry.tier)} text-white text-xs`}>
-                        {entry.tier.toUpperCase()}
-                      </Badge>
-                    </div>
-
-                    {/* Points */}
-                    <div className="text-right">
-                      <p className="text-2xl font-bold">{entry.lifetime_points}</p>
-                      <p className="text-xs text-muted-foreground">points</p>
-                    </div>
+                    </p>
+                    <p className="text-[13px] text-graphite">{capitalise(entry.tier)}</p>
                   </div>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-12 text-muted-foreground">
-              <Trophy className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>No entries yet. Be the first to start referring!</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="shrink-0 text-right">
+                    <p className="text-[18px] font-bold text-charcoal tabular-nums">{entry.lifetime_points}</p>
+                    <p className="text-[12px] text-graphite">points</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center">
+            <p className="text-[16px] font-semibold text-charcoal">No one on the leaderboard yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Refer a friend and you could be first.</p>
+            <Link
+              href="/referrals"
+              className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+            >
+              Refer a friend
+            </Link>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

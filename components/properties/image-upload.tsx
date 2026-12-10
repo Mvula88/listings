@@ -191,8 +191,8 @@ export function ImageUpload({
       {/* Upload Area */}
       <div
         className={cn(
-          'border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors',
-          dragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:border-primary/50',
+          'rounded-[14px] border-2 border-dashed p-6 text-center cursor-pointer transition-colors md:p-8',
+          dragActive ? 'border-brand-600 bg-mint' : 'border-[#d6d6d6] hover:border-brand-600 hover:bg-[#fafafa]',
           images.length >= maxImages && 'opacity-50 cursor-not-allowed'
         )}
         onDragEnter={handleDrag}
@@ -212,26 +212,26 @@ export function ImageUpload({
         />
 
         <div className="flex flex-col items-center gap-2">
-          <div className="p-4 rounded-full bg-primary/10">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-mint">
             {compressing ? (
-              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+              <Loader2 className="h-6 w-6 text-brand-600 animate-spin" />
             ) : (
-              <Upload className="h-8 w-8 text-primary" />
+              <Upload className="h-6 w-6 text-brand-600" strokeWidth={1.75} />
             )}
           </div>
           <div>
-            <p className="text-lg font-medium">
+            <p className="text-[16px] font-semibold text-charcoal">
               {compressing
                 ? 'Compressing images...'
                 : images.length >= maxImages
                 ? `Maximum ${maxImages} images reached`
-                : 'Drop images here or click to browse'
+                : 'Add photos: drop them here or tap to choose'
               }
             </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              PNG, JPG, WEBP up to {maxSizeMB}MB • {images.length}/{maxImages} images
+            <p className="mt-1 text-[13px] text-graphite">
+              PNG, JPG or WEBP, up to {maxSizeMB}MB each · {images.length}/{maxImages} photos
               <br />
-              <span className="text-green-600">Images auto-compressed for faster upload</span>
+              Photos are made smaller automatically so they upload faster.
             </p>
           </div>
         </div>
@@ -251,7 +251,7 @@ export function ImageUpload({
           {images.map((image, index) => (
             <div
               key={index}
-              className="relative group aspect-square rounded-lg overflow-hidden border-2 border-muted hover:border-primary transition-colors"
+              className="relative group aspect-square overflow-hidden rounded-[12px] border border-hairline"
             >
               <Image
                 src={image.preview}
@@ -272,15 +272,18 @@ export function ImageUpload({
                   e.stopPropagation()
                   removeImage(index)
                 }}
-                className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                aria-label={`Remove photo ${index + 1}`}
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center"
               >
-                <X className="h-4 w-4" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-red-600">
+                  <X className="h-4 w-4" aria-hidden />
+                </span>
               </button>
 
               {/* Primary Image Indicator */}
               {index === 0 && (
-                <div className="absolute bottom-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded font-medium">
-                  Main Photo
+                <div className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-charcoal shadow-sm">
+                  Main photo
                 </div>
               )}
             </div>
@@ -290,8 +293,8 @@ export function ImageUpload({
 
       {/* Helper Text */}
       {images.length > 0 && (
-        <p className="text-sm text-muted-foreground">
-          💡 The first image will be used as the main photo. Drag images to reorder.
+        <p className="text-[13px] text-graphite">
+          The first photo is the main photo buyers see. To change it, remove photos and add them again in the order you want.
         </p>
       )}
     </div>

@@ -64,25 +64,25 @@ export function SecuritySettingsForm() {
   }
 
   return (
-    <Card>
+    <Card className="rounded-[14px] border-hairline shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Shield className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
+          <Shield className="h-5 w-5 text-brand-600" />
           Security
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[14px] text-graphite">
           Manage your account security
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium">Password</p>
-            <p className="text-sm text-muted-foreground">Change your password</p>
+            <p className="font-medium text-charcoal">Password</p>
+            <p className="text-sm text-graphite">Change your password</p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="h-10 rounded-[10px] border-hairline bg-white font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]">
                 Change Password
               </Button>
             </DialogTrigger>
@@ -184,7 +184,7 @@ export function SecuritySettingsForm() {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={isLoading}>
+                  <Button type="submit" disabled={isLoading} className="h-10 rounded-[10px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -202,10 +202,10 @@ export function SecuritySettingsForm() {
         <Separator />
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium">Two-Factor Authentication</p>
-            <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
+            <p className="font-medium text-charcoal">Two-Factor Authentication</p>
+            <p className="text-sm text-graphite">Add an extra layer of security</p>
           </div>
-          <Button variant="outline" size="sm" disabled>
+          <Button variant="outline" size="sm" disabled className="h-10 rounded-[10px] border-hairline bg-white font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]">
             Coming Soon
           </Button>
         </div>

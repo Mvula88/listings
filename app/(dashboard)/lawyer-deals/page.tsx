@@ -1,8 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/utils/format'
 import { CheckCircle, Clock, DollarSign, FileText } from 'lucide-react'
 import Link from 'next/link'
@@ -100,236 +97,172 @@ export default async function LawyerDealsPage() {
   const netAmountDue = totalPlatformFeesCollected - totalCommissionEarned
   const outstandingBalance = netAmountDue - totalFeesRemitted
 
+  // Deals started during the free launch carry no platform fee
+  const feeText = (amount: unknown) => {
+    const n = parseFloat(String(amount || 0)) || 0
+    return n > 0 ? `R${n.toLocaleString()}` : 'Free (launch offer)'
+  }
+  const statusText = (status: string) => {
+    const s = (status || '').replace(/_/g, ' ')
+    return s.charAt(0).toUpperCase() + s.slice(1)
+  }
+
+  const stats = [
+    { label: 'Active deals', value: String(activeDeals.length), note: 'In progress', icon: Clock },
+    { label: 'Closed deals', value: String(closedDeals.length), note: 'Completed', icon: CheckCircle },
+    {
+      label: 'Fees collected',
+      value: `R${totalPlatformFeesCollected.toLocaleString()}`,
+      note: totalPlatformFeesCollected > 0 ? 'Platform fees collected' : 'No fees during our launch',
+      icon: DollarSign,
+    },
+    {
+      label: 'Your commission',
+      value: `R${totalCommissionEarned.toLocaleString()}`,
+      note: totalCommissionEarned > 0 ? 'Your 10%, you keep this' : 'No commission during launch',
+      icon: DollarSign,
+    },
+    {
+      label: 'To send to Propzuri',
+      value: `R${outstandingBalance.toLocaleString()}`,
+      note: pendingFeeRemittance.length > 0 ? `${pendingFeeRemittance.length} deals waiting (90%)` : 'Nothing owed',
+      icon: FileText,
+    },
+  ]
+
+  const sectionTitle = 'mb-3 text-[20px] font-bold text-charcoal md:text-[22px]'
+  const empty = 'rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center text-[14px] text-graphite'
+  const pill = 'rounded-full px-2 py-0.5 text-[12px] font-medium'
+
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold">Deal Management</h1>
-        <p className="text-muted-foreground mt-2">
-          Track your transactions, report deal closures, and manage platform fee remittances
-        </p>
-      </div>
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Your deals</h1>
+        <p className="mt-1 text-[15px] text-graphite">Deals you are handling, closed deals and platform fees.</p>
+      </header>
 
-      {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-5">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Deals</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeDeals.length}</div>
-            <p className="text-xs text-muted-foreground">
-              In progress
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Closed Deals</CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{closedDeals.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Completed
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Fees Collected</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">R{totalPlatformFeesCollected.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              Gross platform fees
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary/50 bg-primary/5">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Your Commission</CardTitle>
-            <DollarSign className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-primary">R{totalCommissionEarned.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              10% earned (keep this!)
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">To Remit</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
-              R{outstandingBalance.toLocaleString()}
+      {/* Numbers */}
+      <section aria-label="Deal numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-medium text-charcoal">{label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+              </span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {pendingFeeRemittance.length} pending (90%)
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            <p className="mt-3 text-[24px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+          </div>
+        ))}
+      </section>
 
-      {/* Pending Fee Remittance Alert */}
+      {/* Fees to send */}
       {pendingFeeRemittance.length > 0 && (
-        <Card className="border-orange-200 bg-orange-50">
-          <CardHeader>
-            <CardTitle className="text-orange-800">Action Required: Fee Remittance</CardTitle>
-            <CardDescription className="text-orange-700">
-              You have {pendingFeeRemittance.length} closed deals with platform fees that need to be remitted
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/lawyer-deals/remit-fees">
-              <Button variant="default" className="bg-orange-600 hover:bg-orange-700">
-                Submit Remittance
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-amber-200 bg-amber-50 p-5">
+          <div>
+            <p className="text-[15px] font-semibold text-amber-900">Platform fees to send</p>
+            <p className="mt-0.5 text-[14px] text-amber-900">
+              {pendingFeeRemittance.length} closed {pendingFeeRemittance.length === 1 ? 'deal has' : 'deals have'} fees to send to Propzuri.
+            </p>
+          </div>
+          <Link
+            href="/lawyer-deals/remit-fees"
+            className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+          >
+            Submit remittance
+          </Link>
+        </section>
       )}
 
-      {/* Active Deals */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Active Transactions</CardTitle>
-          <CardDescription>
-            Deals currently in progress that require your conveyancing services
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {activeDeals.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              No active deals at the moment
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {activeDeals.map((transaction: any) => (
-                <div key={transaction.id} className="border rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold">{transaction.property?.title}</h3>
-                        <Badge variant={transaction.status === 'in_progress' ? 'default' : 'secondary'}>
-                          {transaction.status}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {transaction.property?.address_line1}, {transaction.property?.city}
-                      </p>
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Property Value:</span>
-                          <p className="font-medium">
-                            {formatPrice(transaction.property?.price, transaction.property?.country?.currency)}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Platform Fee:</span>
-                          <p className="font-medium text-primary">
-                            R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Buyer:</span>
-                          <p className="font-medium">{transaction.buyer?.full_name}</p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Seller:</span>
-                          <p className="font-medium">{transaction.seller?.full_name}</p>
-                        </div>
-                      </div>
+      {/* Active deals */}
+      <section aria-labelledby="active-deals">
+        <h2 id="active-deals" className={sectionTitle}>Active deals</h2>
+        {activeDeals.length === 0 ? (
+          <div className={empty}>No active deals at the moment.</div>
+        ) : (
+          <ul className="space-y-3">
+            {activeDeals.map((transaction: any) => (
+              <li key={transaction.id} className="rounded-[14px] border border-hairline bg-white p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-[15px] font-semibold text-charcoal">{transaction.property?.title}</h3>
+                      <span className={`${pill} bg-[#f4f4f4] text-charcoal`}>{statusText(transaction.status)}</span>
                     </div>
-                    <div>
-                      <Link href={`/lawyer-deals/${transaction.id}`}>
-                        <Button variant="outline" size="sm">
-                          View Details
-                        </Button>
-                      </Link>
-                    </div>
+                    <p className="mt-0.5 text-[13px] text-graphite">
+                      {transaction.property?.address_line1}, {transaction.property?.city}
+                    </p>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
+                      <div>
+                        <dt className="text-[13px] text-graphite">Property value</dt>
+                        <dd className="font-medium text-charcoal">
+                          {formatPrice(transaction.property?.price, transaction.property?.country?.currency)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[13px] text-graphite">Platform fee</dt>
+                        <dd className="font-medium text-charcoal">{feeText(transaction.platform_fee_amount)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[13px] text-graphite">Buyer</dt>
+                        <dd className="font-medium text-charcoal">{transaction.buyer?.full_name}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[13px] text-graphite">Seller</dt>
+                        <dd className="font-medium text-charcoal">{transaction.seller?.full_name}</dd>
+                      </div>
+                    </dl>
                   </div>
+                  <Link
+                    href={`/lawyer-deals/${transaction.id}`}
+                    className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal hover:bg-[#f4f4f4]"
+                  >
+                    View deal
+                  </Link>
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-      {/* Closed Deals */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Completed Transactions</CardTitle>
-          <CardDescription>
-            Deals that have been successfully closed
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {closedDeals.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              No completed deals yet
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {closedDeals.map((transaction: any) => (
-                <div key={transaction.id} className="border rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold">{transaction.property?.title}</h3>
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                          Completed
-                        </Badge>
-                        {transaction.fee_collected && (
-                          <Badge variant="outline">
-                            Fee Collected
-                          </Badge>
-                        )}
-                        {transaction.fee_remitted && (
-                          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                            Remitted
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Platform Fee:</span>
-                          <p className="font-medium">
-                            R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Closed Date:</span>
-                          <p className="font-medium">
-                            {transaction.deal_closed_at
-                              ? new Date(transaction.deal_closed_at).toLocaleDateString()
-                              : 'Not recorded'}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Reference:</span>
-                          <p className="font-medium">
-                            {transaction.settlement_reference || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+      {/* Closed deals */}
+      <section aria-labelledby="closed-deals">
+        <h2 id="closed-deals" className={sectionTitle}>Completed deals</h2>
+        {closedDeals.length === 0 ? (
+          <div className={empty}>No completed deals yet.</div>
+        ) : (
+          <ul className="space-y-3">
+            {closedDeals.map((transaction: any) => (
+              <li key={transaction.id} className="rounded-[14px] border border-hairline bg-white p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-[15px] font-semibold text-charcoal">{transaction.property?.title}</h3>
+                  <span className={`${pill} bg-mint text-brand-700`}>Completed</span>
+                  {transaction.fee_collected && <span className={`${pill} bg-[#f4f4f4] text-charcoal`}>Fee collected</span>}
+                  {transaction.fee_remitted && <span className={`${pill} bg-[#f4f4f4] text-charcoal`}>Fee sent</span>}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px] sm:grid-cols-3">
+                  <div>
+                    <dt className="text-[13px] text-graphite">Platform fee</dt>
+                    <dd className="font-medium text-charcoal">{feeText(transaction.platform_fee_amount)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[13px] text-graphite">Closed</dt>
+                    <dd className="font-medium text-charcoal">
+                      {transaction.deal_closed_at ? new Date(transaction.deal_closed_at).toLocaleDateString() : 'Not recorded'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[13px] text-graphite">Reference</dt>
+                    <dd className="font-medium text-charcoal">{transaction.settlement_reference || 'None'}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

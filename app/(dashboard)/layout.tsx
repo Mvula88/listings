@@ -1,15 +1,15 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { DashboardNav } from '@/components/dashboard/nav'
 import { UserMenu } from '@/components/dashboard/user-menu'
 import { RoleSwitcher } from '@/components/dashboard/role-switcher'
 import { ListPropertyButton } from '@/components/dashboard/list-property-button'
-import Image from 'next/image'
-import Link from 'next/link'
-import { Search, Building } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import type { UserRole } from '@/lib/actions/roles'
 
+// Logged-in area, styled like the homepage: white page, thin grey lines,
+// navy headings, mint for the active item. Phones get the menu as a
+// sideways-scrolling row of tabs instead of the sidebar.
 export default async function DashboardLayout({
   children,
 }: {
@@ -68,62 +68,51 @@ export default async function DashboardLayout({
     .single<{ role: string; is_active: boolean }>()
 
   const adminRole = adminProfile?.role || null
+  const canList = profile?.user_type === 'buyer' || profile?.user_type === 'seller'
 
   return (
-    <div className="h-screen overflow-hidden bg-background flex flex-col">
-      {/* Top Navigation - Fixed */}
-      <header className="border-b shrink-0">
-        <div className="flex h-16 items-center px-4 gap-4">
-          <Link href="/dashboard" className="flex items-center">
-            <Image
-              src="/propzuri-logo.png"
-              alt="Propzuri"
-              width={140}
-              height={40}
-              className="h-8 w-auto"
-              priority
-            />
+    <div className="flex min-h-screen flex-col bg-white text-charcoal md:h-screen md:overflow-hidden">
+      {/* Top bar */}
+      <header className="shrink-0 border-b border-hairline bg-white">
+        <div className="flex h-16 items-center gap-3 px-4 md:h-[72px] md:px-6">
+          <Link href="/" aria-label="Propzuri home" className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/propzuri-logo.svg" alt="Propzuri" className="h-8 w-auto" />
           </Link>
-          <div className="ml-auto flex items-center space-x-4">
-            {profile?.user_type === 'buyer' && (
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/browse" className="flex items-center gap-2">
-                  <Search className="h-4 w-4" />
-                  Browse Properties
-                </Link>
-              </Button>
-            )}
-            {profile?.user_type === 'seller' && (
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/properties" className="flex items-center gap-2">
-                  <Building className="h-4 w-4" />
-                  My Properties
-                </Link>
-              </Button>
-            )}
-            {/* Show List Property for both buyers and sellers */}
-            {(profile?.user_type === 'buyer' || profile?.user_type === 'seller') && (
-              <ListPropertyButton userType={profile?.user_type || 'buyer'} />
-            )}
+          <div className="ml-auto flex items-center gap-2 md:gap-3">
+            <Link
+              href="/browse"
+              className="hidden min-h-[44px] items-center rounded-full px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4] sm:flex"
+            >
+              Browse properties
+            </Link>
+            {canList && <ListPropertyButton userType={profile?.user_type || 'buyer'} />}
             <UserMenu user={user} profile={profile} adminRole={adminRole} />
           </div>
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar Navigation - Fixed */}
-        <aside className="w-64 border-r bg-muted/10 overflow-y-auto shrink-0">
-          {/* Role Switcher */}
-          <div className="p-4 border-b bg-primary/10 border-l-4 border-l-primary">
-            <p className="text-xs font-medium text-primary mb-2">Switch Role</p>
+      {/* Phones and small tablets: role switcher and menu tabs under the top bar */}
+      <div className="border-b border-hairline md:hidden">
+        <div className="px-4 pt-3">
+          <RoleSwitcher roles={roles} activeRole={activeRole} />
+        </div>
+        <DashboardNav userType={profile?.user_type} variant="tabs" />
+      </div>
+
+      <div className="flex flex-1 md:overflow-hidden">
+        {/* Sidebar */}
+        <aside className="hidden w-60 shrink-0 overflow-y-auto border-r border-hairline md:block">
+          <div className="border-b border-hairline p-4">
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-graphite">Viewing as</p>
             <RoleSwitcher roles={roles} activeRole={activeRole} />
           </div>
           <DashboardNav userType={profile?.user_type} />
         </aside>
 
-        {/* Main Content - Scrollable */}
-        <main className="flex-1 overflow-y-auto p-6">
-          {children}
+        {/* Page content */}
+        <main className="flex-1 md:overflow-y-auto">
+          <div className="mx-auto max-w-[1120px] px-4 py-6 md:px-8 md:py-8">{children}</div>
         </main>
       </div>
     </div>

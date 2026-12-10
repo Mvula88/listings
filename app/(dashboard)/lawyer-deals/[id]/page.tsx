@@ -2,12 +2,10 @@
 
 import { use, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ArrowLeft, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -105,218 +103,231 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
   }
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64">Loading...</div>
+    return <div className="flex h-64 items-center justify-center text-[15px] text-graphite">Loading...</div>
   }
 
   if (!transaction) {
-    return <div className="text-center py-12">Transaction not found</div>
+    return (
+      <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center">
+        <p className="text-[16px] font-semibold text-charcoal">Deal not found</p>
+        <Link href="/lawyer-deals" className="mt-3 inline-block text-[14px] font-semibold text-brand-700 hover:underline">
+          Back to your deals
+        </Link>
+      </div>
+    )
   }
 
   const isCompleted = transaction.status === 'completed'
+  const fee = parseFloat(transaction.platform_fee_amount || 0) || 0
+  const commission = parseFloat(transaction.lawyer_commission_amount || 0) || 0
+  const net = fee - commission
+  // Deals started during the free launch carry no platform fee
+  const isFree = fee <= 0
+  const rand = (n: number) => `R${n.toLocaleString()}`
+  const statusText = (status: string) => {
+    const t = (status || '').replace(/_/g, ' ')
+    return t.charAt(0).toUpperCase() + t.slice(1)
+  }
+
+  const panel = 'rounded-[14px] border border-hairline bg-white p-5 md:p-6'
+  const term = 'text-[13px] text-graphite'
+  const value = 'font-medium text-charcoal'
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <Link href="/lawyer-deals">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
+      <header className="flex items-start gap-3">
+        <Link
+          href="/lawyer-deals"
+          aria-label="Back to your deals"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline text-charcoal hover:bg-[#f4f4f4]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
         </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Transaction Details</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage deal closure and fee collection
-          </p>
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Deal details</h1>
+          <p className="mt-1 text-[15px] text-graphite">Close the deal and report the platform fee.</p>
         </div>
-      </div>
+      </header>
 
-      {/* Transaction Info */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>{transaction.property?.title}</CardTitle>
-            <Badge variant={isCompleted ? 'default' : 'secondary'}>
-              {transaction.status}
-            </Badge>
+      {/* Deal */}
+      <section className={panel}>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-[18px] font-bold text-charcoal">{transaction.property?.title}</h2>
+            <p className="text-[14px] text-graphite">
+              {transaction.property?.address_line1}, {transaction.property?.city}
+            </p>
           </div>
-          <CardDescription>
-            {transaction.property?.address_line1}, {transaction.property?.city}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="font-semibold mb-3">Property Information</h3>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Property Value:</span>
-                  <p className="font-medium">
-                    R{parseFloat(transaction.property?.price || 0).toLocaleString()}
-                  </p>
-                </div>
-                <div className="col-span-2">
-                  <span className="text-muted-foreground">Platform Fee (Gross):</span>
-                  <p className="font-medium text-lg">
-                    R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}
-                  </p>
-                  <div className="mt-2 space-y-1 text-xs">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Your Commission (10%):</span>
-                      <span className="font-medium text-primary">
-                        R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex justify-between border-t pt-1">
-                      <span className="text-muted-foreground font-semibold">Net to Remit (90%):</span>
-                      <span className="font-bold">
-                        R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()}
-                      </span>
-                    </div>
+          <span
+            className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${isCompleted ? 'bg-mint text-brand-700' : 'bg-[#f4f4f4] text-charcoal'}`}
+          >
+            {statusText(transaction.status)}
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-6 md:grid-cols-2">
+          <div>
+            <h3 className="mb-3 text-[15px] font-semibold text-charcoal">Property and fee</h3>
+            <dl className="space-y-2.5 text-[14px]">
+              <div>
+                <dt className={term}>Property value</dt>
+                <dd className={value}>{rand(parseFloat(transaction.property?.price || 0) || 0)}</dd>
+              </div>
+              <div>
+                <dt className={term}>Platform fee</dt>
+                <dd className="text-[16px] font-semibold text-charcoal">{isFree ? 'Free (launch offer)' : rand(fee)}</dd>
+              </div>
+              {isFree ? (
+                <p className="rounded-[10px] bg-mint px-3 py-2 text-[13px] text-brand-700">
+                  This deal started during our free launch: there is no fee to collect and no commission.
+                </p>
+              ) : (
+                <div className="space-y-1 rounded-[10px] bg-[#fafafa] px-3 py-2 text-[13px]">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-graphite">Your commission (10%)</span>
+                    <span className="font-medium text-charcoal">{rand(commission)}</span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-t border-hairline pt-1">
+                    <span className="font-semibold text-charcoal">To send to Propzuri (90%)</span>
+                    <span className="font-bold text-charcoal">{rand(net)}</span>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-semibold mb-3">Parties</h3>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Buyer:</span>
-                  <p className="font-medium">{transaction.buyer?.full_name}</p>
-                  <p className="text-xs text-muted-foreground">{transaction.buyer?.email}</p>
-                </div>
-                <div className="mt-3">
-                  <span className="text-muted-foreground">Seller:</span>
-                  <p className="font-medium">{transaction.seller?.full_name}</p>
-                  <p className="text-xs text-muted-foreground">{transaction.seller?.email}</p>
-                </div>
-              </div>
-            </div>
+              )}
+            </dl>
           </div>
 
-          {isCompleted && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
-              <div className="flex items-center gap-2 text-green-800 mb-2">
-                <CheckCircle className="h-5 w-5" />
-                <span className="font-semibold">Deal Closed</span>
+          <div>
+            <h3 className="mb-3 text-[15px] font-semibold text-charcoal">Parties</h3>
+            <dl className="space-y-3 text-[14px]">
+              <div className="min-w-0">
+                <dt className={term}>Buyer</dt>
+                <dd className={value}>{transaction.buyer?.full_name}</dd>
+                <dd className="truncate text-[13px] text-graphite">{transaction.buyer?.email}</dd>
               </div>
-              <div className="grid md:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-green-700">Closed Date:</span>
-                  <p className="font-medium text-green-900">
-                    {transaction.deal_closed_at
-                      ? new Date(transaction.deal_closed_at).toLocaleDateString()
-                      : 'Not recorded'}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-green-700">Settlement Reference:</span>
-                  <p className="font-medium text-green-900">
-                    {transaction.settlement_reference || 'N/A'}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-green-700">Fee Collected:</span>
-                  <p className="font-medium text-green-900">
-                    {transaction.fee_collected ? 'Yes' : 'No'}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-green-700">Fee Remitted:</span>
-                  <p className="font-medium text-green-900">
-                    {transaction.fee_remitted ? 'Yes' : 'Not yet'}
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <dt className={term}>Seller</dt>
+                <dd className={value}>{transaction.seller?.full_name}</dd>
+                <dd className="truncate text-[13px] text-graphite">{transaction.seller?.email}</dd>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            </dl>
+          </div>
+        </div>
 
-      {/* Mark as Closed Form */}
+        {isCompleted && (
+          <div className="mt-5 rounded-[12px] bg-mint p-4">
+            <p className="flex items-center gap-2 text-[15px] font-semibold text-brand-700">
+              <CheckCircle className="h-5 w-5" aria-hidden />
+              Deal closed
+            </p>
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-[14px]">
+              <div>
+                <dt className={term}>Closed</dt>
+                <dd className={value}>
+                  {transaction.deal_closed_at ? new Date(transaction.deal_closed_at).toLocaleDateString() : 'Not recorded'}
+                </dd>
+              </div>
+              <div>
+                <dt className={term}>Settlement reference</dt>
+                <dd className={value}>{transaction.settlement_reference || 'None'}</dd>
+              </div>
+              <div>
+                <dt className={term}>Fee collected</dt>
+                <dd className={value}>{isFree ? 'No fee (launch offer)' : transaction.fee_collected ? 'Yes' : 'No'}</dd>
+              </div>
+              <div>
+                <dt className={term}>Fee sent to Propzuri</dt>
+                <dd className={value}>{isFree ? 'Nothing to send' : transaction.fee_remitted ? 'Yes' : 'Not yet'}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </section>
+
+      {/* Close the deal */}
       {!isCompleted && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Report Deal Closure</CardTitle>
-            <CardDescription>
-              Mark this transaction as completed and report platform fee collection
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+        <section className={panel}>
+          <h2 className="text-[20px] font-bold text-charcoal md:text-[22px]">Report the deal as closed</h2>
+          <p className="mt-1 text-[14px] text-graphite">Mark the transfer as completed and confirm the platform fee.</p>
+
+          <div className="mt-5 space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="settlementReference">Settlement Reference Number *</Label>
+              <Label htmlFor="settlementReference">Settlement reference number *</Label>
               <Input
                 id="settlementReference"
                 placeholder="e.g., DEED-2024-12345"
                 value={formData.settlementReference}
                 onChange={(e) => setFormData({ ...formData, settlementReference: e.target.value })}
                 required
+                className="h-10 rounded-[10px] border-hairline"
               />
-              <p className="text-xs text-muted-foreground">
-                Enter the deed or settlement reference number
-              </p>
+              <p className="text-[13px] text-graphite">The deed or settlement reference number.</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="dealClosedDate">Deal Closure Date *</Label>
+              <Label htmlFor="dealClosedDate">Date the deal closed *</Label>
               <Input
                 id="dealClosedDate"
                 type="date"
                 value={formData.dealClosedDate}
                 onChange={(e) => setFormData({ ...formData, dealClosedDate: e.target.value })}
                 required
+                className="h-10 rounded-[10px] border-hairline"
               />
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-start gap-3">
               <Checkbox
                 id="feeCollected"
                 checked={formData.feeCollected}
-                onCheckedChange={(checked) =>
-                  setFormData({ ...formData, feeCollected: checked as boolean })
-                }
+                onCheckedChange={(checked) => setFormData({ ...formData, feeCollected: checked as boolean })}
+                className="mt-0.5"
               />
-              <Label htmlFor="feeCollected" className="text-sm font-normal leading-relaxed">
-                I confirm that the gross platform fee of R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}
-                {' '}was collected from the seller. I will remit R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()}
-                {' '}(90%) to Propzuri within 30 days, retaining R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()}
-                {' '}(10%) as my commission.
+              <Label htmlFor="feeCollected" className="text-[14px] font-normal leading-relaxed text-charcoal">
+                {isFree ? (
+                  <>I confirm this deal started during the free launch, so there is no platform fee to collect or send.</>
+                ) : (
+                  <>
+                    I confirm the platform fee of {rand(fee)} was collected from the seller. I will send {rand(net)} (90%) to
+                    Propzuri within 30 days and keep {rand(commission)} (10%) as my commission.
+                  </>
+                )}
               </Label>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="notes">Additional Notes (Optional)</Label>
+              <Label htmlFor="notes">Notes (optional)</Label>
               <Textarea
                 id="notes"
-                placeholder="Any additional information about the transaction closure..."
+                placeholder="Anything else about closing this deal"
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 rows={3}
+                className="rounded-[10px] border-hairline"
               />
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-900 mb-2">Important Reminders:</h4>
-              <ul className="text-sm text-blue-800 space-y-1">
-                <li>• The gross platform fee is R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}</li>
-                <li>• You earn a 10% commission (R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()})</li>
-                <li>• You must remit the net amount (90%) = R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()} to Propzuri within 30 days</li>
-                <li>• Keep proof of fee collection for reconciliation</li>
-                <li>• Late remittances may result in account restrictions</li>
-              </ul>
-            </div>
+            {!isFree && (
+              <div className="rounded-[12px] bg-[#fafafa] p-4">
+                <h3 className="text-[15px] font-semibold text-charcoal">Before you submit</h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-[#4a4a4a]">
+                  <li>The platform fee is {rand(fee)}.</li>
+                  <li>Your commission is 10% ({rand(commission)}).</li>
+                  <li>Send the remaining 90% ({rand(net)}) to Propzuri within 30 days.</li>
+                  <li>Keep proof that you collected the fee.</li>
+                  <li>Late payments can lead to account restrictions.</li>
+                </ul>
+              </div>
+            )}
 
             <Button
-              className="w-full"
-              size="lg"
+              className="h-11 w-full rounded-[10px] bg-brand-600 font-semibold text-white hover:bg-brand-700"
               onClick={handleMarkAsClosed}
               disabled={submitting || !formData.settlementReference || !formData.feeCollected}
             >
-              {submitting ? 'Submitting...' : 'Mark Deal as Closed'}
+              {submitting ? 'Submitting...' : 'Mark deal as closed'}
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
     </div>
   )

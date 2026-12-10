@@ -1,20 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Trophy,
-  Star,
-  Gift,
-  TrendingUp,
-  Clock,
-  CheckCircle,
-  Award,
-  Zap
-} from 'lucide-react'
+import { CheckCircle, ChevronRight, Clock, Gift, Star, TrendingUp, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getUserRewards, getRewardTransactions, getRewardRedemptions, getTierInfo, getNextTierInfo } from '@/lib/actions/rewards'
 
@@ -23,25 +10,7 @@ export const metadata = {
   description: 'Your referral rewards and points',
 }
 
-function getTierColor(tier: string) {
-  const colors = {
-    bronze: 'bg-orange-600',
-    silver: 'bg-gray-400',
-    gold: 'bg-yellow-500',
-    platinum: 'bg-purple-600',
-  }
-  return colors[tier as keyof typeof colors] || colors.bronze
-}
-
-function getTierGradient(tier: string) {
-  const gradients = {
-    bronze: 'from-orange-500 to-orange-700',
-    silver: 'from-gray-300 to-gray-500',
-    gold: 'from-yellow-400 to-yellow-600',
-    platinum: 'from-purple-500 to-purple-700',
-  }
-  return gradients[tier as keyof typeof gradients] || gradients.bronze
-}
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export default async function RewardsPage() {
   const supabase = await createClient()
@@ -58,321 +27,194 @@ export default async function RewardsPage() {
 
   if (!rewards) {
     return (
-      <div className="container max-w-6xl mx-auto px-4 py-8">
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">Failed to load rewards data</p>
-        </div>
+      <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center">
+        <p className="text-[16px] font-semibold text-charcoal">We couldn&apos;t load your rewards</p>
+        <p className="mt-1 text-[14px] text-graphite">Please refresh the page in a moment.</p>
       </div>
     )
   }
 
   const tierInfo = await getTierInfo(rewards.tier)
   const nextTier = await getNextTierInfo(rewards.lifetime_points)
+  // Progress within the current tier band (tiers start at 0, 100, 250 and 500 points)
+  const nextTierStart = rewards.lifetime_points + nextTier.pointsNeeded
   const progressToNextTier = nextTier.nextTier
-    ? ((rewards.lifetime_points % 100) / 100) * 100
+    ? Math.min(100, ((rewards.lifetime_points - tierInfo.minPoints) / (nextTierStart - tierInfo.minPoints)) * 100)
     : 100
 
-  // Get user's referral code
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('referral_code')
-    .eq('id', user.id)
-    .single()
+  const stats: { label: string; value: number; note: string; icon: LucideIcon }[] = [
+    { label: 'Points to use', value: rewards.points, note: 'Available now', icon: Star },
+    { label: 'Free featured listings', value: rewards.free_featured_listings, note: 'Credits to use', icon: Gift },
+    { label: 'Points earned', value: rewards.lifetime_points, note: 'In total', icon: TrendingUp },
+  ]
+
+  // Only what the reward system actually gives (see award_referral_points in the database)
+  const benefits = [
+    '50 points for each referred friend whose first deal reaches the lawyer stage',
+    'A free featured listing when you reach 100 points',
+    'Use featured listing credits on your own listings',
+  ]
+
+  const sectionTitle = 'mb-3 text-[20px] font-bold text-charcoal md:text-[22px]'
+  const empty = 'rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-10 text-center'
 
   return (
-    <div className="container max-w-6xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Rewards Dashboard</h1>
-        <p className="text-muted-foreground">
-          Earn points by referring friends and redeem them for exclusive benefits
-        </p>
-      </div>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Rewards</h1>
+        <p className="mt-1 text-[15px] text-graphite">Points you earn by referring friends, and what you can use them for.</p>
+      </header>
 
-      {/* Tier Card */}
-      <Card className={`mb-8 bg-gradient-to-br ${getTierGradient(rewards.tier)} text-white border-0`}>
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <Trophy className="h-8 w-8" />
-                <h2 className="text-3xl font-bold">{tierInfo.name} Tier</h2>
-              </div>
-              <p className="text-white/90">
-                {rewards.lifetime_points} lifetime points earned
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="text-5xl font-bold">{rewards.points}</div>
-              <p className="text-white/90">Available Points</p>
-            </div>
+      {/* Tier and progress */}
+      <section aria-label="Your tier" className="rounded-[14px] border border-hairline bg-mint p-5 md:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-wide text-brand-700">Your tier</p>
+            <p className="mt-1 text-[26px] font-extrabold text-navy">{tierInfo.name}</p>
+            <p className="text-[14px] text-graphite">{rewards.lifetime_points} points earned in total</p>
           </div>
-
-          {/* Progress to Next Tier */}
-          {nextTier.nextTier && (
-            <div className="bg-white/20 rounded-lg p-4 backdrop-blur">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">
-                  Progress to {nextTier.nextTier.charAt(0).toUpperCase() + nextTier.nextTier.slice(1)}
-                </span>
-                <span className="text-sm font-medium">
-                  {nextTier.pointsNeeded} points to go
-                </span>
-              </div>
-              <Progress value={progressToNextTier} className="h-2 bg-white/30" />
+          <div className="text-right">
+            <p className="text-[32px] font-bold leading-none text-charcoal tabular-nums">{rewards.points}</p>
+            <p className="mt-1 text-[14px] text-graphite">points to use</p>
+          </div>
+        </div>
+        {nextTier.nextTier && (
+          <div className="mt-5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+              <span className="font-medium text-charcoal">Next: {capitalise(nextTier.nextTier)}</span>
+              <span className="text-graphite">{nextTier.pointsNeeded} points to go</span>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <Progress value={progressToNextTier} className="h-2 bg-white" aria-label={`Progress to ${capitalise(nextTier.nextTier)}`} />
+          </div>
+        )}
+      </section>
 
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
-        {/* Points Balance */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Points Balance</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{rewards.points}</div>
-            <p className="text-xs text-muted-foreground">
-              Redeemable points
-            </p>
-          </CardContent>
-        </Card>
+      {/* Numbers */}
+      <section aria-label="Your points" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-medium text-charcoal">{label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
+                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
+              </span>
+            </div>
+            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
+          </div>
+        ))}
+      </section>
 
-        {/* Free Listings */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Free Listings</CardTitle>
-            <Gift className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{rewards.free_featured_listings}</div>
-            <p className="text-xs text-muted-foreground">
-              Featured listing credits
-            </p>
-          </CardContent>
-        </Card>
+      {/* Benefits */}
+      <section aria-labelledby="benefits">
+        <h2 id="benefits" className={sectionTitle}>How rewards work</h2>
+        <ul className="space-y-2.5 rounded-[14px] border border-hairline bg-white p-5">
+          {benefits.map((benefit) => (
+            <li key={benefit} className="flex items-start gap-2.5 text-[14px] text-charcoal">
+              <CheckCircle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden />
+              {benefit}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* Lifetime Points */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Lifetime Points</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{rewards.lifetime_points}</div>
-            <p className="text-xs text-muted-foreground">
-              Total points earned
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Links */}
+      <section aria-label="Use your points" className="grid gap-3 sm:grid-cols-2">
+        {[
+          { href: '/referrals', label: 'Refer a friend', note: 'Earn 50 points per friend', icon: Gift },
+          { href: '/properties', label: 'Use your credits', note: 'Feature one of your listings', icon: Star },
+        ].map(({ href, label, note, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex min-h-[56px] items-center gap-3 rounded-[12px] border border-hairline bg-white px-4 py-3 transition-colors hover:bg-[#fafafa]"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint">
+              <Icon className="h-[18px] w-[18px] text-brand-600" strokeWidth={1.75} aria-hidden />
+            </span>
+            <span className="flex-1">
+              <span className="block text-[15px] font-medium text-charcoal">{label}</span>
+              <span className="block text-[13px] text-graphite">{note}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-graphite" aria-hidden />
+          </Link>
+        ))}
+      </section>
 
-      {/* Tier Benefits */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="h-5 w-5" />
-            Your {tierInfo.name} Benefits
-          </CardTitle>
-          <CardDescription>
-            Perks and privileges available at your current tier
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-2 gap-3">
-            {tierInfo.benefits.map((benefit, index) => (
-              <div key={index} className="flex items-start gap-2">
-                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                <span className="text-sm">{benefit}</span>
-              </div>
+      {/* Points history */}
+      <section aria-labelledby="points-history">
+        <h2 id="points-history" className={sectionTitle}>Points history</h2>
+        {transactions.length > 0 ? (
+          <ul className="divide-y divide-hairline rounded-[14px] border border-hairline bg-white">
+            {transactions.map((transaction: any) => (
+              <li key={transaction.id} className="flex items-center gap-3 px-4 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium text-charcoal">{transaction.reason}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-graphite">
+                    <Clock className="h-3 w-3" aria-hidden />
+                    {new Date(transaction.created_at).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })}
+                    <span aria-hidden>·</span>
+                    <span className="capitalize">{transaction.type}</span>
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 text-[16px] font-bold tabular-nums ${transaction.points > 0 ? 'text-brand-700' : 'text-charcoal'}`}
+                >
+                  {transaction.points > 0 ? '+' : ''}
+                  {transaction.points}
+                </span>
+              </li>
             ))}
+          </ul>
+        ) : (
+          <div className={empty}>
+            <p className="text-[16px] font-semibold text-charcoal">No points yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Refer a friend to start earning.</p>
+            <Link
+              href="/referrals"
+              className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+            >
+              Refer a friend
+            </Link>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </section>
 
-      {/* Quick Actions */}
-      <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Earn More Points</CardTitle>
-            <CardDescription>
-              Refer friends to earn 50 points per successful referral
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/referrals">
-              <Button className="w-full">
-                <Zap className="h-4 w-4 mr-2" />
-                Go to Referrals
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Redeem Points</CardTitle>
-            <CardDescription>
-              Use your points for featured listings and more
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/properties">
-              <Button variant="outline" className="w-full">
-                <Gift className="h-4 w-4 mr-2" />
-                Browse Properties
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs for History */}
-      <Tabs defaultValue="transactions" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="transactions">Transaction History</TabsTrigger>
-          <TabsTrigger value="redemptions">Redemptions</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="transactions" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Points History</CardTitle>
-              <CardDescription>
-                Track all your points earned and spent
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {transactions.length > 0 ? (
-                <div className="space-y-3">
-                  {transactions.map((transaction: any) => (
-                    <div
-                      key={transaction.id}
-                      className="flex items-center justify-between p-4 border rounded-lg"
-                    >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge
-                            variant={
-                              transaction.type === 'earned'
-                                ? 'default'
-                                : transaction.type === 'bonus'
-                                ? 'secondary'
-                                : 'outline'
-                            }
-                          >
-                            {transaction.type}
-                          </Badge>
-                          <span className="font-medium">{transaction.reason}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Clock className="h-3 w-3" />
-                          <span>
-                            {new Date(transaction.created_at).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        className={`text-lg font-bold ${
-                          transaction.points > 0 ? 'text-green-600' : 'text-red-600'
-                        }`}
-                      >
-                        {transaction.points > 0 ? '+' : ''}
-                        {transaction.points}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No transactions yet</p>
-                  <p className="text-sm mt-2">
-                    Start referring friends to earn points!
+      {/* Redemptions */}
+      <section aria-labelledby="redemptions">
+        <h2 id="redemptions" className={sectionTitle}>Used rewards</h2>
+        {redemptions.length > 0 ? (
+          <ul className="divide-y divide-hairline rounded-[14px] border border-hairline bg-white">
+            {redemptions.map((redemption: any) => (
+              <li key={redemption.id} className="flex items-center gap-3 px-4 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium capitalize text-charcoal">
+                    {redemption.reward_type.replace('_', ' ')}
+                    <span className="ml-2 rounded-full bg-[#f4f4f4] px-2 py-0.5 text-[12px] font-medium normal-case text-charcoal">
+                      {redemption.status}
+                    </span>
+                  </p>
+                  {redemption.property && (
+                    <p className="truncate text-[13px] text-graphite">{redemption.property.title}</p>
+                  )}
+                  <p className="mt-0.5 text-[13px] text-graphite">
+                    Used {new Date(redemption.redeemed_at).toLocaleDateString()}
+                    {redemption.expires_at && <> · Ends {new Date(redemption.expires_at).toLocaleDateString()}</>}
                   </p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="redemptions" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Reward Redemptions</CardTitle>
-              <CardDescription>
-                View all your redeemed rewards and their status
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {redemptions.length > 0 ? (
-                <div className="space-y-3">
-                  {redemptions.map((redemption: any) => (
-                    <div
-                      key={redemption.id}
-                      className="flex items-center justify-between p-4 border rounded-lg"
-                    >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge
-                            variant={
-                              redemption.status === 'active'
-                                ? 'default'
-                                : redemption.status === 'used'
-                                ? 'secondary'
-                                : 'outline'
-                            }
-                          >
-                            {redemption.status}
-                          </Badge>
-                          <span className="font-medium capitalize">
-                            {redemption.reward_type.replace('_', ' ')}
-                          </span>
-                        </div>
-                        {redemption.property && (
-                          <p className="text-sm text-muted-foreground">
-                            {redemption.property.title}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                          <Clock className="h-3 w-3" />
-                          <span>
-                            Redeemed:{' '}
-                            {new Date(redemption.redeemed_at).toLocaleDateString()}
-                          </span>
-                          {redemption.expires_at && (
-                            <span>
-                              • Expires:{' '}
-                              {new Date(redemption.expires_at).toLocaleDateString()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-lg font-bold text-muted-foreground">
-                        {redemption.points_cost > 0
-                          ? `${redemption.points_cost} pts`
-                          : 'Free'}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No redemptions yet</p>
-                  <p className="text-sm mt-2">
-                    Use your points to get featured listings!
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                <span className="shrink-0 text-[14px] font-semibold text-graphite">
+                  {redemption.points_cost > 0 ? `${redemption.points_cost} pts` : 'Free'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={empty}>
+            <p className="text-[16px] font-semibold text-charcoal">No rewards used yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Featured listing credits you use will show here.</p>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

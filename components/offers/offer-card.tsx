@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -75,30 +74,30 @@ export function OfferCard({ offer, role }: OfferCardProps) {
   const getStatusBadge = () => {
     switch (offer.status) {
       case 'pending':
-        return <Badge className="bg-orange-500">Pending</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-amber-50 text-amber-800">Pending</span>
       case 'accepted':
-        return <Badge className="bg-green-500">Accepted</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-brand-600 text-white">Accepted</span>
       case 'rejected':
-        return <Badge variant="destructive">Rejected</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-red-50 text-red-700">Rejected</span>
       case 'countered':
-        return <Badge className="bg-blue-500">Countered</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-mint text-brand-700">Countered</span>
       case 'withdrawn':
-        return <Badge variant="outline">Withdrawn</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">Withdrawn</span>
       case 'expired':
-        return <Badge variant="outline">Expired</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">Expired</span>
       default:
-        return <Badge variant="outline">{offer.status}</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#f2f2f2] text-charcoal">{offer.status}</span>
     }
   }
 
   const getPaymentTypeBadge = () => {
     switch (offer.payment_type) {
       case 'cash':
-        return <Badge variant="outline" className="gap-1"><Banknote className="h-3 w-3" /> Cash</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-hairline text-charcoal"><Banknote className="h-3 w-3" aria-hidden /> Cash</span>
       case 'bank_financed':
-        return <Badge variant="outline" className="gap-1"><Building2 className="h-3 w-3" /> Bank Financed</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-hairline text-charcoal"><Building2 className="h-3 w-3" aria-hidden /> Bank financed</span>
       case 'cash_and_bond':
-        return <Badge variant="outline" className="gap-1"><Percent className="h-3 w-3" /> Cash + Bond</Badge>
+        return <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium border border-hairline text-charcoal"><Percent className="h-3 w-3" aria-hidden /> Cash + bond</span>
       default:
         return null
     }
@@ -194,11 +193,11 @@ export function OfferCard({ offer, role }: OfferCardProps) {
 
   return (
     <>
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rounded-[14px] border-hairline shadow-none">
         <CardContent className="p-0">
           <div className="flex flex-col md:flex-row">
             {/* Property Image */}
-            <div className="relative w-full md:w-48 h-48 md:h-auto bg-muted shrink-0">
+            <div className="relative w-full md:w-48 h-44 md:h-auto bg-photo-empty shrink-0">
               {primaryImage?.url ? (
                 <Image
                   src={primaryImage.url}
@@ -208,7 +207,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
                 />
               ) : (
                 <div className="flex items-center justify-center h-full">
-                  <Building className="h-12 w-12 text-muted-foreground" />
+                  <Building className="h-10 w-10 text-graphite" aria-hidden />
                 </div>
               )}
             </div>
@@ -220,11 +219,11 @@ export function OfferCard({ offer, role }: OfferCardProps) {
                 <div>
                   <Link
                     href={`/properties/${property?.id}`}
-                    className="text-lg font-semibold hover:text-primary transition-colors line-clamp-1"
+                    className="text-[17px] font-semibold text-charcoal hover:underline line-clamp-1"
                   >
                     {property?.title}
                   </Link>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                  <div className="flex items-center gap-1 text-sm text-graphite mt-1">
                     <MapPin className="h-3 w-3" />
                     {property?.city}, {property?.province}
                   </div>
@@ -236,27 +235,27 @@ export function OfferCard({ offer, role }: OfferCardProps) {
               </div>
 
               {/* Price Comparison */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-3 bg-muted/50 rounded-lg">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 rounded-[12px] bg-[#fafafa] p-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">Asking Price</p>
-                  <p className="font-semibold">{formatCurrency(property?.price)}</p>
+                  <p className="text-xs text-graphite">Asking price</p>
+                  <p className="font-semibold text-charcoal tabular-nums">{formatCurrency(property?.price)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Your Offer</p>
-                  <p className="font-semibold text-primary">
+                  <p className="text-xs text-graphite">{role === 'buyer' ? 'Your offer' : 'Their offer'}</p>
+                  <p className="font-semibold text-brand-700 tabular-nums">
                     {formatCurrency(offer.offer_amount)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-graphite">
                     ({calculatePercentage(offer.offer_amount)}%)
                   </p>
                 </div>
                 {offer.counter_amount && (
                   <div>
-                    <p className="text-xs text-muted-foreground">Counter Offer</p>
-                    <p className="font-semibold text-blue-600">
+                    <p className="text-xs text-graphite">Counter offer</p>
+                    <p className="font-semibold text-charcoal tabular-nums">
                       {formatCurrency(offer.counter_amount)}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-graphite">
                       ({calculatePercentage(offer.counter_amount)}%)
                     </p>
                   </div>
@@ -266,7 +265,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
               {/* Financing Details */}
               {offer.payment_type !== 'cash' && offer.financing_status && (
                 <div className="text-sm">
-                  <span className="text-muted-foreground">Financing: </span>
+                  <span className="text-graphite">Financing: </span>
                   <span className="font-medium">
                     {offer.financing_status === 'pre_approved' && 'Pre-approved'}
                     {offer.financing_status === 'in_progress' && 'Application in progress'}
@@ -280,30 +279,30 @@ export function OfferCard({ offer, role }: OfferCardProps) {
               {/* Message */}
               {offer.message && (
                 <div className="text-sm">
-                  <p className="text-muted-foreground mb-1">Message:</p>
+                  <p className="text-graphite mb-1">Message:</p>
                   <p className="italic">"{offer.message}"</p>
                 </div>
               )}
 
               {/* Counter Message */}
               {offer.counter_message && (
-                <div className="text-sm bg-blue-50 p-3 rounded-lg">
-                  <p className="text-blue-800 font-medium mb-1">Seller's Counter:</p>
-                  <p className="text-blue-700">"{offer.counter_message}"</p>
+                <div className="text-sm bg-mint p-3 rounded-[12px]">
+                  <p className="text-brand-700 font-medium mb-1">Seller's counter offer</p>
+                  <p className="text-charcoal">"{offer.counter_message}"</p>
                 </div>
               )}
 
               {/* Seller Response */}
               {offer.seller_response && offer.status === 'rejected' && (
-                <div className="text-sm bg-red-50 p-3 rounded-lg">
-                  <p className="text-red-800 font-medium mb-1">Seller's Response:</p>
+                <div className="text-sm bg-red-50 p-3 rounded-[12px]">
+                  <p className="text-red-800 font-medium mb-1">Seller's reply</p>
                   <p className="text-red-700">"{offer.seller_response}"</p>
                 </div>
               )}
 
               {/* Other Party Info */}
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-mint flex items-center justify-center">
                   {otherParty?.avatar_url ? (
                     <Image
                       src={otherParty.avatar_url}
@@ -313,17 +312,17 @@ export function OfferCard({ offer, role }: OfferCardProps) {
                       className="rounded-full"
                     />
                   ) : (
-                    <User className="h-4 w-4 text-primary" />
+                    <User className="h-4 w-4 text-brand-600" aria-hidden />
                   )}
                 </div>
                 <div>
                   <p className="font-medium text-sm">{otherParty?.full_name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-graphite">
                     {role === 'buyer' ? 'Seller' : 'Buyer'}
                   </p>
                 </div>
                 <div className="flex-1" />
-                <div className="text-xs text-muted-foreground flex items-center gap-1">
+                <div className="text-xs text-graphite flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   {new Date(offer.created_at).toLocaleDateString()}
                 </div>
@@ -331,28 +330,28 @@ export function OfferCard({ offer, role }: OfferCardProps) {
 
               {/* Accepted Offer Success Banner */}
               {offer.status === 'accepted' && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-green-800">
+                <div className="rounded-[12px] border border-brand-200 bg-mint p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-brand-700">
                     <CheckCircle className="h-5 w-5" />
-                    <span className="font-semibold">Offer Accepted!</span>
+                    <span className="font-semibold">Offer accepted</span>
                   </div>
-                  <p className="text-sm text-green-700">
+                  <p className="text-sm text-charcoal">
                     {role === 'seller'
-                      ? "You've accepted this offer. The next step is to select a lawyer to handle the transaction."
-                      : "Great news! Your offer was accepted. Please select a lawyer to proceed with the transaction."
+                      ? "You accepted this offer. Next, choose a lawyer to handle the transfer."
+                      : "Your offer was accepted. Choose a lawyer to move the deal forward."
                     }
                   </p>
                   {offer.transaction?.id ? (
-                    <Button asChild className="w-full bg-green-600 hover:bg-green-700">
+                    <Button asChild className="h-10 w-full rounded-[10px] font-semibold">
                       <Link href={`/transactions/${offer.transaction.id}/select-lawyers`}>
-                        Continue to Select Lawyer
+                        Choose your lawyer
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>
                   ) : (
-                    <Button asChild className="w-full">
+                    <Button asChild className="h-10 w-full rounded-[10px] font-semibold">
                       <Link href="/transactions">
-                        View My Transactions
+                        View your deals
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>
@@ -361,19 +360,19 @@ export function OfferCard({ offer, role }: OfferCardProps) {
               )}
 
               {/* Actions */}
-              <div className="flex flex-wrap gap-2 pt-2 border-t">
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline">
                 {/* Seller Actions */}
                 {role === 'seller' && offer.status === 'pending' && (
                   <>
-                    <Button onClick={handleAccept} disabled={loading}>
+                    <Button onClick={handleAccept} disabled={loading} className="h-10 rounded-[10px] font-semibold">
                       {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                       <CheckCircle className="h-4 w-4 mr-2" />
                       Accept
                     </Button>
-                    <Button variant="outline" onClick={() => setShowCounterDialog(true)} disabled={loading}>
+                    <Button variant="outline" onClick={() => setShowCounterDialog(true)} disabled={loading} className="h-10 rounded-[10px] border-hairline">
                       Counter
                     </Button>
-                    <Button variant="ghost" onClick={() => setShowRejectDialog(true)} disabled={loading}>
+                    <Button variant="ghost" onClick={() => setShowRejectDialog(true)} disabled={loading} className="h-10 rounded-[10px] text-red-700 hover:bg-red-50 hover:text-red-700">
                       <XCircle className="h-4 w-4 mr-2" />
                       Reject
                     </Button>
@@ -383,11 +382,11 @@ export function OfferCard({ offer, role }: OfferCardProps) {
                 {/* Buyer Actions - Counter Offer */}
                 {role === 'buyer' && offer.status === 'countered' && (
                   <>
-                    <Button onClick={handleAcceptCounter} disabled={loading}>
+                    <Button onClick={handleAcceptCounter} disabled={loading} className="h-10 rounded-[10px] font-semibold">
                       {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                      Accept Counter ({formatCurrency(offer.counter_amount)})
+                      Accept counter ({formatCurrency(offer.counter_amount)})
                     </Button>
-                    <Button variant="outline" onClick={() => setShowWithdrawDialog(true)} disabled={loading}>
+                    <Button variant="outline" onClick={() => setShowWithdrawDialog(true)} disabled={loading} className="h-10 rounded-[10px] border-hairline">
                       Decline
                     </Button>
                   </>
@@ -395,13 +394,13 @@ export function OfferCard({ offer, role }: OfferCardProps) {
 
                 {/* Buyer Actions - Pending */}
                 {role === 'buyer' && offer.status === 'pending' && (
-                  <Button variant="outline" onClick={() => setShowWithdrawDialog(true)} disabled={loading}>
-                    Withdraw Offer
+                  <Button variant="outline" onClick={() => setShowWithdrawDialog(true)} disabled={loading} className="h-10 rounded-[10px] border-hairline">
+                    Withdraw offer
                   </Button>
                 )}
 
-                <Button variant="ghost" asChild>
-                  <Link href={`/properties/${property?.id}`}>View Property</Link>
+                <Button variant="ghost" asChild className="h-10 rounded-[10px]">
+                  <Link href={`/properties/${property?.id}`}>View property</Link>
                 </Button>
               </div>
             </div>
@@ -413,7 +412,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
       <Dialog open={showCounterDialog} onOpenChange={setShowCounterDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Counter Offer</DialogTitle>
+            <DialogTitle>Counter offer</DialogTitle>
             <DialogDescription>
               Send a counter offer to the buyer
             </DialogDescription>
@@ -426,7 +425,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
             <div className="space-y-2">
               <Label htmlFor="counterAmount">Your Counter Amount</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-graphite">
                   {currencySymbol}
                 </span>
                 <Input
@@ -454,7 +453,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
             </Button>
             <Button onClick={handleCounter} disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Send Counter Offer
+              Send counter offer
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -464,7 +463,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
       <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject Offer</DialogTitle>
+            <DialogTitle>Reject offer</DialogTitle>
             <DialogDescription>
               Are you sure you want to reject this offer?
             </DialogDescription>
@@ -485,7 +484,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
             </Button>
             <Button variant="destructive" onClick={handleReject} disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Reject Offer
+              Reject offer
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -495,7 +494,7 @@ export function OfferCard({ offer, role }: OfferCardProps) {
       <AlertDialog open={showWithdrawDialog} onOpenChange={setShowWithdrawDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Withdraw Offer</AlertDialogTitle>
+            <AlertDialogTitle>Withdraw offer</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to withdraw this offer? This action cannot be undone.
             </AlertDialogDescription>

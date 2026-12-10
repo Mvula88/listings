@@ -3,13 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Star,
   MapPin,
@@ -95,143 +91,127 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
 
   if (success) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Conveyancer Selected Successfully!</h3>
-          <p className="text-muted-foreground">
-            They will contact you within 24 hours to begin the process.
-          </p>
-        </CardContent>
-      </Card>
+      <div role="status" className="rounded-[14px] border border-hairline bg-white px-6 py-10 text-center">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-mint">
+          <CheckCircle className="h-6 w-6 text-brand-600" aria-hidden />
+        </span>
+        <h3 className="text-[17px] font-semibold text-charcoal">Conveyancer chosen</h3>
+        <p className="mt-1 text-[14px] text-graphite">They will contact you to start the transfer.</p>
+      </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Available Conveyancers</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup value={selectedLawyer || ''} onValueChange={setSelectedLawyer}>
-            <div className="space-y-4">
-              {lawyers.map((lawyer) => {
-                const fee = userRole === 'buyer' ? lawyer.flat_fee_buyer : lawyer.flat_fee_seller
-                const initials = lawyer.profile?.full_name
-                  ?.split(' ')
-                  .map((n: string) => n[0])
-                  .join('')
-                  .toUpperCase()
+    <div className="space-y-4">
+      <section className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+        <h2 className="mb-4 text-[17px] font-semibold text-charcoal">Available conveyancers</h2>
+        <RadioGroup value={selectedLawyer || ''} onValueChange={setSelectedLawyer}>
+          <div className="space-y-3">
+            {lawyers.map((lawyer) => {
+              const fee = userRole === 'buyer' ? lawyer.flat_fee_buyer : lawyer.flat_fee_seller
+              const initials = lawyer.profile?.full_name
+                ?.split(' ')
+                .map((n: string) => n[0])
+                .join('')
+                .toUpperCase()
+              const selected = selectedLawyer === lawyer.id
 
-                return (
-                  <Label
-                    key={lawyer.id}
-                    htmlFor={lawyer.id}
-                    className="cursor-pointer"
+              return (
+                <Label key={lawyer.id} htmlFor={lawyer.id} className="block cursor-pointer">
+                  <div
+                    className={`rounded-[12px] border p-4 transition-colors ${
+                      selected ? 'border-brand-600 bg-mint' : 'border-hairline bg-white hover:bg-[#fafafa]'
+                    }`}
                   >
-                    <Card className={selectedLawyer === lawyer.id ? 'border-primary' : ''}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-4">
-                          <RadioGroupItem value={lawyer.id} id={lawyer.id} />
-                          
-                          <Avatar className="h-12 w-12">
-                            <AvatarImage src={lawyer.profile?.avatar_url} />
-                            <AvatarFallback>{initials || 'LW'}</AvatarFallback>
-                          </Avatar>
-                          
-                          <div className="flex-1">
-                            <div className="flex items-start justify-between mb-2">
-                              <div>
-                                <h4 className="font-semibold">{lawyer.firm_name}</h4>
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                  <MapPin className="h-3 w-3" />
-                                  <span>{lawyer.city}</span>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-lg font-bold text-primary">
-                                  {formatPrice(fee, 'ZAR')}
-                                </p>
-                                <p className="text-xs text-muted-foreground">Flat fee</p>
-                              </div>
-                            </div>
-                            
-                            <div className="flex flex-wrap gap-4 text-sm">
-                              <div className="flex items-center gap-1">
-                                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                                <span className="font-medium">{lawyer.rating || 0}</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-1">
-                                <Award className="h-4 w-4 text-muted-foreground" />
-                                <span>{lawyer.transactions_completed} deals</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4 text-muted-foreground" />
-                                <span>{lawyer.years_experience} years exp.</span>
-                              </div>
-                              
-                              {lawyer.verified && (
-                                <Badge variant="success" className="text-xs">
-                                  Verified
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            {lawyer.languages && lawyer.languages.length > 0 && (
-                              <div className="flex items-center gap-2 mt-2">
-                                <Languages className="h-4 w-4 text-muted-foreground" />
-                                <div className="flex gap-1">
-                                  {lawyer.languages.map((lang: string) => (
-                                    <Badge key={lang} variant="secondary" className="text-xs">
-                                      {lang}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                            
-                            {lawyer.bio && (
-                              <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                                {lawyer.bio}
+                    <div className="flex items-start gap-3 sm:gap-4">
+                      <RadioGroupItem value={lawyer.id} id={lawyer.id} className="mt-1" />
+
+                      <Avatar className="h-11 w-11 shrink-0">
+                        <AvatarImage src={lawyer.profile?.avatar_url} />
+                        <AvatarFallback className="bg-mint text-brand-700">{initials || 'LW'}</AvatarFallback>
+                      </Avatar>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0">
+                            <h4 className="truncate text-[15px] font-semibold text-charcoal">{lawyer.firm_name}</h4>
+                            {lawyer.city && (
+                              <p className="flex items-center gap-1 text-[13px] text-graphite">
+                                <MapPin className="h-3 w-3" aria-hidden />
+                                {lawyer.city}
                               </p>
                             )}
                           </div>
+                          <div className="sm:text-right">
+                            <p className="text-[16px] font-bold text-charcoal tabular-nums">
+                              {fee ? formatPrice(fee, 'ZAR') : 'Ask for a quote'}
+                            </p>
+                            {fee ? <p className="text-[12px] text-graphite">Flat fee</p> : null}
+                          </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </Label>
-                )
-              })}
-            </div>
-          </RadioGroup>
-          
-          {lawyers.length === 0 && (
-            <Alert>
-              <AlertDescription>
-                No conveyancers available in your area. Please check back later.
-              </AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-      
+
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-charcoal">
+                          <span className="flex items-center gap-1">
+                            <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
+                            <span className="font-medium">{lawyer.rating || 0}</span>
+                            <span className="sr-only">rating</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Award className="h-4 w-4 text-graphite" aria-hidden />
+                            {lawyer.transactions_completed || 0} deals
+                          </span>
+                          {lawyer.years_experience != null && (
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-4 w-4 text-graphite" aria-hidden />
+                              {lawyer.years_experience} years experience
+                            </span>
+                          )}
+                          {lawyer.verified && (
+                            <span className="inline-flex items-center rounded-full bg-mint px-2 py-0.5 text-[12px] font-medium text-brand-700">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+
+                        {lawyer.languages && lawyer.languages.length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <Languages className="h-4 w-4 text-graphite" aria-hidden />
+                            {lawyer.languages.map((lang: string) => (
+                              <span key={lang} className="rounded-full bg-[#f2f2f2] px-2 py-0.5 text-[12px] text-charcoal">
+                                {lang}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {lawyer.bio && <p className="mt-2 line-clamp-2 text-[13px] text-graphite">{lawyer.bio}</p>}
+                      </div>
+                    </div>
+                  </div>
+                </Label>
+              )
+            })}
+          </div>
+        </RadioGroup>
+
+        {lawyers.length === 0 && (
+          <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-8 text-center">
+            <p className="text-[15px] font-semibold text-charcoal">No conveyancers available in your area yet</p>
+            <p className="mt-1 text-[14px] text-graphite">Please check back soon.</p>
+          </div>
+        )}
+      </section>
+
       {selectedLawyer && (
-        <Card>
-          <CardContent className="pt-6">
-            <Button 
-              onClick={handleConfirmSelection}
-              className="w-full"
-              size="lg"
-              disabled={loading}
-            >
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Confirm Conveyancer Selection
-            </Button>
-          </CardContent>
-        </Card>
+        <button
+          type="button"
+          onClick={handleConfirmSelection}
+          disabled={loading}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          Confirm conveyancer
+        </button>
       )}
     </div>
   )

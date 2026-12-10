@@ -49,13 +49,13 @@ export function ProfileSettingsForm({ profile, email }: ProfileSettingsFormProps
   }
 
   return (
-    <Card>
+    <Card className="rounded-[14px] border-hairline shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
+          <User className="h-5 w-5 text-brand-600" />
           Profile Information
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[14px] text-graphite">
           Update your personal information
         </CardDescription>
       </CardHeader>
@@ -103,7 +103,7 @@ export function ProfileSettingsForm({ profile, email }: ProfileSettingsFormProps
             </div>
           </div>
           <div className="flex justify-end">
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading} className="h-10 rounded-[10px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
