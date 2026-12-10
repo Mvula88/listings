@@ -62,8 +62,8 @@ export default function SuspendedPage() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-page p-4">
       <div className="mb-8">
         <Image
-          src="/proplinka-logo.png"
-          alt="PropLinka"
+          src="/propzuri-logo.png"
+          alt="Propzuri"
           width={180}
           height={50}
           className="h-12 w-auto"
@@ -91,7 +91,7 @@ export default function SuspendedPage() {
 
           <div className="space-y-3">
             <Button variant="outline" className="w-full" asChild>
-              <a href="mailto:support@proplinka.com">
+              <a href="mailto:support@propzuri.com">
                 <Mail className="mr-2 h-4 w-4" />
                 Contact Support
               </a>

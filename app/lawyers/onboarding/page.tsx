@@ -401,7 +401,7 @@ export default function LawyerOnboardingPage() {
 
             <Alert>
               <AlertDescription>
-                PropLinka promotes transparent, flat-fee pricing. Your fees will be clearly displayed to clients before they select you.
+                Propzuri promotes transparent, flat-fee pricing. Your fees will be clearly displayed to clients before they select you.
               </AlertDescription>
             </Alert>
           </div>
@@ -565,11 +565,11 @@ export default function LawyerOnboardingPage() {
             <div className="space-y-2">
               <Label>Commission Payment Method</Label>
               <p className="text-sm text-muted-foreground mb-2">
-                PropLinka pays you a 10% commission on every platform fee collected. Choose how you'd like to receive your commission:
+                Propzuri pays you a 10% commission on every platform fee collected. Choose how you'd like to receive your commission:
               </p>
               {freeLaunch && (
                 <p className="text-sm rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
-                  During our launch PropLinka charges no platform fee, so there is nothing to collect or remit and no
+                  During our launch Propzuri charges no platform fee, so there is nothing to collect or remit and no
                   commission yet. You still get client leads for free. Commission starts once fees are introduced,
                   which we will announce in advance.
                 </p>
@@ -579,7 +579,7 @@ export default function LawyerOnboardingPage() {
                 <ul className="text-sm text-muted-foreground space-y-1">
                   <li>• You collect the full platform fee from the seller at closing</li>
                   <li>• You keep 10% as your commission (e.g., {currencySymbol}750 from {currencySymbol}7,500 fee)</li>
-                  <li>• You remit the remaining 90% to PropLinka within 30 days</li>
+                  <li>• You remit the remaining 90% to Propzuri within 30 days</li>
                 </ul>
               </div>
               <div className="space-y-2">
@@ -595,7 +595,7 @@ export default function LawyerOnboardingPage() {
                   <div>
                     <p className="font-medium">Deduct from Remittance (Recommended)</p>
                     <p className="text-sm text-muted-foreground">
-                      Keep your 10% commission and remit only the net 90% to PropLinka
+                      Keep your 10% commission and remit only the net 90% to Propzuri
                     </p>
                   </div>
                 </label>
@@ -626,7 +626,7 @@ export default function LawyerOnboardingPage() {
                 onCheckedChange={(checked) => setFormData({...formData, agreedToTerms: checked as boolean})}
               />
               <Label htmlFor="terms" className="text-sm leading-relaxed">
-                I agree to PropLinka's terms of service for conveyancers, including earning a 10% commission on platform fees and remitting the net 90% within 30 days of closing
+                I agree to Propzuri's terms of service for conveyancers, including earning a 10% commission on platform fees and remitting the net 90% within 30 days of closing
               </Label>
             </div>
 
@@ -653,7 +653,7 @@ export default function LawyerOnboardingPage() {
     <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background">
       <div className="container max-w-2xl mx-auto px-4 py-12">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Join PropLinka as a Conveyancer</h1>
+          <h1 className="text-3xl font-bold mb-2">Join Propzuri as a Conveyancer</h1>
           <p className="text-muted-foreground">
             Connect with clients directly and grow your practice
           </p>
@@ -728,7 +728,7 @@ export default function LawyerOnboardingPage() {
         </Card>
 
         <div className="mt-8 text-center">
-          <h3 className="font-semibold mb-4">Why Join PropLinka?</h3>
+          <h3 className="font-semibold mb-4">Why Join Propzuri?</h3>
           <div className="grid md:grid-cols-3 gap-4 text-sm">
             <div className="flex flex-col items-center">
               <Users className="h-8 w-8 text-primary mb-2" />

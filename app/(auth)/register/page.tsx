@@ -117,8 +117,8 @@ export default function RegisterPage() {
           <div className="mb-8">
             <Link href="/" className="inline-block">
               <Image
-                src="/proplinka-logo.png"
-                alt="PropLinka"
+                src="/propzuri-logo.png"
+                alt="Propzuri"
                 width={180}
                 height={50}
                 className="h-10 w-auto"
@@ -134,7 +134,7 @@ export default function RegisterPage() {
               </div>
               <CardTitle className="text-2xl">Create an account</CardTitle>
               <CardDescription>
-                Join PropLinka and save thousands on real estate
+                Join Propzuri and save thousands on real estate
               </CardDescription>
             </CardHeader>
             <form onSubmit={handleRegister}>
@@ -301,7 +301,7 @@ export default function RegisterPage() {
       {/* Right side: why join, on the dark green band used across the site */}
       <div className="hidden lg:flex flex-1 bg-brand-900 text-white">
         <div className="flex flex-col justify-center p-12 max-w-lg mx-auto">
-          <h2 className="text-3xl font-bold mb-8 text-white">Why join PropLinka?</h2>
+          <h2 className="text-3xl font-bold mb-8 text-white">Why join Propzuri?</h2>
 
           <ul className="space-y-6">
             {[
@@ -309,13 +309,13 @@ export default function RegisterPage() {
                 icon: TrendingDown,
                 title: freeLaunch ? 'Free during our launch' : 'No agent commission',
                 text: freeLaunch
-                  ? 'List and sell without paying PropLinka anything. You keep the agent commission.'
+                  ? 'List and sell without paying Propzuri anything. You keep the agent commission.'
                   : 'Free to list. A small one-off fee at closing instead of a 5-6% agent commission.',
               },
               {
                 icon: Users,
                 title: 'Deal directly',
-                text: 'Buyers and sellers talk to each other on PropLinka. No middleman.',
+                text: 'Buyers and sellers talk to each other on Propzuri. No middleman.',
               },
               {
                 icon: Shield,

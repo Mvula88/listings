@@ -155,7 +155,7 @@ export default function RemitFeesPage() {
         <div>
           <h1 className="text-3xl font-bold">Submit Fee Remittance</h1>
           <p className="text-muted-foreground mt-1">
-            Record payment of platform fees to PropLinka
+            Record payment of platform fees to Propzuri
           </p>
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function RemitFeesPage() {
               <p>Payment Details:</p>
               <ul className="list-disc list-inside ml-2">
                 <li>Bank: First National Bank</li>
-                <li>Account Name: PropLinka (Pty) Ltd</li>
+                <li>Account Name: Propzuri (Pty) Ltd</li>
                 <li>Account Number: 62123456789</li>
                 <li>Branch Code: 250655</li>
                 <li>Reference: Your firm name + deal references</li>
@@ -330,7 +330,7 @@ export default function RemitFeesPage() {
               </Button>
 
               <p className="text-xs text-muted-foreground text-center">
-                By submitting, you confirm that payment has been made to PropLinka's bank account.
+                By submitting, you confirm that payment has been made to Propzuri's bank account.
                 Please retain proof of payment for reconciliation purposes.
               </p>
             </CardContent>

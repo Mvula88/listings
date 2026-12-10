@@ -90,7 +90,7 @@ export async function GET(request: Request) {
         .single() as { data: { email: string; full_name: string } | null; error: any }
 
       if (seller?.email) {
-        const baseUrl = process.env.NEXT_PUBLIC_URL || 'https://proplinka.com'
+        const baseUrl = process.env.NEXT_PUBLIC_URL || 'https://propzuri.com'
         await sendFeaturedExpiredEmail({
           to: seller.email,
           sellerName: seller.full_name || 'Property Owner',

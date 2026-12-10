@@ -34,7 +34,7 @@ export const FeaturedExpiredEmail = ({
                   </p>
 
                   <p style={{ fontSize: '16px', color: '#333333', lineHeight: '1.6' }}>
-                    Your featured listing has expired and is no longer receiving premium visibility on PropLinka.
+                    Your featured listing has expired and is no longer receiving premium visibility on Propzuri.
                   </p>
 
                   <div style={{ backgroundColor: '#f9fafb', padding: '20px', borderRadius: '8px', marginBottom: '20px', border: '1px solid #e5e7eb' }}>
@@ -95,7 +95,7 @@ export const FeaturedExpiredEmail = ({
 
                   <p style={{ fontSize: '14px', color: '#666666', marginBottom: 0 }}>
                     Best regards,<br />
-                    The PropLinka Team
+                    The Propzuri Team
                   </p>
                 </td>
               </tr>
@@ -104,7 +104,7 @@ export const FeaturedExpiredEmail = ({
               <tr>
                 <td style={{ backgroundColor: '#f9fafb', padding: '20px', textAlign: 'center' }}>
                   <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
-                    © {new Date().getFullYear()} PropLinka. All rights reserved.
+                    © {new Date().getFullYear()} Propzuri. All rights reserved.
                   </p>
                 </td>
               </tr>

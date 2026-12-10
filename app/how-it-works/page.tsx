@@ -32,7 +32,7 @@ const detailedSteps = [
   {
     icon: MessageSquare,
     title: "Connect directly",
-    text: "Buyers and sellers talk through PropLinka's messages. No agents means no delays.",
+    text: "Buyers and sellers talk through Propzuri's messages. No agents means no delays.",
     points: [
       { title: "Direct messaging", text: "Chat without intermediaries" },
       { title: "Document sharing", text: "Share documents securely" },
@@ -63,7 +63,7 @@ export default async function HowItWorksPage() {
       <AuthHeaderServer />
 
       <PageIntro
-        title="How PropLinka works"
+        title="How Propzuri works"
         text="Sell or buy property directly, without an estate agent. A verified lawyer handles the legal side."
         eyebrow={freeLaunch ? "Launch offer: 100% free" : undefined}
       >
@@ -81,7 +81,7 @@ export default async function HowItWorksPage() {
       <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Step by step</h2>
-          <p className="mt-2 text-stone-600">Everything you need to know about using PropLinka.</p>
+          <p className="mt-2 text-stone-600">Everything you need to know about using Propzuri.</p>
 
           <ol className="mt-8 space-y-5">
             {detailedSteps.map((step, i) => (
@@ -119,7 +119,7 @@ export default async function HowItWorksPage() {
       <section className="py-14 sm:py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">See how much you save</h2>
-          <p className="mt-2 text-stone-600">PropLinka fees compared with a traditional agent&apos;s commission.</p>
+          <p className="mt-2 text-stone-600">Propzuri fees compared with a traditional agent&apos;s commission.</p>
 
           <div className="mt-8 rounded-xl border border-stone-200 bg-white p-6">
             <h3 className="text-lg font-bold text-ink">Example: R2,000,000 property</h3>
@@ -133,7 +133,7 @@ export default async function HowItWorksPage() {
               </div>
               <div className="flex justify-between items-center py-4">
                 <div>
-                  <p className="font-medium text-ink">PropLinka platform fee</p>
+                  <p className="font-medium text-ink">Propzuri platform fee</p>
                   <p className="text-sm text-stone-600">
                     {freeLaunch ? "Free during our launch" : "Tiered fee, seller only"}
                   </p>

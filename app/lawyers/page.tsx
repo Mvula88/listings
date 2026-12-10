@@ -62,10 +62,10 @@ export default async function LawyersPage() {
         </Link>
       </PageIntro>
 
-      {/* Why use PropLinka lawyers */}
+      {/* Why use Propzuri lawyers */}
       <section className="py-14 sm:py-16 bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Why use PropLinka lawyers?</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Why use Propzuri lawyers?</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {reasons.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-xl border border-stone-200 bg-white p-6">
@@ -168,7 +168,7 @@ export default async function LawyersPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
           <h2 className="text-3xl sm:text-4xl font-bold text-white">Are you a property lawyer?</h2>
           <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
-            Join PropLinka and receive pre-qualified property deals. Set your own rates and grow your practice.
+            Join Propzuri and receive pre-qualified property deals. Set your own rates and grow your practice.
           </p>
           <Link
             href="/lawyers/onboarding"

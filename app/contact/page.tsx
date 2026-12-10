@@ -9,20 +9,20 @@ import { PageIntro } from "@/components/layout/page-intro"
 import { ScrollToTop } from "@/components/ui/scroll-to-top"
 
 // TODO: replace placeholder contact details. The phone numbers (+27 21 555 0123,
-// +264 61 555 0123), office addresses and @proplinka.com emails below are placeholders
+// +264 61 555 0123), office addresses and @propzuri.com emails below are placeholders
 // or on a domain the owner no longer controls.
 const offices = [
   {
     name: "South Africa office",
     lines: ["123 Main Road", "Sea Point", "Cape Town, 8005", "South Africa"],
     phone: "+27 21 555 0123",
-    email: "za@proplinka.com",
+    email: "za@propzuri.com",
   },
   {
     name: "Namibia office",
     lines: ["456 Independence Avenue", "Windhoek Central", "Windhoek, 9000", "Namibia"],
     phone: "+264 61 555 0123",
-    email: "na@proplinka.com",
+    email: "na@propzuri.com",
   },
 ]
 
@@ -36,7 +36,7 @@ export default function ContactPage() {
 
       <PageIntro
         title="Contact us"
-        text="We're here to help with any questions about buying, selling, or using PropLinka."
+        text="We're here to help with any questions about buying, selling, or using Propzuri."
       />
 
       {/* Contact options */}
@@ -51,10 +51,10 @@ export default function ContactPage() {
               <h3 className="mt-4 text-lg font-bold text-ink">Email support</h3>
               <p className="mt-1 text-sm text-stone-600">Get help via email within 24 hours</p>
               <a
-                href="mailto:support@proplinka.com"
+                href="mailto:support@propzuri.com"
                 className="mt-3 inline-block font-semibold text-brand-700 hover:text-brand-800"
               >
-                support@proplinka.com
+                support@propzuri.com
               </a>
             </div>
             <div className={cardClass}>

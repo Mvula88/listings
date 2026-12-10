@@ -1,13 +1,13 @@
-// Email Templates for PropLinka Platform
+// Email Templates for Propzuri Platform
 // All transactional and marketing email templates
 
 import type { Property, Profile, Transaction, Inquiry } from '@/lib/types'
 import { formatPrice } from '@/lib/utils/format'
 
-const PLATFORM_NAME = 'PropLinka'
-const PLATFORM_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://proplinka.com'
-// const PLATFORM_LOGO = `${PLATFORM_URL}/proplinka-logo.png`
-const FROM_EMAIL = 'support@proplinka.com'
+const PLATFORM_NAME = 'Propzuri'
+const PLATFORM_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://propzuri.com'
+// const PLATFORM_LOGO = `${PLATFORM_URL}/propzuri-logo.png`
+const FROM_EMAIL = 'support@propzuri.com'
 
 // Base email layout
 function emailLayout(content: string): string {
@@ -314,7 +314,7 @@ export function dealAssignedToLawyerEmail(
 
     <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; margin: 20px 0;">
       <p style="margin: 0; font-weight: 600; color: #92400e;">⚠️ Important Reminder</p>
-      <p style="margin: 8px 0 0 0; color: #78350f; font-size: 14px;">Please collect the platform fee at closing and remit to PropLinka within 30 days.</p>
+      <p style="margin: 8px 0 0 0; color: #78350f; font-size: 14px;">Please collect the platform fee at closing and remit to Propzuri within 30 days.</p>
     </div>
 
     ${button('View Deal Details', `${PLATFORM_URL}/dashboard/lawyer-deals/${transaction.id}`)}

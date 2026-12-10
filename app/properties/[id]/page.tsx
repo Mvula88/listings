@@ -58,7 +58,7 @@ export async function generateMetadata({
   const mainImage = property.property_images?.[0]?.url
 
   return {
-    title: `${property.title} | PropLinka`,
+    title: `${property.title} | Propzuri`,
     description: property.description?.slice(0, 160) || `${property.property_type} for sale in ${property.city}`,
     keywords: `${property.property_type}, ${property.city}, ${property.province}, ${property.country?.name}, property for sale, real estate`,
     openGraph: {
@@ -376,9 +376,9 @@ export default async function PropertyDetailPage({
                   </div>
                 </div>
 
-                {/* PropLinka Platform Fee */}
+                {/* Propzuri Platform Fee */}
                 <div className="bg-white rounded p-3 space-y-2">
-                  <div className="font-medium text-green-800 mb-2">PropLinka Platform Fee:</div>
+                  <div className="font-medium text-green-800 mb-2">Propzuri Platform Fee:</div>
                   <div className="flex justify-between text-gray-700">
                     <span className="text-lg font-semibold text-green-700">Platform fee:</span>
                     <span className="text-lg font-semibold text-green-700">
@@ -387,7 +387,7 @@ export default async function PropertyDetailPage({
                   </div>
                   {freeLaunch && (
                     <p className="text-xs text-green-700">
-                      Launch offer: PropLinka charges no platform fee on deals started now.
+                      Launch offer: Propzuri charges no platform fee on deals started now.
                     </p>
                   )}
                 </div>
@@ -402,8 +402,8 @@ export default async function PropertyDetailPage({
                   </div>
                   <p className="text-xs text-gray-600 mt-2">
                     {freeLaunch
-                      ? "* No agent commission and no PropLinka fee. You only pay your own lawyer's conveyancing fees (~R15K-R40K), the same as in a traditional sale."
-                      : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'}
+                      ? "* No agent commission and no Propzuri fee. You only pay your own lawyer's conveyancing fees (~R15K-R40K), the same as in a traditional sale."
+                      : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) are the same in both traditional and Propzuri models.'}
                   </p>
                 </div>
               </div>

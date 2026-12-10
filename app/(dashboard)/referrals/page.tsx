@@ -10,7 +10,7 @@ import { getUserRewards } from '@/lib/actions/rewards'
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Referral Program | PropLinka',
+  title: 'Referral Program | Propzuri',
   description: 'Refer friends and earn rewards',
 }
 

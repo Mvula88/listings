@@ -7,8 +7,8 @@ import { PageFooter } from '@/components/layout/page-footer'
 import { PageIntro } from '@/components/layout/page-intro'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | PropLinka',
-  description: 'Privacy Policy for PropLinka - Commission-free real estate marketplace',
+  title: 'Privacy Policy | Propzuri',
+  description: 'Privacy Policy for Propzuri - Commission-free real estate marketplace',
 }
 
 export default function PrivacyPolicyPage() {
@@ -21,16 +21,16 @@ export default function PrivacyPolicyPage() {
       <PageIntro title="Privacy Policy" text={`Last updated: ${lastUpdated}`} />
 
       <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        {/* TODO: replace placeholder contact details (privacy@ and support@proplinka.com are on a domain the owner no longer controls) */}
+        {/* TODO: replace placeholder contact details (privacy@ and support@propzuri.com are on a domain the owner no longer controls) */}
         <div className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 space-y-8 text-stone-600 leading-relaxed [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-ink [&_h2]:tracking-tight [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ul]:mb-3 [&_strong]:text-ink [&_a]:text-brand-700">
           {/* Introduction */}
           <section>
             <h2>1. Introduction</h2>
             <p>
-              Welcome to PropLinka ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform.
+              Welcome to Propzuri ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform.
             </p>
             <p>
-              If you have any questions or concerns about this Privacy Policy or our practices regarding your personal information, please contact us at privacy@proplinka.com.
+              If you have any questions or concerns about this Privacy Policy or our practices regarding your personal information, please contact us at privacy@propzuri.com.
             </p>
           </section>
 
@@ -174,7 +174,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Opt-out:</strong> Unsubscribe from marketing communications</li>
             </ul>
             <p>
-              To exercise these rights, please contact us at privacy@proplinka.com.
+              To exercise these rights, please contact us at privacy@propzuri.com.
             </p>
           </section>
 
@@ -239,9 +239,9 @@ export default function PrivacyPolicyPage() {
               If you have any questions about this Privacy Policy, please contact us:
             </p>
             <ul>
-              <li>Email: privacy@proplinka.com</li>
-              <li>Email: support@proplinka.com</li>
-              <li>Website: https://proplinka.com/contact</li>
+              <li>Email: privacy@propzuri.com</li>
+              <li>Email: support@propzuri.com</li>
+              <li>Website: https://propzuri.com/contact</li>
             </ul>
           </section>
 

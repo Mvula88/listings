@@ -27,7 +27,7 @@ export function SavingsCalculator({ freeLaunch = false }: { freeLaunch?: boolean
       <CardHeader>
         <CardTitle>Commission Savings Calculator</CardTitle>
         <CardDescription>
-          See how much you can save using PropLinka vs traditional agents
+          See how much you can save using Propzuri vs traditional agents
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -85,11 +85,11 @@ export function SavingsCalculator({ freeLaunch = false }: { freeLaunch?: boolean
                 </div>
               </div>
               
-              {/* PropLinka Fee */}
+              {/* Propzuri Fee */}
               <div className="space-y-3">
                 <h3 className="font-medium text-primary flex items-center gap-2">
                   <CheckCircle className="h-4 w-4" />
-                  PropLinka Platform Fee
+                  Propzuri Platform Fee
                 </h3>
                 <div className="space-y-2">
                   <div className="flex justify-between font-semibold text-primary pt-2">
@@ -98,8 +98,8 @@ export function SavingsCalculator({ freeLaunch = false }: { freeLaunch?: boolean
                   </div>
                   <p className="text-xs text-muted-foreground pt-2 border-t">
                     {freeLaunch
-                      ? '* No platform fee during our launch. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'
-                      : '* Collected by lawyer at closing. Lawyer fees (~R15K-R40K) are the same in both traditional and PropLinka models.'}
+                      ? '* No platform fee during our launch. Lawyer fees (~R15K-R40K) are the same in both traditional and Propzuri models.'
+                      : '* Collected by lawyer at closing. Lawyer fees (~R15K-R40K) are the same in both traditional and Propzuri models.'}
                   </p>
                 </div>
               </div>
@@ -116,7 +116,7 @@ export function SavingsCalculator({ freeLaunch = false }: { freeLaunch?: boolean
               </p>
               <p className="text-sm text-muted-foreground">
                 {freeLaunch
-                  ? 'You keep the entire agent commission while PropLinka is free.'
+                  ? 'You keep the entire agent commission while Propzuri is free.'
                   : `That's ${formatted.savingsPercentage} less than traditional agent fees!`}
               </p>
             </div>

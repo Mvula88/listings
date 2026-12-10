@@ -7,3 +7,13 @@ export const propertyTypes = [
   { value: 'farm', label: 'Farms' },
   { value: 'commercial', label: 'Commercial' },
 ]
+
+/** Singular names for listing titles, e.g. "House in Windhoek" */
+export const propertyTypeSingular: Record<string, string> = {
+  house: 'House',
+  apartment: 'Flat',
+  townhouse: 'Townhouse',
+  land: 'Plot',
+  farm: 'Farm',
+  commercial: 'Commercial',
+}

@@ -14,19 +14,19 @@ export default async function FAQPage() {
       category: "General",
       questions: [
         {
-          q: "What is PropLinka?",
+          q: "What is Propzuri?",
           a: freeLaunch
-            ? "PropLinka is a direct real estate platform that connects buyers and sellers without agent commissions. During our launch it is completely free for buyers and sellers."
-            : "PropLinka is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay ZERO platform fees."
+            ? "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. During our launch it is completely free for buyers and sellers."
+            : "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay ZERO platform fees."
         },
         {
-          q: "Which countries does PropLinka operate in?",
+          q: "Which countries does Propzuri operate in?",
           a: "We currently operate in South Africa and Namibia. We're planning to expand to other African countries soon."
         },
         {
-          q: "Is PropLinka really free to use?",
+          q: "Is Propzuri really free to use?",
           a: freeLaunch
-            ? "Yes. For buyers: absolutely FREE, no platform fees ever. For sellers: during our launch, listing is free and there is no platform fee when your property sells. Deals started during the launch stay free. Once PropLinka is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            ? "Yes. For buyers: absolutely FREE, no platform fees ever. For sellers: during our launch, listing is free and there is no platform fee when your property sells. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
             : "For buyers: Absolutely FREE - no platform fees ever! For sellers: FREE to list and market your property. You only pay a tiered platform fee when your property successfully sells (R4,500-R45,000 based on property value - still 80-90% less than traditional agent commissions)."
         }
       ]
@@ -47,8 +47,8 @@ export default async function FAQPage() {
           a: "Yes, property transfers require legal documentation. You can choose from our verified conveyancing lawyers who offer transparent flat-rate pricing."
         },
         {
-          q: "Do buyers pay any fees to PropLinka?",
-          a: "No! Buyers pay ZERO platform fees. You only pay the standard conveyancing fees to your lawyer (same as traditional property purchases). PropLinka's platform fee is paid by the seller only."
+          q: "Do buyers pay any fees to Propzuri?",
+          a: "No! Buyers pay ZERO platform fees. You only pay the standard conveyancing fees to your lawyer (same as traditional property purchases). Propzuri's platform fee is paid by the seller only."
         }
       ]
     },
@@ -64,12 +64,12 @@ export default async function FAQPage() {
           a: "Your listings stay active until you sell or manually remove them. Unlike traditional agents, there are no time limits."
         },
         {
-          q: "Can I upload photos and videos?",
-          a: "Yes! You can upload unlimited photos and include links to virtual tours or video walkthroughs."
+          q: "How many photos can I upload?",
+          a: "Up to 15 photos per listing. Good, bright photos of every room and the outside help buyers decide to contact you."
         },
         {
           q: "What if I already have an agent?",
-          a: "Check your agreement with your agent. If you're not under an exclusive mandate, you can list on PropLinka as well."
+          a: "Check your agreement with your agent. If you're not under an exclusive mandate, you can list on Propzuri as well."
         },
         {
           q: "How do I handle offers and negotiations?",
@@ -94,7 +94,7 @@ export default async function FAQPage() {
         },
         {
           q: "How is payment handled?",
-          a: "Property payments are handled by the conveyancing attorney through trust accounts, exactly as with traditional sales. PropLinka never handles property funds."
+          a: "Property payments are handled by the conveyancing attorney through trust accounts, exactly as with traditional sales. Propzuri never handles property funds."
         }
       ]
     },
@@ -104,22 +104,22 @@ export default async function FAQPage() {
         {
           q: "What fees do sellers pay?",
           a: freeLaunch
-            ? "During our launch, nobody pays PropLinka anything: listing is free, and there is no platform fee when your property sells. Deals started during the launch stay free. Once PropLinka is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            ? "During our launch, nobody pays Propzuri anything: listing is free, and there is no platform fee when your property sells. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
             : "Sellers pay a tiered platform fee based on property value: R4,500 (under R500K), R7,500 (R500K-R1M), R9,500 (R1M-R1.5M), R12,500 (R1.5M-R2.5M), R18,000 (R2.5M-R5M), R30,000 (R5M-R10M), or R45,000 (R10M+). This is paid ONLY when the transaction successfully completes."
         },
         {
           q: "Do buyers pay any platform fees?",
-          a: "No! Buyers pay ZERO platform fees to PropLinka. You only pay standard conveyancing fees to your lawyer (same as traditional purchases)."
+          a: "No! Buyers pay ZERO platform fees to Propzuri. You only pay standard conveyancing fees to your lawyer (same as traditional purchases)."
         },
         {
           q: "Are there any other fees?",
-          a: "No hidden fees from PropLinka. Both parties pay normal conveyancing fees to their chosen lawyer and any government transfer duties (same as traditional sales)."
+          a: "No hidden fees from Propzuri. Both parties pay normal conveyancing fees to their chosen lawyer and any government transfer duties (same as traditional sales)."
         },
         {
           q: "How is the platform fee collected?",
           a: freeLaunch
-            ? "During our launch there is no platform fee to collect. After the launch, the fee will be included in the settlement statement and collected by your conveyancing attorney at closing, who remits it to PropLinka within 30 days."
-            : "The platform fee is included in the settlement statement and collected by your conveyancing attorney at closing. The attorney then remits it to PropLinka within 30 days."
+            ? "During our launch there is no platform fee to collect. After the launch, the fee will be included in the settlement statement and collected by your conveyancing attorney at closing, who remits it to Propzuri within 30 days."
+            : "The platform fee is included in the settlement statement and collected by your conveyancing attorney at closing. The attorney then remits it to Propzuri within 30 days."
         },
         {
           q: "What if the sale falls through?",
@@ -128,8 +128,8 @@ export default async function FAQPage() {
         {
           q: "How much do I save compared to traditional agents?",
           a: freeLaunch
-            ? "You keep the whole agent commission. Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property), and during our launch PropLinka charges nothing."
-            : "Massive savings! Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property). With PropLinka's tiered fee of R7,500, you save R42,500-R62,500 - that's 85-90% less!"
+            ? "You keep the whole agent commission. Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property), and during our launch Propzuri charges nothing."
+            : "Massive savings! Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property). With Propzuri's tiered fee of R7,500, you save R42,500-R62,500 - that's 85-90% less!"
         }
       ]
     }
@@ -143,7 +143,7 @@ export default async function FAQPage() {
 
       <PageIntro
         title="Frequently asked questions"
-        text="Everything you need to know about buying and selling on PropLinka."
+        text="Everything you need to know about buying and selling on Propzuri."
       >
         {faqs.map((category) => (
           <a

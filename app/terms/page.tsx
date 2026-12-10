@@ -14,7 +14,7 @@ export default async function TermsPage() {
 
       <PageIntro
         title="Terms of Service & Privacy Policy"
-        text="Everything you need to know about using PropLinka."
+        text="Everything you need to know about using Propzuri."
       >
         <a href="#terms" className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 hover:border-brand-600 hover:text-brand-700 transition-colors">Terms of Service</a>
         <a href="#privacy" className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 hover:border-brand-600 hover:text-brand-700 transition-colors">Privacy Policy</a>
@@ -37,14 +37,14 @@ export default async function TermsPage() {
                     <div>
                       <h3 className="text-lg font-bold text-ink mb-2">1. Acceptance of Terms</h3>
                       <p className="text-stone-600">
-                        By accessing and using PropLinka, you accept and agree to be bound by the terms and provision of this agreement.
+                        By accessing and using Propzuri, you accept and agree to be bound by the terms and provision of this agreement.
                       </p>
                     </div>
 
                     <div>
                       <h3 className="text-lg font-bold text-ink mb-2">2. Use of Service</h3>
                       <p className="text-stone-600">
-                        PropLinka provides a platform for buyers and sellers to connect directly for real estate transactions.
+                        Propzuri provides a platform for buyers and sellers to connect directly for real estate transactions.
                         Users must provide accurate information and use the service in compliance with all applicable laws.
                       </p>
                     </div>
@@ -60,18 +60,18 @@ export default async function TermsPage() {
                     <div>
                       <h3 className="text-lg font-bold text-ink mb-2">4. Fees and Payments</h3>
                       <p className="text-stone-600 mb-4">
-                        PropLinka charges a <strong>tiered platform fee to sellers only</strong> upon successful completion
+                        Propzuri charges a <strong>tiered platform fee to sellers only</strong> upon successful completion
                         of a property transaction. The fee ranges from R4,500 to R45,000 based on the property value.
                         Buyers pay <strong>ZERO platform fees</strong>. The platform fee is collected by the conveyancing
-                        attorney at closing and remitted to PropLinka within 30 days. This fee is non-refundable once the
+                        attorney at closing and remitted to Propzuri within 30 days. This fee is non-refundable once the
                         transaction is complete.
                       </p>
                       {freeLaunch && (
                         <div className="bg-green-50 rounded-xl p-4 border border-green-200 mb-4">
                           <p className="text-sm text-green-900">
-                            <strong>Launch period:</strong> while PropLinka is launching, the platform fee is waived and
+                            <strong>Launch period:</strong> while Propzuri is launching, the platform fee is waived and
                             no fee is charged on transactions started during this period. The fee structure below will
-                            apply only to transactions started after PropLinka has announced the end of the launch period
+                            apply only to transactions started after Propzuri has announced the end of the launch period
                             in advance on this website.
                           </p>
                         </div>
@@ -115,14 +115,14 @@ export default async function TermsPage() {
                       <h3 className="text-lg font-bold text-ink mb-2">5. Property Listings</h3>
                       <p className="text-stone-600">
                         Users listing properties must ensure all information is accurate and they have the legal right to sell
-                        the property. PropLinka does not verify property ownership or listing accuracy.
+                        the property. Propzuri does not verify property ownership or listing accuracy.
                       </p>
                     </div>
 
                     <div>
                       <h3 className="text-lg font-bold text-ink mb-2">6. Limitation of Liability</h3>
                       <p className="text-stone-600">
-                        PropLinka is not responsible for the accuracy of listings, the outcome of transactions, or any disputes
+                        Propzuri is not responsible for the accuracy of listings, the outcome of transactions, or any disputes
                         between users. We provide the platform but are not party to the transactions.
                       </p>
                     </div>
@@ -215,12 +215,12 @@ export default async function TermsPage() {
                     <p className="text-stone-600 mb-4">
                       If you have any questions about these Terms of Service or Privacy Policy, please contact us:
                     </p>
-                    {/* TODO: replace placeholder contact details (phone, address and @proplinka.com email) */}
+                    {/* TODO: replace placeholder contact details (phone, address and @propzuri.com email) */}
                     <ul className="space-y-3 text-stone-600">
                       <li className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-brand-600" />
                         <span>Email: </span>
-                        <a href="mailto:legal@proplinka.com" className="text-brand-700 hover:text-brand-800">legal@proplinka.com</a>
+                        <a href="mailto:legal@propzuri.com" className="text-brand-700 hover:text-brand-800">legal@propzuri.com</a>
                       </li>
                       <li>Phone: +27 21 555 0123</li>
                       <li>Address: 123 Main Road, Sea Point, Cape Town, 8005, South Africa</li>
@@ -231,7 +231,7 @@ export default async function TermsPage() {
                 <div className="rounded-xl border border-stone-200 bg-stone-50">
                   <div className="p-6">
                     <p className="text-sm text-stone-600">
-                      By using PropLinka, you acknowledge that you have read and understood these Terms of Service
+                      By using Propzuri, you acknowledge that you have read and understood these Terms of Service
                       and Privacy Policy and agree to be bound by them.
                     </p>
                   </div>

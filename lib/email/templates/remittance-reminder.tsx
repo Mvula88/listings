@@ -117,7 +117,7 @@ export const RemittanceReminderEmail = ({
                     </p>
 
                     <ul style={{ fontSize: '14px', color: '#555555', lineHeight: '1.8' }}>
-                      <li>Bank: PropLinka Trust Account</li>
+                      <li>Bank: Propzuri Trust Account</li>
                       <li>Account Number: Contact support for details</li>
                       <li>Reference: {transactionId}</li>
                     </ul>
@@ -145,12 +145,12 @@ export const RemittanceReminderEmail = ({
                     </p>
 
                     <p style={{ fontSize: '14px', color: '#666666', marginBottom: 0 }}>
-                      Questions? Contact us at <a href="mailto:support@proplinka.com" style={{ color: '#3b82f6' }}>support@proplinka.com</a>
+                      Questions? Contact us at <a href="mailto:support@propzuri.com" style={{ color: '#3b82f6' }}>support@propzuri.com</a>
                     </p>
 
                     <p style={{ fontSize: '14px', color: '#666666', marginBottom: 0, marginTop: '20px' }}>
                       Best regards,<br />
-                      The PropLinka Team
+                      The Propzuri Team
                     </p>
                   </td>
                 </tr>
@@ -159,7 +159,7 @@ export const RemittanceReminderEmail = ({
                 <tr>
                   <td style={{ backgroundColor: '#f9fafb', padding: '20px', textAlign: 'center' }}>
                     <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
-                      © {new Date().getFullYear()} PropLinka. All rights reserved.
+                      © {new Date().getFullYear()} Propzuri. All rights reserved.
                     </p>
                   </td>
                 </tr>

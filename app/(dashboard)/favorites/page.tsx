@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { isFreeLaunch } from '@/lib/settings'
 
 export const metadata = {
-  title: 'Saved Properties | PropLinka',
+  title: 'Saved Properties | Propzuri',
   description: 'View your saved and favorite properties',
 }
 

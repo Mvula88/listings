@@ -184,7 +184,7 @@ export function PropertyDetails({ property, freeLaunch = false }: PropertyDetail
         </div>
       )}
 
-      {/* Why PropLinka - Redesigned */}
+      {/* Why Propzuri - Redesigned */}
       <Card className="bg-brand-50 border-brand-200 shadow-none overflow-hidden">
         <CardContent className="p-6 relative">
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -193,7 +193,7 @@ export function PropertyDetails({ property, freeLaunch = false }: PropertyDetail
               <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
                 <Shield className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg">Why buy through PropLinka?</h3>
+              <h3 className="font-semibold text-lg">Why buy through Propzuri?</h3>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <BenefitItem
@@ -214,7 +214,7 @@ export function PropertyDetails({ property, freeLaunch = false }: PropertyDetail
               <BenefitItem
                 icon={CheckCircle}
                 title="Secure Process"
-                description={freeLaunch ? 'No PropLinka fee during our launch' : 'Pay platform fee only when transaction completes'}
+                description={freeLaunch ? 'No Propzuri fee during our launch' : 'Pay platform fee only when transaction completes'}
               />
             </div>
           </div>

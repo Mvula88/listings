@@ -9,9 +9,11 @@ import { PropertyFilters } from './property-filters'
 interface FilterDrawerProps {
   countries: any[]
   currentFilters: any
+  /** Optional custom button that opens the drawer (default: a full-width "Filters" button) */
+  trigger?: (open: () => void, activeFilterCount: number) => React.ReactNode
 }
 
-export function FilterDrawer({ countries, currentFilters }: FilterDrawerProps) {
+export function FilterDrawer({ countries, currentFilters, trigger }: FilterDrawerProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   // Count active filters
@@ -22,6 +24,7 @@ export function FilterDrawer({ countries, currentFilters }: FilterDrawerProps) {
   return (
     <>
       {/* Mobile Filter Button */}
+      {trigger ? trigger(() => setIsOpen(true), activeFilterCount) : (
       <Button
         variant="outline"
         className="md:hidden w-full"
@@ -35,6 +38,7 @@ export function FilterDrawer({ countries, currentFilters }: FilterDrawerProps) {
           </span>
         )}
       </Button>
+      )}
 
       {/* Overlay */}
       {isOpen && (
@@ -58,6 +62,8 @@ export function FilterDrawer({ countries, currentFilters }: FilterDrawerProps) {
             variant="ghost"
             size="icon"
             onClick={() => setIsOpen(false)}
+            aria-label="Close filters"
+            className="h-11 w-11"
           >
             <X className="h-5 w-5" />
           </Button>

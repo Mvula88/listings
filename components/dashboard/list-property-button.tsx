@@ -80,7 +80,7 @@ export function ListPropertyButton({ userType }: ListPropertyButtonProps) {
               Want to List a Property?
             </DialogTitle>
             <DialogDescription>
-              To list properties on PropLinka, you need to become a seller. This will add the Seller role to your account.
+              To list properties on Propzuri, you need to become a seller. This will add the Seller role to your account.
             </DialogDescription>
           </DialogHeader>
 

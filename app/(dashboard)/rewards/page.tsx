@@ -19,7 +19,7 @@ import Link from 'next/link'
 import { getUserRewards, getRewardTransactions, getRewardRedemptions, getTierInfo, getNextTierInfo } from '@/lib/actions/rewards'
 
 export const metadata = {
-  title: 'Rewards | PropLinka',
+  title: 'Rewards | Propzuri',
   description: 'Your referral rewards and points',
 }
 

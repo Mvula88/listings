@@ -9,7 +9,7 @@ export function AnimatedStepsSection({ freeLaunch = false }: { freeLaunch?: bool
     },
     {
       title: "Connect directly",
-      text: "Buyers and sellers talk to each other through PropLinka's messages.",
+      text: "Buyers and sellers talk to each other through Propzuri's messages.",
     },
     {
       title: "Choose a conveyancer",
@@ -18,7 +18,7 @@ export function AnimatedStepsSection({ freeLaunch = false }: { freeLaunch?: bool
     {
       title: "Keep the savings",
       text: freeLaunch
-        ? "No agent commission and no PropLinka fee during our launch. You keep the savings."
+        ? "No agent commission and no Propzuri fee during our launch. You keep the savings."
         : "Pay a small platform fee at closing and save 50-70% compared to traditional agent commissions.",
     },
   ]

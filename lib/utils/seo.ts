@@ -19,8 +19,8 @@ interface SEOConfig {
   noIndex?: boolean
 }
 
-const SITE_NAME = 'PropLinka'
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://proplinka.com'
+const SITE_NAME = 'Propzuri'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://propzuri.com'
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`
 
 /**
@@ -75,8 +75,8 @@ export function generateMetadata(config: SEOConfig): Metadata {
       title: fullTitle,
       description,
       images: [image],
-      creator: '@proplinka',
-      site: '@proplinka',
+      creator: '@propzuri',
+      site: '@propzuri',
     },
   }
 }
@@ -106,7 +106,7 @@ export function generatePropertyMetadata(property: {
       property.province || '',
       'commission-free',
       'real estate',
-      'proplinka',
+      'propzuri',
     ].filter(Boolean),
     image,
     url: `/properties/${property.title.toLowerCase().replace(/\s+/g, '-')}`,
@@ -189,17 +189,17 @@ export function generateOrganizationStructuredData() {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/proplinka-logo.png`,
+    logo: `${SITE_URL}/propzuri-logo.png`,
     description: 'Commission-free real estate platform connecting buyers and sellers directly',
     sameAs: [
-      'https://twitter.com/proplinka',
-      'https://facebook.com/proplinka',
-      'https://linkedin.com/company/proplinka',
+      'https://twitter.com/propzuri',
+      'https://facebook.com/propzuri',
+      'https://linkedin.com/company/propzuri',
     ],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'Customer Service',
-      email: 'support@proplinka.com',
+      email: 'support@propzuri.com',
     },
   }
 }

@@ -14,7 +14,7 @@ export default async function LawyerAgreementPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/" className="text-2xl font-bold text-primary">
-              PropLinka
+              Propzuri
             </Link>
             <div className="flex items-center gap-6">
               <Link href="/lawyers" className="text-sm font-medium hover:text-primary">
@@ -34,7 +34,7 @@ export default async function LawyerAgreementPage() {
           <FileText className="h-16 w-16 text-primary mx-auto mb-4" />
           <h1 className="text-4xl font-bold mb-4">Lawyer Partnership Agreement</h1>
           <p className="text-lg text-muted-foreground">
-            Review the terms of partnership with PropLinka
+            Review the terms of partnership with Propzuri
           </p>
         </div>
 
@@ -57,19 +57,19 @@ export default async function LawyerAgreementPage() {
         {/* Agreement Content */}
         <Card>
           <CardContent className="prose prose-sm max-w-none p-8">
-            <h2 className="text-2xl font-bold mb-6">PropLinka Lawyer Partnership Agreement</h2>
+            <h2 className="text-2xl font-bold mb-6">Propzuri Lawyer Partnership Agreement</h2>
 
             <p className="text-sm text-muted-foreground mb-8">
               <strong>Effective Date:</strong> Upon acceptance<br />
-              <strong>Between:</strong> PropLinka (Pty) Ltd ("PropLinka") and the Lawyer/Conveyancing Firm ("Partner")
+              <strong>Between:</strong> Propzuri (Pty) Ltd ("Propzuri") and the Lawyer/Conveyancing Firm ("Partner")
             </p>
 
             <section className="mb-8">
               <h3 className="text-xl font-semibold mb-4">1. Purpose</h3>
               <p>
-                This Agreement establishes a partnership between PropLinka and the Partner to provide conveyancing
-                services to buyers and sellers using the PropLinka platform. The Partner will receive pre-qualified
-                client leads at no cost and will collect platform fees on behalf of PropLinka as part of the
+                This Agreement establishes a partnership between Propzuri and the Partner to provide conveyancing
+                services to buyers and sellers using the Propzuri platform. The Partner will receive pre-qualified
+                client leads at no cost and will collect platform fees on behalf of Propzuri as part of the
                 settlement process.
               </p>
             </section>
@@ -78,9 +78,9 @@ export default async function LawyerAgreementPage() {
               <h3 className="text-xl font-semibold mb-4">2. Platform Fee Structure</h3>
               {freeLaunch && (
                 <p className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
-                <strong>Launch period:</strong> while PropLinka is launching, the platform fee is waived. No fee is
+                <strong>Launch period:</strong> while Propzuri is launching, the platform fee is waived. No fee is
                 collected or remitted, and no commission is paid, on deals started during this period. You still
-                receive client leads at no cost. The fees below apply only to deals started after PropLinka has
+                receive client leads at no cost. The fees below apply only to deals started after Propzuri has
                 announced the end of the launch period in advance.
                 </p>
               )}
@@ -115,14 +115,14 @@ export default async function LawyerAgreementPage() {
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
                     <strong>Fee Collection:</strong> Partner shall include the applicable platform fee in all
-                    settlement statements for transactions originating from PropLinka and collect this fee from
+                    settlement statements for transactions originating from Propzuri and collect this fee from
                     clients at closing.
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
-                    <strong>Fee Remittance:</strong> Partner shall remit all collected platform fees to PropLinka
+                    <strong>Fee Remittance:</strong> Partner shall remit all collected platform fees to Propzuri
                     within 30 days of transaction closing via bank transfer to the designated account.
                   </p>
                 </div>
@@ -130,7 +130,7 @@ export default async function LawyerAgreementPage() {
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
                     <strong>Deal Reporting:</strong> Partner shall promptly report all deal closures through the
-                    PropLinka platform, including settlement reference numbers and confirmation of fee collection.
+                    Propzuri platform, including settlement reference numbers and confirmation of fee collection.
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
@@ -152,26 +152,26 @@ export default async function LawyerAgreementPage() {
             </section>
 
             <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">4. PropLinka Obligations</h3>
+              <h3 className="text-xl font-semibold mb-4">4. Propzuri Obligations</h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-2">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
-                    <strong>Lead Generation:</strong> PropLinka shall provide Partner with qualified buyer and
+                    <strong>Lead Generation:</strong> Propzuri shall provide Partner with qualified buyer and
                     seller leads at no cost to the Partner.
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
-                    <strong>Platform Access:</strong> PropLinka shall provide Partner with access to the deal
+                    <strong>Platform Access:</strong> Propzuri shall provide Partner with access to the deal
                     management dashboard and all necessary tools to manage transactions.
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p>
-                    <strong>Support:</strong> PropLinka shall provide reasonable technical and customer support to
+                    <strong>Support:</strong> Propzuri shall provide reasonable technical and customer support to
                     assist Partner with platform use and transaction management.
                   </p>
                 </div>
@@ -182,13 +182,13 @@ export default async function LawyerAgreementPage() {
               <h3 className="text-xl font-semibold mb-4">5. Exclusivity and Non-Circumvention</h3>
               <p className="mb-3">
                 <strong>5.1 Lead Exclusivity:</strong> Partner acknowledges that all leads generated through
-                PropLinka are the exclusive property of PropLinka. Partner agrees not to solicit clients directly
-                outside the PropLinka platform for similar services.
+                Propzuri are the exclusive property of Propzuri. Partner agrees not to solicit clients directly
+                outside the Propzuri platform for similar services.
               </p>
               <p>
                 <strong>5.2 Non-Circumvention:</strong> Partner shall not attempt to circumvent the platform fee
-                collection or engage in transactions with PropLinka clients outside the platform without written
-                consent from PropLinka.
+                collection or engage in transactions with Propzuri clients outside the platform without written
+                consent from Propzuri.
               </p>
             </section>
 
@@ -196,7 +196,7 @@ export default async function LawyerAgreementPage() {
               <h3 className="text-xl font-semibold mb-4">6. Territory and Duration</h3>
               <p className="mb-3">
                 <strong>6.1 Territory:</strong> Partner shall be assigned a specific geographic territory as agreed
-                upon during onboarding. PropLinka reserves the right to add additional partners in the same
+                upon during onboarding. Propzuri reserves the right to add additional partners in the same
                 territory as demand grows.
               </p>
               <p className="mb-3">
@@ -212,7 +212,7 @@ export default async function LawyerAgreementPage() {
             <section className="mb-8">
               <h3 className="text-xl font-semibold mb-4">7. Audit Rights</h3>
               <p>
-                PropLinka reserves the right to audit Partner's records related to PropLinka transactions upon
+                Propzuri reserves the right to audit Partner's records related to Propzuri transactions upon
                 reasonable notice to verify accurate fee collection and remittance. Partner shall cooperate fully
                 with such audits and provide requested documentation within 10 business days.
               </p>
@@ -230,7 +230,7 @@ export default async function LawyerAgreementPage() {
               </p>
               <p>
                 <strong>8.3 Termination:</strong> Failure to cure default within the cure period shall entitle
-                PropLinka to immediately terminate this Agreement and pursue all available legal remedies.
+                Propzuri to immediately terminate this Agreement and pursue all available legal remedies.
               </p>
             </section>
 
@@ -241,10 +241,10 @@ export default async function LawyerAgreementPage() {
                 termination, Partner shall:
               </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Complete all pending transactions originated through PropLinka</li>
+                <li>Complete all pending transactions originated through Propzuri</li>
                 <li>Remit all outstanding platform fees within 30 days</li>
                 <li>Submit final reconciliation report</li>
-                <li>Return or destroy all confidential PropLinka materials</li>
+                <li>Return or destroy all confidential Propzuri materials</li>
               </ul>
             </section>
 
@@ -252,7 +252,7 @@ export default async function LawyerAgreementPage() {
               <h3 className="text-xl font-semibold mb-4">10. Confidentiality</h3>
               <p>
                 Partner agrees to maintain the confidentiality of all proprietary information, client data, and
-                business practices disclosed by PropLinka and shall not disclose such information to third parties
+                business practices disclosed by Propzuri and shall not disclose such information to third parties
                 without prior written consent.
               </p>
             </section>
@@ -260,7 +260,7 @@ export default async function LawyerAgreementPage() {
             <section className="mb-8">
               <h3 className="text-xl font-semibold mb-4">11. Independent Contractor</h3>
               <p>
-                Partner is an independent contractor and not an employee, agent, or joint venturer of PropLinka.
+                Partner is an independent contractor and not an employee, agent, or joint venturer of Propzuri.
                 Partner is solely responsible for all taxes, insurance, and professional licensing requirements.
               </p>
             </section>
@@ -289,7 +289,7 @@ export default async function LawyerAgreementPage() {
                 conditions of this Agreement.
               </p>
               <p className="text-xs text-muted-foreground">
-                For questions about this agreement, please contact: legal@proplinka.co.za
+                For questions about this agreement, please contact: legal@propzuri.com
               </p>
             </div>
           </CardContent>

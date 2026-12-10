@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       : getRejectionEmailText(propertyTitle, reason)
 
     await resend.emails.send({
-      from: 'PropLinka <noreply@proplinka.com>',
+      from: 'Propzuri <noreply@propzuri.com>',
       to,
       subject: isApproved
         ? `Property Approved: ${propertyTitle}`
@@ -68,7 +68,7 @@ function getApprovalEmailHtml(propertyTitle: string): string {
 
           <p style="font-size: 16px; margin-bottom: 20px;">
             Your property listing "<strong>${propertyTitle}</strong>" has been reviewed and approved by our team.
-            It is now live on PropLinka and visible to potential buyers.
+            It is now live on Propzuri and visible to potential buyers.
           </p>
 
           <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10b981;">
@@ -97,8 +97,8 @@ function getApprovalEmailHtml(propertyTitle: string): string {
         </div>
 
         <div style="text-align: center; padding: 20px; color: #6b7280; font-size: 12px;">
-          <p>Need help? Contact us at <a href="mailto:support@proplinka.com" style="color: #2563eb;">support@proplinka.com</a></p>
-          <p style="margin-top: 10px;">© ${new Date().getFullYear()} PropLinka. All rights reserved.</p>
+          <p>Need help? Contact us at <a href="mailto:support@propzuri.com" style="color: #2563eb;">support@propzuri.com</a></p>
+          <p style="margin-top: 10px;">© ${new Date().getFullYear()} Propzuri. All rights reserved.</p>
         </div>
       </body>
     </html>
@@ -125,7 +125,7 @@ function getRejectionEmailHtml(propertyTitle: string, reason?: string): string {
           <p style="font-size: 16px; margin-bottom: 20px;">Hello,</p>
 
           <p style="font-size: 16px; margin-bottom: 20px;">
-            Thank you for submitting your property listing "<strong>${propertyTitle}</strong>" to PropLinka.
+            Thank you for submitting your property listing "<strong>${propertyTitle}</strong>" to Propzuri.
           </p>
 
           <p style="font-size: 16px; margin-bottom: 20px;">
@@ -140,7 +140,7 @@ function getRejectionEmailHtml(propertyTitle: string, reason?: string): string {
           <div style="background-color: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; font-size: 16px; color: #1e40af;">How to Fix This:</h3>
             <ol style="margin: 10px 0; padding-left: 20px;">
-              <li style="margin-bottom: 10px;">Log in to your PropLinka dashboard</li>
+              <li style="margin-bottom: 10px;">Log in to your Propzuri dashboard</li>
               <li style="margin-bottom: 10px;">Navigate to your property listing</li>
               <li style="margin-bottom: 10px;">Make the necessary updates</li>
               <li style="margin-bottom: 10px;">Resubmit for review</li>
@@ -155,14 +155,14 @@ function getRejectionEmailHtml(propertyTitle: string, reason?: string): string {
           </div>
 
           <p style="font-size: 14px; color: #6b7280; margin-top: 20px;">
-            Our verification process ensures all listings on PropLinka meet our quality standards,
+            Our verification process ensures all listings on Propzuri meet our quality standards,
             protecting both buyers and sellers. We appreciate your cooperation.
           </p>
         </div>
 
         <div style="text-align: center; padding: 20px; color: #6b7280; font-size: 12px;">
-          <p>Questions? Contact us at <a href="mailto:support@proplinka.com" style="color: #2563eb;">support@proplinka.com</a></p>
-          <p style="margin-top: 10px;">© ${new Date().getFullYear()} PropLinka. All rights reserved.</p>
+          <p>Questions? Contact us at <a href="mailto:support@propzuri.com" style="color: #2563eb;">support@propzuri.com</a></p>
+          <p style="margin-top: 10px;">© ${new Date().getFullYear()} Propzuri. All rights reserved.</p>
         </div>
       </body>
     </html>
@@ -173,7 +173,7 @@ function getApprovalEmailText(propertyTitle: string): string {
   return `
 Property Approved!
 
-Great news! Your property listing "${propertyTitle}" has been reviewed and approved by our team. It is now live on PropLinka and visible to potential buyers.
+Great news! Your property listing "${propertyTitle}" has been reviewed and approved by our team. It is now live on Propzuri and visible to potential buyers.
 
 What Happens Next?
 - Your property is now searchable on our platform
@@ -185,9 +185,9 @@ View Your Dashboard: ${process.env.NEXT_PUBLIC_URL}/dashboard
 
 Pro Tip: Properties with high-quality images and detailed descriptions receive 3x more inquiries.
 
-Need help? Contact us at support@proplinka.com
+Need help? Contact us at support@propzuri.com
 
-© ${new Date().getFullYear()} PropLinka. All rights reserved.
+© ${new Date().getFullYear()} Propzuri. All rights reserved.
   `
 }
 
@@ -199,25 +199,25 @@ Property Listing Update Required
 
 Hello,
 
-Thank you for submitting your property listing "${propertyTitle}" to PropLinka.
+Thank you for submitting your property listing "${propertyTitle}" to Propzuri.
 
 After careful review, we need you to make some updates before we can publish your listing.
 
 Reason: ${reasonText}
 
 How to Fix This:
-1. Log in to your PropLinka dashboard
+1. Log in to your Propzuri dashboard
 2. Navigate to your property listing
 3. Make the necessary updates
 4. Resubmit for review
 
 Edit Your Listing: ${process.env.NEXT_PUBLIC_URL}/dashboard
 
-Our verification process ensures all listings on PropLinka meet our quality standards, protecting both buyers and sellers.
+Our verification process ensures all listings on Propzuri meet our quality standards, protecting both buyers and sellers.
 
-Questions? Contact us at support@proplinka.com
+Questions? Contact us at support@propzuri.com
 
-© ${new Date().getFullYear()} PropLinka. All rights reserved.
+© ${new Date().getFullYear()} Propzuri. All rights reserved.
   `
 }
 

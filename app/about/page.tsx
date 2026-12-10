@@ -49,8 +49,8 @@ export default function AboutPage() {
       <AuthHeaderServer />
 
       <PageIntro
-        title="About PropLinka"
-        text="We're not another property platform. PropLinka was built to fix a broken system."
+        title="About Propzuri"
+        text="We're not another property platform. Propzuri was built to fix a broken system."
       />
 
       {/* The problem */}
@@ -62,7 +62,7 @@ export default function AboutPage() {
             choose.
           </p>
           <p className="mt-6 max-w-3xl text-xl font-semibold text-ink">
-            We built PropLinka so owners could sell directly, safely and legally.
+            We built Propzuri so owners could sell directly, safely and legally.
           </p>
         </div>
       </section>
@@ -122,7 +122,7 @@ export default function AboutPage() {
         <div className={container}>
           <h2 className={sectionHeading}>What makes us different</h2>
           <div className="mt-6 max-w-3xl space-y-2 text-stone-600">
-            <p className="font-semibold text-ink">PropLinka is not an estate agency.</p>
+            <p className="font-semibold text-ink">Propzuri is not an estate agency.</p>
             <p>We don&apos;t take control of your property. We don&apos;t lock you into contracts.</p>
             <p className="font-semibold text-brand-700">We are a legal-first property technology platform.</p>
           </div>
@@ -142,7 +142,7 @@ export default function AboutPage() {
       <section className="py-14 sm:py-16">
         <div className={container}>
           <h2 className={sectionHeading}>Our values</h2>
-          <p className="mt-2 text-stone-600">At the core of PropLinka are three principles:</p>
+          <p className="mt-2 text-stone-600">At the core of Propzuri are three principles:</p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {values.map(({ icon: Icon, title, text }) => (
               <div key={title} className={card}>
@@ -184,7 +184,7 @@ export default function AboutPage() {
         <div className={container}>
           <h2 className={sectionHeading}>For the future</h2>
           <p className="mt-2 max-w-2xl text-stone-600">
-            PropLinka is not just about selling houses. We are building the infrastructure for trust-based property
+            Propzuri is not just about selling houses. We are building the infrastructure for trust-based property
             ownership in Africa and beyond. Our vision is a future where:
           </p>
           <ul className="mt-6 grid gap-3 md:grid-cols-2 max-w-3xl">
@@ -196,7 +196,7 @@ export default function AboutPage() {
             ))}
           </ul>
           <p className="mt-10 max-w-2xl text-stone-600 leading-relaxed">
-            PropLinka was built by people who understand property, law and technology, and who believe that
+            Propzuri was built by people who understand property, law and technology, and who believe that
             ownership should empower people, not punish them.
           </p>
         </div>

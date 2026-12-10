@@ -48,7 +48,7 @@ export function AuthHeader({ user, profile }: AuthHeaderProps) {
         <div className="flex items-center justify-between h-16 md:h-[72px]">
           <Link href="/" className="flex items-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/proplinka-logo.svg" alt="PropLinka" className="h-9 md:h-11 w-auto" />
+            <img src="/propzuri-logo.svg" alt="Propzuri" className="h-9 md:h-11 w-auto" />
           </Link>
 
           <div className="hidden md:flex items-center gap-3">

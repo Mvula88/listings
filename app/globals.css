@@ -12,7 +12,7 @@
     --card-foreground: 24 10% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 24 10% 10%;
-    --primary: 142 72% 29%;          /* #15803d PropLinka green */
+    --primary: 142 72% 29%;          /* #15803d Propzuri green */
     --primary-foreground: 0 0% 100%;
     --secondary: 140 40% 93%;        /* pale green */
     --secondary-foreground: 142 72% 22%;
@@ -69,12 +69,12 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Headings use the semi-condensed cut */
+  /* Headings: Inter, slightly tightened */
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), var(--font-barlow), system-ui, sans-serif;
-    letter-spacing: -0.005em;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   /* Phones: iPhones zoom in when a field's text is under 16px. Keep it at 16px. */
@@ -103,5 +103,74 @@
 
   .text-gradient {
     @apply text-brand-600;
+  }
+}
+
+/* Homepage listing rows: a sideways-scrolling row of 160px cards on phones,
+   then a single grid row from tablet up (extra cards are hidden, so each
+   section shows exactly one row). Column counts step up with screen width,
+   reaching six cards on a laptop-size screen, as in the design mockup. */
+@layer components {
+  .listing-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    scroll-padding-left: 16px;
+    scrollbar-width: none;
+  }
+  .listing-row::-webkit-scrollbar {
+    display: none;
+  }
+  .listing-row > * {
+    flex: 0 0 160px;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 768px) {
+    .listing-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+    .listing-row > *:nth-child(n + 4) {
+      display: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .listing-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .listing-row > *:nth-child(4) {
+      display: block;
+    }
+  }
+  @media (min-width: 1024px) {
+    .listing-row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .listing-row > *:nth-child(5) {
+      display: block;
+    }
+  }
+  @media (min-width: 1200px) {
+    .listing-row {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .listing-row > *:nth-child(6) {
+      display: block;
+    }
+  }
+
+  /* Rows that scroll sideways without showing a scrollbar (category tabs) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

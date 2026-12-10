@@ -60,7 +60,7 @@ Sentry.init({
   // Ignore certain URLs for performance tracing
   tracePropagationTargets: [
     'localhost',
-    /^https:\/\/[^/]*\.proplinka\.com/,
+    /^https:\/\/[^/]*\.propzuri\.com/,
     /^https:\/\/[^/]*\.vercel\.app/,
   ],
 })

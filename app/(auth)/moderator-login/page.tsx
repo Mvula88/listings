@@ -72,8 +72,8 @@ export default function ModeratorLoginPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/proplinka-logo.png"
-              alt="PropLinka"
+              src="/propzuri-logo.png"
+              alt="Propzuri"
               width={180}
               height={50}
               className="h-10 w-auto mx-auto"
@@ -106,7 +106,7 @@ export default function ModeratorLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="moderator@proplinka.com"
+                  placeholder="moderator@propzuri.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

@@ -6,8 +6,8 @@ import Image from 'next/image'
 import { getLeaderboard } from '@/lib/actions/rewards'
 
 export const metadata = {
-  title: 'Referral Leaderboard | PropLinka',
-  description: 'Top referrers on PropLinka',
+  title: 'Referral Leaderboard | Propzuri',
+  description: 'Top referrers on Propzuri',
 }
 
 function getTierColor(tier: string) {

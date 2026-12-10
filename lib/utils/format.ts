@@ -23,15 +23,15 @@ export function formatPrice(amount: number | null | undefined, currencyOrSymbol:
     currency = currencySymbolToCode[currencyOrSymbol]
   }
 
-  // The local symbol and comma thousands, e.g. N$2,850,000 or R4,500,000.
+  // The local symbol, a space and comma thousands, e.g. N$ 2,850,000 or R 4,500,000.
   // (en-ZA formatting gave "NAD 2 850 000", which isn't how people write prices.)
   const symbol =
-    Object.keys(currencySymbolToCode).find((s) => currencySymbolToCode[s] === currency) ?? `${currency} `
+    Object.keys(currencySymbolToCode).find((s) => currencySymbolToCode[s] === currency) ?? currency
   const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount)
-  return `${symbol}${formatted}`
+  return `${symbol} ${formatted}`
 }
 
 export function formatDate(date: string | Date): string {

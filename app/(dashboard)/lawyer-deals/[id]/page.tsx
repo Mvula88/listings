@@ -280,7 +280,7 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
               <Label htmlFor="feeCollected" className="text-sm font-normal leading-relaxed">
                 I confirm that the gross platform fee of R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}
                 {' '}was collected from the seller. I will remit R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()}
-                {' '}(90%) to PropLinka within 30 days, retaining R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()}
+                {' '}(90%) to Propzuri within 30 days, retaining R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()}
                 {' '}(10%) as my commission.
               </Label>
             </div>
@@ -301,7 +301,7 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
               <ul className="text-sm text-blue-800 space-y-1">
                 <li>• The gross platform fee is R{parseFloat(transaction.platform_fee_amount || 0).toLocaleString()}</li>
                 <li>• You earn a 10% commission (R{parseFloat(transaction.lawyer_commission_amount || 0).toLocaleString()})</li>
-                <li>• You must remit the net amount (90%) = R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()} to PropLinka within 30 days</li>
+                <li>• You must remit the net amount (90%) = R{(parseFloat(transaction.platform_fee_amount || 0) - parseFloat(transaction.lawyer_commission_amount || 0)).toLocaleString()} to Propzuri within 30 days</li>
                 <li>• Keep proof of fee collection for reconciliation</li>
                 <li>• Late remittances may result in account restrictions</li>
               </ul>

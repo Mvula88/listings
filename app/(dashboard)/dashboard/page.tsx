@@ -48,7 +48,7 @@ export default async function DashboardPage() {
             Welcome back, {profile?.full_name || 'User'}! 👋
           </h1>
           <p className="text-muted-foreground text-lg">
-            Here's an overview of your PropLinka activity
+            Here's an overview of your Propzuri activity
           </p>
         </div>
       </FadeIn>
@@ -249,7 +249,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle className="text-2xl">Recent Activity</CardTitle>
             <CardDescription>
-              Your latest interactions on PropLinka
+              Your latest interactions on Propzuri
             </CardDescription>
           </CardHeader>
           <CardContent>

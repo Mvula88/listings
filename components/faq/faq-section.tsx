@@ -21,7 +21,7 @@ export function FAQSection() {
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Get answers to common questions about PropLinka
+            Get answers to common questions about Propzuri
           </p>
         </div>
 
@@ -35,7 +35,7 @@ export function FAQSection() {
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground leading-relaxed">
-                No. PropLinka is designed for owners who want to sell directly. You handle viewings and negotiations, while trusted lawyers handle contracts and transfer.
+                No. Propzuri is designed for owners who want to sell directly. You handle viewings and negotiations, while trusted lawyers handle contracts and transfer.
               </p>
             </CardContent>
           </Card>
@@ -44,12 +44,12 @@ export function FAQSection() {
             <CardHeader>
               <CardTitle className="text-xl flex items-start gap-3">
                 <HelpCircle className="h-6 w-6 text-primary mt-0.5 flex-shrink-0" />
-                Is PropLinka a law firm?
+                Is Propzuri a law firm?
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground leading-relaxed">
-                No. PropLinka is a platform that connects you to independent property lawyers. Each lawyer is regulated in their own jurisdiction and works with you directly.
+                No. Propzuri is a platform that connects you to independent property lawyers. Each lawyer is regulated in their own jurisdiction and works with you directly.
               </p>
             </CardContent>
           </Card>
@@ -58,7 +58,7 @@ export function FAQSection() {
             <CardHeader>
               <CardTitle className="text-xl flex items-start gap-3">
                 <HelpCircle className="h-6 w-6 text-primary mt-0.5 flex-shrink-0" />
-                How do lawyers charge on PropLinka?
+                How do lawyers charge on Propzuri?
               </CardTitle>
             </CardHeader>
             <CardContent>

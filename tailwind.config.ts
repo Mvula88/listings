@@ -17,14 +17,22 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-barlow)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-barlow)", "system-ui", "sans-serif"],
+        // Inter everywhere; "display" (headings, prices) is the same font, kept so existing classes work
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       colors: {
         // Headings: very dark navy, from the logo
         ink: "#0b1b2e",
         // Warm page background
         page: "#f5f3ef",
+        // Listings-first homepage palette
+        navy: "#14284B",       // headline, logo "Prop"
+        charcoal: "#222222",   // main text
+        graphite: "#6A6A6A",   // muted text (5.4:1 on white)
+        hairline: "#EBEBEB",   // borders
+        mint: "#F1F7F2",       // message card background
+        "photo-empty": "#E9EDE8", // image placeholder
         // Main colour: PropLinka green (buttons, links, highlights)
         brand: {
           50: "#effaf3",

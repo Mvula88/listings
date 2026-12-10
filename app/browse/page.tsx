@@ -107,8 +107,27 @@ export default async function BrowsePropertiesPage({
   }
 
   // Apply filters
-  if (params.q) {
-    query = query.or(`title.ilike.%${params.q}%,description.ilike.%${params.q}%`)
+  // Free text: "3 bedroom" becomes a bedrooms filter; the rest matches the
+  // title, description, town, province or address (so towns and suburbs work)
+  let text = params.q || ''
+  let bedroomsFromText: number | null = null
+  const bedMatch = text.match(/(\d+)\s*-?\s*(bed|beds|bedroom|bedrooms|br)\b/i)
+  if (bedMatch) {
+    bedroomsFromText = parseInt(bedMatch[1])
+    text = text.replace(bedMatch[0], ' ')
+  }
+  // Characters that would break the PostgREST filter syntax
+  text = text.replace(/[,()*%]/g, ' ').replace(/\s+/g, ' ').trim()
+  if (text) {
+    const like = `%${text}%`
+    query = query.or(
+      ['title', 'description', 'city', 'province', 'address_line1', 'address_line2']
+        .map((column) => `${column}.ilike.${like}`)
+        .join(',')
+    )
+  }
+  if (bedroomsFromText && !params.bedrooms) {
+    query = query.gte('bedrooms', bedroomsFromText)
   }
 
   if (params.city) {

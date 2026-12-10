@@ -63,8 +63,8 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/proplinka-logo.png"
-              alt="PropLinka"
+              src="/propzuri-logo.png"
+              alt="Propzuri"
               width={180}
               height={50}
               className="h-10 w-auto mx-auto"
@@ -75,7 +75,7 @@ export default function LoginPage() {
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl text-center">Welcome back</CardTitle>
           <CardDescription className="text-center">
-            Sign in to your PropLinka account
+            Sign in to your Propzuri account
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>

@@ -5,8 +5,8 @@ import { Scale, CheckCircle, DollarSign, Users } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Lawyer Registration | PropLinka',
-  description: 'Join PropLinka as a verified conveyancing lawyer and grow your practice',
+  title: 'Lawyer Registration | Propzuri',
+  description: 'Join Propzuri as a verified conveyancing lawyer and grow your practice',
 }
 
 export default function LawyerRegistrationPage() {
@@ -18,7 +18,7 @@ export default function LawyerRegistrationPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
             <Scale className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-4xl font-bold mb-4">Join PropLinka as a Lawyer</h1>
+          <h1 className="text-4xl font-bold mb-4">Join Propzuri as a Lawyer</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Expand your conveyancing practice and earn commission on every successful transaction
           </p>
@@ -29,7 +29,7 @@ export default function LawyerRegistrationPage() {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-2xl">Why Join PropLinka?</CardTitle>
+                <CardTitle className="text-2xl">Why Join Propzuri?</CardTitle>
                 <CardDescription>
                   Benefits of being a verified lawyer on our platform
                 </CardDescription>

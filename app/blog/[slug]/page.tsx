@@ -43,7 +43,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: post.meta_title || `${post.title} | PropLinka Blog`,
+    title: post.meta_title || `${post.title} | Propzuri Blog`,
     description: post.meta_description || post.excerpt,
     keywords: post.meta_keywords?.join(', '),
     openGraph: {
@@ -134,11 +134,11 @@ export default async function BlogPostPage({
     dateModified: post.updated_at,
     author: {
       '@type': 'Person',
-      name: post.author?.full_name || 'PropLinka Team',
+      name: post.author?.full_name || 'Propzuri Team',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'PropLinka',
+      name: 'Propzuri',
     },
   }
 
@@ -214,7 +214,7 @@ export default async function BlogPostPage({
                 />
               )}
               <span className="font-medium">
-                {post.author?.full_name || 'PropLinka Team'}
+                {post.author?.full_name || 'Propzuri Team'}
               </span>
             </div>
             <div className="flex items-center gap-1">

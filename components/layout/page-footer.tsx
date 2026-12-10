@@ -31,7 +31,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "PropLinka",
+    title: "Propzuri",
     links: [
       { label: "About us", href: "/about" },
       { label: "Questions", href: "/faq" },
@@ -51,9 +51,9 @@ export function PageFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 sm:gap-x-8 gap-y-8 md:gap-y-10">
           <div className="col-span-2 md:col-span-4">
-            <Link href="/" aria-label="PropLinka home">
+            <Link href="/" aria-label="Propzuri home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/proplinka-logo.svg" alt="PropLinka" className="h-9 w-auto" />
+              <img src="/propzuri-logo.svg" alt="Propzuri" className="h-9 w-auto" />
             </Link>
             <p className="mt-4 text-sm text-stone-600 leading-relaxed max-w-xs">
               Buy and sell property directly, without estate agents. Verified lawyers handle the transfer.
@@ -77,9 +77,9 @@ export function PageFooter() {
         </div>
 
         <div className="mt-10 sm:mt-12 pt-6 border-t border-stone-200 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-xs text-stone-500">
-          <p>© {new Date().getFullYear()} PropLinka</p>
+          <p>© {new Date().getFullYear()} Propzuri</p>
           <p className="md:text-center">
-            PropLinka connects buyers and sellers and does not own or guarantee the properties listed.
+            Propzuri connects buyers and sellers and does not own or guarantee the properties listed.
           </p>
           <div className="flex gap-5">
             <Link href="/terms" className="hover:text-ink">

@@ -11,9 +11,12 @@ import { toast } from 'sonner'
 interface FavoriteButtonProps {
   propertyId: string
   initialFavorited?: boolean
-  variant?: 'default' | 'icon'
+  /** overlay: heart on a listing photo, with a 44px tap target */
+  variant?: 'default' | 'icon' | 'overlay'
   size?: 'default' | 'sm' | 'lg' | 'icon'
   className?: string
+  /** What is being saved, for screen readers, e.g. the listing title */
+  label?: string
 }
 
 export function FavoriteButton({
@@ -21,7 +24,8 @@ export function FavoriteButton({
   initialFavorited = false,
   variant = 'default',
   size = 'default',
-  className
+  className,
+  label
 }: FavoriteButtonProps) {
   const [isFavorited, setIsFavorited] = useState(initialFavorited)
   const [isPending, startTransition] = useTransition()
@@ -44,6 +48,28 @@ export function FavoriteButton({
         console.error('Favorite error:', result.error)
       }
     })
+  }
+
+  if (variant === 'overlay') {
+    return (
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={isPending}
+        aria-pressed={isFavorited}
+        aria-label={isFavorited ? `Remove ${label ?? 'listing'} from saved` : `Save ${label ?? 'listing'}`}
+        className={cn('flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-60', className)}
+      >
+        <Heart
+          className={cn(
+            'h-6 w-6 stroke-white drop-shadow-sm',
+            isFavorited ? 'fill-red-500' : 'fill-black/45'
+          )}
+          strokeWidth={2}
+          aria-hidden
+        />
+      </button>
+    )
   }
 
   if (variant === 'icon') {

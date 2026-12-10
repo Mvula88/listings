@@ -202,8 +202,8 @@ export default function ModeratorInvitePage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block">
             <Image
-              src="/proplinka-logo.png"
-              alt="PropLinka"
+              src="/propzuri-logo.png"
+              alt="Propzuri"
               width={180}
               height={50}
               className="h-10 w-auto mx-auto"
@@ -220,7 +220,7 @@ export default function ModeratorInvitePage() {
             </div>
             <CardTitle className="text-2xl text-center">Accept Invitation</CardTitle>
             <CardDescription className="text-center">
-              You&apos;ve been invited to become a moderator for PropLinka
+              You&apos;ve been invited to become a moderator for Propzuri
             </CardDescription>
           </CardHeader>
 

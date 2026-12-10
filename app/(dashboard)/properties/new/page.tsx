@@ -29,7 +29,7 @@ export default async function NewPropertyPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">List Your Property</h1>
           <p className="text-muted-foreground text-lg">
-            Fill in the details below to list your property on PropLinka - it's free!
+            Fill in the details below to list your property on Propzuri - it's free!
           </p>
         </div>
       </FadeIn>

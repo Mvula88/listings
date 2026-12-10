@@ -197,7 +197,7 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
                         <li>Each party selects their conveyancer</li>
                         <li>Conveyancers handle all legal paperwork</li>
                         <li>Property transfer is completed</li>
-                        <li>{freeLaunch ? 'No PropLinka fee during our launch' : 'Platform fee collected by lawyer at closing'}</li>
+                        <li>{freeLaunch ? 'No Propzuri fee during our launch' : 'Platform fee collected by lawyer at closing'}</li>
                       </ol>
                     </div>
 
@@ -216,8 +216,8 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
                       </div>
                       <p className="text-xs text-muted-foreground mt-3 border-t pt-2">
                         {freeLaunch
-                          ? '* No agent commission and no PropLinka fee during our launch. Lawyer conveyancing fees (~R15K-R40K) apply as in any property sale.'
-                          : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) apply to both traditional and PropLinka models.'}
+                          ? '* No agent commission and no Propzuri fee during our launch. Lawyer conveyancing fees (~R15K-R40K) apply as in any property sale.'
+                          : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) apply to both traditional and Propzuri models.'}
                       </p>
                     </div>
                     
@@ -316,13 +316,13 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
             </p>
             <p className="text-xs text-blue-700 mt-2">
               {freeLaunch
-                ? 'No agent commission and no PropLinka fee. Lawyer fees (~R15K-R40K) apply as in any property sale.'
+                ? 'No agent commission and no Propzuri fee. Lawyer fees (~R15K-R40K) apply as in any property sale.'
                 : 'Save up to 90% vs traditional agent fees! Lawyer fees (~R15K-R40K) are the same in both models.'}
             </p>
           </div>
 
           <p className="text-xs text-center text-muted-foreground">
-            By contacting the seller, you agree to PropLinka's terms of service
+            By contacting the seller, you agree to Propzuri's terms of service
           </p>
         </div>
       </CardContent>

@@ -42,7 +42,7 @@ export default async function PricingPage() {
       highlight: true,
       items: [
         "List unlimited properties",
-        "Upload unlimited photos",
+        "Upload up to 15 photos",
         "Direct buyer inquiries",
         freeLaunch ? "No platform fee during launch" : "Platform fee paid at closing",
         "Zero upfront costs",
@@ -129,7 +129,7 @@ export default async function PricingPage() {
         text={
           freeLaunch ? (
             <>
-              Free to list. Free to browse. Free when your deal closes. While we launch, PropLinka charges no
+              Free to list. Free to browse. Free when your deal closes. While we launch, Propzuri charges no
               platform fee at all. Deals you start during the launch stay free.
             </>
           ) : (
@@ -192,7 +192,7 @@ export default async function PricingPage() {
           </h2>
           <p className="mt-3 text-stone-600">
             {freeLaunch
-              ? "Right now you pay none of these. Once PropLinka is established, new deals will pay this one-off fee, collected by the lawyer at closing."
+              ? "Right now you pay none of these. Once Propzuri is established, new deals will pay this one-off fee, collected by the lawyer at closing."
               : "Our platform fee is based on property value, collected by your lawyer at closing."}
           </p>
           {freeLaunch && (
@@ -241,7 +241,7 @@ export default async function PricingPage() {
               <thead>
                 <tr className="border-b border-stone-200 bg-stone-50 text-sm text-ink">
                   <th className="p-4 text-left font-semibold">Feature</th>
-                  <th className="p-4 text-center font-semibold text-brand-700">PropLinka</th>
+                  <th className="p-4 text-center font-semibold text-brand-700">Propzuri</th>
                   <th className="p-4 text-center font-semibold">Traditional agents</th>
                 </tr>
               </thead>

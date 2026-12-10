@@ -45,8 +45,8 @@ const ENV_FALLBACKS: Record<string, string | undefined> = {
 // Default values for settings
 const DEFAULT_VALUES: Record<string, any> = {
   // General
-  platform_name: 'PropLinka',
-  support_email: 'support@proplinka.com',
+  platform_name: 'Propzuri',
+  support_email: 'support@propzuri.com',
   maintenance_mode: false,
 
   // Features
