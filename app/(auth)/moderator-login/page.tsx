@@ -106,7 +106,7 @@ export default function ModeratorLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="moderator@propzuri.com"
+                  placeholder="info@propzuri.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

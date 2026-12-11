@@ -289,7 +289,7 @@ export default async function LawyerAgreementPage() {
                 conditions of this Agreement.
               </p>
               <p className="text-xs text-muted-foreground">
-                For questions about this agreement, please contact: legal@propzuri.com
+                For questions about this agreement, please contact: info@propzuri.com
               </p>
             </div>
           </CardContent>

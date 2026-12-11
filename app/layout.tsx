@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import "./globals.css";
 
-// Inter for the whole site: text, headings and prices
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Inter for the whole site: text, headings and prices. The font file is part of
+// the project (Latin characters, all weights), so pages and builds never depend
+// on reaching Google Fonts.
+const inter = localFont({
+  src: "./fonts/Inter-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
   variable: "--font-inter",
 });
 

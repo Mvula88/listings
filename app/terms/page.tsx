@@ -220,7 +220,7 @@ export default async function TermsPage() {
                       <li className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-brand-600" />
                         <span>Email: </span>
-                        <a href="mailto:legal@propzuri.com" className="text-brand-700 hover:text-brand-800">legal@propzuri.com</a>
+                        <a href="mailto:info@propzuri.com" className="text-brand-700 hover:text-brand-800">info@propzuri.com</a>
                       </li>
                       <li>Phone: +27 21 555 0123</li>
                       <li>Address: 123 Main Road, Sea Point, Cape Town, 8005, South Africa</li>

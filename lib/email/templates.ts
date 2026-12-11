@@ -7,7 +7,7 @@ import { formatPrice } from '@/lib/utils/format'
 const PLATFORM_NAME = 'Propzuri'
 const PLATFORM_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://propzuri.com'
 // const PLATFORM_LOGO = `${PLATFORM_URL}/propzuri-logo.png`
-const FROM_EMAIL = 'support@propzuri.com'
+const FROM_EMAIL = 'info@propzuri.com'
 
 // Base email layout
 function emailLayout(content: string): string {

@@ -46,7 +46,7 @@ const ENV_FALLBACKS: Record<string, string | undefined> = {
 const DEFAULT_VALUES: Record<string, any> = {
   // General
   platform_name: 'Propzuri',
-  support_email: 'support@propzuri.com',
+  support_email: 'info@propzuri.com',
   maintenance_mode: false,
 
   // Features

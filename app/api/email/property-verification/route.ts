@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       : getRejectionEmailText(propertyTitle, reason)
 
     await resend.emails.send({
-      from: 'Propzuri <noreply@propzuri.com>',
+      from: 'Propzuri <info@propzuri.com>',
       to,
       subject: isApproved
         ? `Property Approved: ${propertyTitle}`
@@ -97,7 +97,7 @@ function getApprovalEmailHtml(propertyTitle: string): string {
         </div>
 
         <div style="text-align: center; padding: 20px; color: #6b7280; font-size: 12px;">
-          <p>Need help? Contact us at <a href="mailto:support@propzuri.com" style="color: #2563eb;">support@propzuri.com</a></p>
+          <p>Need help? Contact us at <a href="mailto:info@propzuri.com" style="color: #2563eb;">info@propzuri.com</a></p>
           <p style="margin-top: 10px;">© ${new Date().getFullYear()} Propzuri. All rights reserved.</p>
         </div>
       </body>
@@ -161,7 +161,7 @@ function getRejectionEmailHtml(propertyTitle: string, reason?: string): string {
         </div>
 
         <div style="text-align: center; padding: 20px; color: #6b7280; font-size: 12px;">
-          <p>Questions? Contact us at <a href="mailto:support@propzuri.com" style="color: #2563eb;">support@propzuri.com</a></p>
+          <p>Questions? Contact us at <a href="mailto:info@propzuri.com" style="color: #2563eb;">info@propzuri.com</a></p>
           <p style="margin-top: 10px;">© ${new Date().getFullYear()} Propzuri. All rights reserved.</p>
         </div>
       </body>
@@ -185,7 +185,7 @@ View Your Dashboard: ${process.env.NEXT_PUBLIC_URL}/dashboard
 
 Pro Tip: Properties with high-quality images and detailed descriptions receive 3x more inquiries.
 
-Need help? Contact us at support@propzuri.com
+Need help? Contact us at info@propzuri.com
 
 © ${new Date().getFullYear()} Propzuri. All rights reserved.
   `
@@ -215,7 +215,7 @@ Edit Your Listing: ${process.env.NEXT_PUBLIC_URL}/dashboard
 
 Our verification process ensures all listings on Propzuri meet our quality standards, protecting both buyers and sellers.
 
-Questions? Contact us at support@propzuri.com
+Questions? Contact us at info@propzuri.com
 
 © ${new Date().getFullYear()} Propzuri. All rights reserved.
   `

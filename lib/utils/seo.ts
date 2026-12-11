@@ -199,7 +199,7 @@ export function generateOrganizationStructuredData() {
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'Customer Service',
-      email: 'support@propzuri.com',
+      email: 'info@propzuri.com',
     },
   }
 }

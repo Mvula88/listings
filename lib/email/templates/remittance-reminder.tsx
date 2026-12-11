@@ -145,7 +145,7 @@ export const RemittanceReminderEmail = ({
                     </p>
 
                     <p style={{ fontSize: '14px', color: '#666666', marginBottom: 0 }}>
-                      Questions? Contact us at <a href="mailto:support@propzuri.com" style={{ color: '#3b82f6' }}>support@propzuri.com</a>
+                      Questions? Contact us at <a href="mailto:info@propzuri.com" style={{ color: '#3b82f6' }}>info@propzuri.com</a>
                     </p>
 
                     <p style={{ fontSize: '14px', color: '#666666', marginBottom: 0, marginTop: '20px' }}>

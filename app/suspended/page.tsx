@@ -91,7 +91,7 @@ export default function SuspendedPage() {
 
           <div className="space-y-3">
             <Button variant="outline" className="w-full" asChild>
-              <a href="mailto:support@propzuri.com">
+              <a href="mailto:info@propzuri.com">
                 <Mail className="mr-2 h-4 w-4" />
                 Contact Support
               </a>

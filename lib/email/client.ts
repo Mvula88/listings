@@ -9,8 +9,8 @@ if (!process.env.RESEND_API_KEY) {
 
 export const resend = new Resend(process.env.RESEND_API_KEY || 'dummy-key')
 
-export const FROM_EMAIL = process.env.FROM_EMAIL || 'noreply@propzuri.com'
-export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'support@propzuri.com'
+export const FROM_EMAIL = process.env.FROM_EMAIL || 'info@propzuri.com'
+export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'info@propzuri.com'
 
 // Retry configuration
 const DEFAULT_MAX_RETRIES = 3

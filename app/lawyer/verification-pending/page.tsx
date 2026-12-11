@@ -160,8 +160,8 @@ export default function VerificationPendingPage() {
 
           <p className="text-xs text-center text-muted-foreground">
             Questions? Contact us at{' '}
-            <a href="mailto:lawyers@propzuri.com" className="text-primary hover:underline">
-              lawyers@propzuri.com
+            <a href="mailto:info@propzuri.com" className="text-primary hover:underline">
+              info@propzuri.com
             </a>
           </p>
         </CardContent>
