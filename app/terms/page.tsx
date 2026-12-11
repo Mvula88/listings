@@ -109,7 +109,15 @@ export default async function TermsPage() {
             <h3>5. Property Listings</h3>
             <p>
               Users listing properties must ensure all information is accurate and they have the legal right to sell
-              the property. Propzuri does not verify property ownership or listing accuracy.
+              the property. Before a listing goes live, the seller must give Propzuri a copy of their ID and a document
+              that shows the property is owned, and a letter of authority when selling for someone else. We check that
+              these match and delete them after the check. This check lowers the risk of fraud but is not a legal title
+              search: the conveyancer confirms ownership at the Deeds Office before transfer.
+            </p>
+            <p>
+              Buyers must never pay a seller or anyone else directly. Money for a property is paid only into the
+              conveyancer&apos;s trust account. Propzuri never asks for payment to view, reserve or hold a property.
+              Listings found to be false or misleading are removed, and the account may be closed.
             </p>
 
             <h3>6. Limitation of Liability</h3>

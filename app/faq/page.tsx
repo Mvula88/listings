@@ -94,6 +94,14 @@ export default async function FAQPage() {
           a: "Yes! The legal process remains the same - you still use a qualified conveyancing attorney to handle all legal aspects and ensure a secure transfer."
         },
         {
+          q: "How do you keep scams off Propzuri?",
+          a: "Before any listing goes live, our team checks the seller's ID and a document that shows they own the property, such as a municipal account or title deed. Sellers acting for someone else add a letter of authority. Listings that pass get a Verified owner badge. We delete the documents after the check."
+        },
+        {
+          q: "How do I pay safely?",
+          a: "Never pay a seller or anyone directly, and never pay a deposit to view or hold a property. Money for a property only goes into the conveyancer's trust account after you sign a deed of sale. Confirm that account by phoning the law firm, not from an email or message. If anyone asks you to pay, report them on the listing or in the chat."
+        },
+        {
           q: "How are lawyers verified?",
           a: "All lawyers on our platform must provide valid practicing certificates and professional indemnity insurance. We verify their credentials before approval."
         },

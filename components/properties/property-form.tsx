@@ -9,23 +9,38 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Home, MapPin, Banknote, Image as ImageIcon, Loader2 } from 'lucide-react'
+import { Home, MapPin, Banknote, Image as ImageIcon, Loader2, ShieldCheck } from 'lucide-react'
 import { ImageUpload } from '@/components/properties/image-upload'
 import { useImageUpload } from '@/lib/hooks/use-image-upload'
 import { toast } from 'sonner'
+import { OwnershipFields, emptyOwnership, ownershipProblem } from '@/components/ownership/ownership-fields'
+import { sendOwnershipProof } from '@/lib/ownership/send'
 
 interface PropertyFormProps {
   countries: any[]
+  /** The seller's name, to start the "name on the document" field */
+  sellerName?: string
 }
 
-export function PropertyForm({ countries }: PropertyFormProps) {
+export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) {
   const router = useRouter()
   const [images, setImages] = useState<File[]>([])
+  const [ownership, setOwnership] = useState(() => emptyOwnership(sellerName))
+  const [sendingDocs, setSendingDocs] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const { upload, uploading, progress } = useImageUpload()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    // Proof of ownership is required; check it before anything is saved
+    const missing = ownershipProblem(ownership)
+    if (missing) {
+      toast.error(missing)
+      document.getElementById('proof-of-ownership')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+
     setSubmitting(true)
 
     try {
@@ -49,16 +64,25 @@ export function PropertyForm({ countries }: PropertyFormProps) {
 
       // Upload images if any
       if (images.length > 0 && propertyId) {
-        toast.info('Uploading images...')
+        toast.info('Uploading photos...')
         await upload(propertyId, images)
-        toast.success('Property submitted for review! Our team will review it shortly.', {
-          duration: 5000,
-        })
-      } else {
-        toast.success('Property submitted for review! Our team will review it shortly.', {
-          duration: 5000,
-        })
       }
+
+      // Then the proof of ownership
+      if (propertyId) {
+        setSendingDocs(true)
+        const sent = await sendOwnershipProof(propertyId, ownership)
+        setSendingDocs(false)
+        if (!sent.ok) {
+          toast.error(`Your listing is saved, but the documents did not upload: ${sent.error}`, { duration: 8000 })
+          router.push(`/properties/${propertyId}/ownership`)
+          return
+        }
+      }
+
+      toast.success('Listing sent for review. We check your documents and the listing before it goes live.', {
+        duration: 6000,
+      })
 
       // Redirect to dashboard/properties management page
       router.push('/properties')
@@ -70,7 +94,7 @@ export function PropertyForm({ countries }: PropertyFormProps) {
     }
   }
 
-  const isLoading = submitting || uploading
+  const isLoading = submitting || uploading || sendingDocs
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -304,6 +328,24 @@ export function PropertyForm({ countries }: PropertyFormProps) {
         </Card>
       </div>
 
+      {/* Proof of ownership */}
+      <div id="proof-of-ownership" className="scroll-mt-24">
+        <Card className="rounded-[14px] border-hairline shadow-none">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              Proof of ownership
+            </CardTitle>
+            <CardDescription className="text-[14px] text-graphite">
+              Required for every listing. It keeps Propzuri free of scams.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <OwnershipFields value={ownership} onChange={setOwnership} disabled={isLoading} />
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Submit */}
       <div>
         <div className="flex gap-3">
@@ -326,7 +368,9 @@ export function PropertyForm({ countries }: PropertyFormProps) {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {uploading && progress
+                {sendingDocs
+                  ? 'Sending documents...'
+                  : uploading && progress
                   ? `Uploading ${progress.loaded}/${progress.total}...`
                   : uploading
                   ? 'Uploading photos...'

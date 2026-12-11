@@ -4,6 +4,7 @@ import { PropertyGallery } from '@/components/properties/property-gallery'
 import { PropertyDetails } from '@/components/properties/property-details'
 import { PropertyInquiry } from '@/components/properties/property-inquiry'
 import { SellerInfo } from '@/components/properties/seller-info'
+import { ListingSafety } from '@/components/safety/listing-safety'
 import { PropertyMap } from '@/components/properties/property-map'
 import { SimilarProperties } from '@/components/properties/similar-properties'
 import { PropertyViewTracker } from '@/components/properties/property-view-tracker'
@@ -359,6 +360,14 @@ export default async function PropertyDetailPage({
             
             {/* Seller Information */}
             <SellerInfo seller={property.seller} />
+
+            {/* Verified owner, how to pay safely, and reporting */}
+            <ListingSafety
+              propertyId={property.id}
+              ownerVerified={Boolean(property.is_verified)}
+              signedIn={Boolean(user)}
+              isOwner={isOwner}
+            />
             
             {/* Fee Disclosure & Savings */}
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">

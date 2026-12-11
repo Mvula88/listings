@@ -44,8 +44,12 @@ const questions = [
     a: 'No. Buyers see your first name and message you on Propzuri. Your number is shared only once you both agree, for example for a viewing.',
   },
   {
+    q: 'What do I need to list?',
+    a: 'Photos, the price and the details, plus your ID and one document that shows you own the property: a municipal account, the title deed, or company papers if a company owns it. Selling for a family member or an estate? Add a letter of authority.',
+  },
+  {
     q: 'Does someone check my listing?',
-    a: 'Yes. Our team reviews every listing before it goes live, so buyers can trust what they see.',
+    a: 'Yes. Before a listing goes live, our team checks it together with your ID and proof of ownership, so buyers know they are dealing with the real owner. We delete the documents after the check.',
   },
 ]
 

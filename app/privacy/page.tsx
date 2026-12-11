@@ -29,7 +29,7 @@ const contents = [
 ]
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'November 1, 2025'
+  const lastUpdated = 'December 13, 2026'
 
   return (
     <div className="min-h-screen bg-white text-charcoal">
@@ -73,6 +73,10 @@ export default function PrivacyPolicyPage() {
               <li>Name and contact information (email, phone number)</li>
               <li>Account credentials (username, password)</li>
               <li>Property details and images</li>
+              <li>
+                When you list a property: a copy of your ID and a document that shows the property is owned (such as a
+                municipal account, title deed or company papers), and a letter of authority if you sell for someone else
+              </li>
               <li>Transaction information</li>
               <li>Payment information</li>
               <li>Communication preferences</li>
@@ -121,7 +125,15 @@ export default function PrivacyPolicyPage() {
               <li>Develop new features</li>
             </ul>
 
-            <h3>3.4 Legal and Safety</h3>
+            <h3>3.4 Checking Who Owns a Listed Property</h3>
+            <p>
+              Before a listing goes live, our team uses your ID and ownership document only to confirm that you own the
+              property or may sell it. The documents are kept in private storage that only our review team can open, and
+              we delete them as soon as the check is decided. We keep only the outcome: whether ownership was confirmed,
+              who checked it, when, and the type of document.
+            </p>
+
+            <h3>3.5 Legal and Safety</h3>
             <ul>
               <li>Comply with legal obligations</li>
               <li>Protect against fraud</li>
@@ -222,6 +234,9 @@ export default function PrivacyPolicyPage() {
             </ul>
             <p>
               When your information is no longer needed, we will securely delete or anonymize it.
+            </p>
+            <p>
+              ID copies and ownership documents sent with a listing are deleted as soon as our team has checked them.
             </p>
           </LegalSection>
 

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Building, Plus, Eye, Edit, MapPin, Star, AlertTriangle, Clock } from 'lucide-react'
+import { Building, Plus, Eye, Edit, MapPin, Star, AlertTriangle, Clock, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { formatPrice } from '@/lib/utils/format'
@@ -87,6 +87,41 @@ function ListingRow({
   )
 }
 
+/** The proof-of-ownership status of a listing (the join can come back as an object or a list). */
+function ownershipOf(property: any): string {
+  const c = Array.isArray(property.ownership_check) ? property.ownership_check[0] : property.ownership_check
+  return c?.status ?? 'incomplete'
+}
+
+function needsOwnershipAction(property: any) {
+  return ['incomplete', 'needs_more', 'rejected'].includes(ownershipOf(property))
+}
+
+/** What a listing waiting for review still needs. */
+function OwnershipNote({ property }: { property: any }) {
+  const status = ownershipOf(property)
+  const c = Array.isArray(property.ownership_check) ? property.ownership_check[0] : property.ownership_check
+  if (status === 'submitted' || status === 'verified') {
+    return (
+      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-graphite">
+        <Clock className="h-3.5 w-3.5" aria-hidden />
+        {status === 'verified' ? 'Ownership confirmed. ' : 'We are checking your documents. '}
+        It goes live as soon as it is approved.
+      </p>
+    )
+  }
+  return (
+    <div className="mt-2 flex gap-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-900">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <p>
+        {status === 'incomplete'
+          ? "Proof of ownership is missing, so this listing can't go live yet."
+          : c?.reviewer_notes || 'Please upload your documents again.'}
+      </p>
+    </div>
+  )
+}
+
 /** A titled group of listings. */
 function ListingGroup({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
   return (
@@ -124,6 +159,10 @@ export default async function ManagePropertiesPage() {
       country:countries (
         currency,
         currency_symbol
+      ),
+      ownership_check:ownership_checks (
+        status,
+        reviewer_notes
       )
     `)
     .eq('seller_id', user.id)
@@ -216,13 +255,14 @@ export default async function ManagePropertiesPage() {
               property={property}
               status="pending"
               statusLabel="Pending review"
-              note={
-                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-graphite">
-                  <Clock className="h-3.5 w-3.5" aria-hidden />
-                  It goes live as soon as it is approved.
-                </p>
-              }
+              note={<OwnershipNote property={property} />}
             >
+              {needsOwnershipAction(property) && (
+                <Link href={`/properties/${property.id}/ownership`} className={cn(primaryButton, 'flex-1 sm:flex-none')}>
+                  <ShieldCheck className="h-4 w-4" aria-hidden />
+                  {ownershipOf(property) === 'incomplete' ? 'Add proof' : 'Upload again'}
+                </Link>
+              )}
               <Link href={`/properties/${property.id}`} className={cn(secondaryButton, 'flex-1 sm:flex-none')}>
                 <Eye className="h-4 w-4" aria-hidden />
                 Preview

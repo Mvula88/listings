@@ -119,8 +119,16 @@ export default async function ModeratorListingsPage({ searchParams }: Props) {
                     <Building className="h-12 w-12 text-muted-foreground" />
                   </div>
                 )}
-                <div className="absolute top-2 right-2">
+                <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
                   {getStatusBadge(listing)}
+                  {(() => {
+                    const c = Array.isArray(listing.ownership_check) ? listing.ownership_check[0] : listing.ownership_check
+                    const s = c?.status ?? 'incomplete'
+                    if (s === 'verified') return <Badge className="bg-green-600 text-white">Owner verified</Badge>
+                    if (s === 'submitted') return <Badge className="bg-amber-500 text-white">Documents to check</Badge>
+                    if (listing.status === 'active') return null
+                    return <Badge className="bg-white text-slate-700">No documents yet</Badge>
+                  })()}
                 </div>
               </div>
 

@@ -83,6 +83,9 @@ export async function approveProperty(propertyId: string, notes?: string): Promi
 
   if (updateError) {
     console.error('Approve property error:', updateError)
+    if (updateError.message?.includes('Verify the owner')) {
+      return { success: false, error: 'Verify the owner under "Proof of ownership" before approving.' }
+    }
     return { success: false, error: 'Failed to approve property' }
   }
 
@@ -329,6 +332,9 @@ export async function getListingsForReview(filter: ModerationFilter = 'all') {
         name,
         currency,
         currency_symbol
+      ),
+      ownership_check:ownership_checks (
+        status
       )
     `)
     // Include active, pending_review, and rejected status properties for moderators

@@ -16,6 +16,7 @@ export type NotificationType =
   | 'payment'
   | 'featured_expired'
   | 'system'
+  | 'ownership_check'
   | 'lawyer_deal_assigned'
   | 'fee_remittance_reminder'
   | 'remittance_overdue'

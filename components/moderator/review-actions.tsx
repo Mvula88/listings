@@ -32,9 +32,11 @@ import {
 interface ReviewActionsProps {
   propertyId: string
   currentStatus: string | null
+  /** The listing can only be approved once the owner is verified */
+  ownerVerified: boolean
 }
 
-export function ReviewActions({ propertyId, currentStatus }: ReviewActionsProps) {
+export function ReviewActions({ propertyId, currentStatus, ownerVerified }: ReviewActionsProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -134,11 +136,17 @@ export function ReviewActions({ propertyId, currentStatus }: ReviewActionsProps)
         />
       </div>
 
+      {!ownerVerified && currentStatus !== 'approved' && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          Verify the owner under &ldquo;Proof of ownership&rdquo; before approving this listing.
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {/* Approve Button */}
         <Button
           onClick={handleApprove}
-          disabled={loading !== null || currentStatus === 'approved'}
+          disabled={loading !== null || currentStatus === 'approved' || !ownerVerified}
           className="bg-green-600 hover:bg-green-700"
         >
           {loading === 'approve' ? (

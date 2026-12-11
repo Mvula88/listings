@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils/cn'
 import { formatRelativeTime } from '@/lib/utils/format'
-import { Send, User, Home, ArrowLeft, Loader2, Check, CheckCheck, MoreVertical } from 'lucide-react'
+import { Send, User, Home, ArrowLeft, Loader2, Check, CheckCheck, MoreVertical, ShieldAlert } from 'lucide-react'
+import { mentionsMoney } from '@/lib/safety/money-words'
+import { ReportButton } from '@/components/safety/report-button'
 import Link from 'next/link'
 import Image from 'next/image'
 import { sendMessage as sendMessageAction, type Message } from '@/lib/actions/messages'
@@ -229,6 +231,17 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
           </Link>
         )}
 
+        {conversation.participant?.id && (
+          <ReportButton
+            target="user"
+            targetId={conversation.participant.id}
+            signedIn
+            loginNext="/messages"
+            label="Report"
+            className="shrink-0 rounded-full px-2 py-2 no-underline hover:bg-[#f4f4f4] hover:no-underline"
+          />
+        )}
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="More options">
@@ -265,6 +278,14 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Standing safety reminder */}
+            <div className="mx-auto flex max-w-md items-start gap-2 rounded-[12px] border border-hairline bg-white px-3 py-2.5 text-[12px] leading-relaxed text-graphite">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-charcoal" aria-hidden />
+              <span>
+                Keep your chat on Propzuri. Never pay anyone directly: money for a property only goes into the
+                conveyancer&apos;s trust account.
+              </span>
+            </div>
             {groupedMessages.map((group, groupIndex) => (
               <div key={group.date}>
                 {/* Date separator */}
@@ -304,10 +325,11 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
                           </div>
                         )}
 
-                        {/* Message bubble */}
+                        {/* Message bubble, with a warning under money talk from the other person */}
+                        <div className={cn('flex max-w-[85%] flex-col sm:max-w-[70%]', isOwn ? 'items-end' : 'items-start')}>
                         <div
                           className={cn(
-                            'max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[70%]',
+                            'rounded-2xl px-4 py-2.5',
                             isOwn
                               ? 'rounded-br-md bg-brand-600 text-white'
                               : 'rounded-bl-md border border-hairline bg-white text-charcoal',
@@ -338,6 +360,16 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
                               )
                             )}
                           </div>
+                        </div>
+                        {!isOwn && mentionsMoney(message.content) && (
+                          <p className="mt-1.5 flex items-start gap-1.5 rounded-[10px] border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-900">
+                            <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                            <span>
+                              Careful: never pay a seller or anyone directly, and don&apos;t share bank details. Money only
+                              goes to the conveyancer&apos;s trust account.
+                            </span>
+                          </p>
+                        )}
                         </div>
                       </div>
                     )

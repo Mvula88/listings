@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Building,
   History,
+  Flag,
   LogOut,
   Shield,
 } from 'lucide-react'
@@ -45,6 +46,11 @@ export function ModeratorSidebar({ moderator, pendingCount }: ModeratorSidebarPr
       href: '/moderator/listings',
       icon: Building,
       badge: pendingCount && pendingCount > 0 ? pendingCount : undefined,
+    },
+    {
+      name: 'Reports',
+      href: '/moderator/reports',
+      icon: Flag,
     },
     {
       name: 'My Reviews',

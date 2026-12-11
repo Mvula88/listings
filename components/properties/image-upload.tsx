@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import Image from 'next/image'
 import { cn } from '@/lib/utils/cn'
+import { compressImage } from '@/lib/client/compress-image'
 
 interface ImageUploadProps {
   maxImages?: number
@@ -19,59 +20,6 @@ interface ImagePreview {
   preview: string
   uploading?: boolean
   error?: string
-}
-
-// Compress image on client side before upload
-async function compressImage(file: File, maxWidth = 1920, quality = 0.85): Promise<File> {
-  return new Promise((resolve) => {
-    // If file is already small (under 500KB), don't compress
-    if (file.size < 500 * 1024) {
-      resolve(file)
-      return
-    }
-
-    const img = document.createElement('img')
-    const canvas = document.createElement('canvas')
-    const ctx = canvas.getContext('2d')
-
-    img.onload = () => {
-      // Calculate new dimensions (maintain aspect ratio)
-      let { width, height } = img
-      if (width > maxWidth) {
-        height = (height * maxWidth) / width
-        width = maxWidth
-      }
-
-      canvas.width = width
-      canvas.height = height
-
-      // Draw and compress
-      ctx?.drawImage(img, 0, 0, width, height)
-
-      canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            // Create new file with compressed data
-            const compressedFile = new File([blob], file.name, {
-              type: 'image/jpeg',
-              lastModified: Date.now(),
-            })
-            resolve(compressedFile)
-          } else {
-            resolve(file) // Fallback to original
-          }
-        },
-        'image/jpeg',
-        quality
-      )
-
-      // Clean up
-      URL.revokeObjectURL(img.src)
-    }
-
-    img.onerror = () => resolve(file) // Fallback to original on error
-    img.src = URL.createObjectURL(file)
-  })
 }
 
 export function ImageUpload({

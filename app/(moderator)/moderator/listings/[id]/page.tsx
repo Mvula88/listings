@@ -7,6 +7,8 @@ import { ReviewActions } from '@/components/moderator/review-actions'
 import { ImageManagement } from '@/components/moderator/image-management'
 import { EditPropertyForm } from '@/components/moderator/edit-property-form'
 import { FacebookPanel, type FacebookPostRow } from '@/components/moderator/facebook-panel'
+import { OwnershipReview } from '@/components/moderator/ownership-review'
+import { getOwnershipCheckForReview } from '@/lib/actions/ownership'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -32,10 +34,16 @@ interface Props {
 
 export default async function ModeratorListingDetailPage({ params }: Props) {
   const { id } = await params
-  const [propertyResult, historyResult] = await Promise.all([
+  const [propertyResult, historyResult, ownership] = await Promise.all([
     getPropertyForReview(id),
-    getPropertyReviewHistory(id)
-  ]) as [{ property: any; error?: string }, { reviews: any[]; error?: string }]
+    getPropertyReviewHistory(id),
+    getOwnershipCheckForReview(id),
+  ]) as [
+    { property: any; error?: string },
+    { reviews: any[]; error?: string },
+    Awaited<ReturnType<typeof getOwnershipCheckForReview>>,
+  ]
+  const ownerVerified = ownership.check?.status === 'verified'
 
   if (propertyResult.error || !propertyResult.property) {
     notFound()
@@ -81,6 +89,12 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
         return <Badge className="bg-yellow-500/10 text-yellow-600">Flagged</Badge>
       case 'unflagged':
         return <Badge className="bg-blue-500/10 text-blue-600">Unflagged</Badge>
+      case 'owner_verified':
+        return <Badge className="bg-green-500/10 text-green-600">Owner verified</Badge>
+      case 'owner_needs_more':
+        return <Badge className="bg-yellow-500/10 text-yellow-600">Asked for more documents</Badge>
+      case 'owner_rejected':
+        return <Badge className="bg-red-500/10 text-red-600">Ownership rejected</Badge>
       default:
         return <Badge variant="outline">{action}</Badge>
     }
@@ -214,6 +228,22 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
 
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Proof of ownership: must be verified before the listing can be approved */}
+          <Card className={ownership.check?.status === 'submitted' ? 'border-amber-300' : undefined}>
+            <CardHeader>
+              <CardTitle>Proof of ownership</CardTitle>
+              <CardDescription>ID and ownership document, checked before approval</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <OwnershipReview
+                propertyId={property.id}
+                check={ownership.check}
+                links={ownership.links}
+                photoUrls={(property.property_images || []).map((img: any) => img.url)}
+              />
+            </CardContent>
+          </Card>
+
           {/* Review Actions */}
           <Card>
             <CardHeader>
@@ -226,6 +256,7 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
               <ReviewActions
                 propertyId={property.id}
                 currentStatus={property.moderation_status}
+                ownerVerified={ownerVerified}
               />
 
               {/* Edit Listing Button */}
