@@ -121,19 +121,25 @@ export function RequestViewingForm({
 
   if (hasActiveViewing) {
     return (
-      <Button disabled className="w-full">
-        Viewing Already Requested
-      </Button>
+      <div className="rounded-[10px] border border-hairline px-4 py-3 text-center">
+        <p className="text-[15px] font-semibold text-charcoal">You&apos;ve asked to view this property</p>
+        <a href="/viewings" className="mt-1 inline-block text-[14px] font-semibold text-charcoal underline underline-offset-4">
+          See your viewings
+        </a>
+      </div>
     )
   }
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) resetForm(); }}>
       <DialogTrigger asChild>
-        <Button className="w-full" size="lg">
-          <Calendar className="h-4 w-4 mr-2" />
-          Request a Viewing
-        </Button>
+        <button
+          type="button"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] border border-charcoal bg-white px-4 text-[16px] font-semibold text-charcoal hover:bg-[#f7f7f7]"
+        >
+          <Calendar className="h-4 w-4" aria-hidden />
+          Request a viewing
+        </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>

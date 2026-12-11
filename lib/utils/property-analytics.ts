@@ -329,17 +329,19 @@ export async function getPropertyConversionRate(propertyId: string) {
  * @returns Session ID
  */
 export function generateSessionId(): string {
+  // The session column is a uuid, so the id must be one
+  const make = () =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+          (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16)
+        )
   if (typeof window !== 'undefined') {
-    // Try to get existing session ID from sessionStorage
     const existing = sessionStorage.getItem('property_session_id')
-    if (existing) return existing
-
-    // Generate new session ID
-    const sessionId = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`
+    if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing
+    const sessionId = make()
     sessionStorage.setItem('property_session_id', sessionId)
     return sessionId
   }
-
-  // Fallback for server-side
-  return `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`
+  return make()
 }

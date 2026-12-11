@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { DollarSign, Loader2, Banknote, Building2, Percent } from 'lucide-react'
+import { DollarSign, HandCoins, Loader2, Banknote, Building2, Percent } from 'lucide-react'
 import { submitOffer, type PaymentType, type FinancingStatus } from '@/lib/actions/offers'
 import { toast } from 'sonner'
 
@@ -93,7 +93,7 @@ export function MakeOfferForm({
   }
 
   const formatCurrency = (value: number) => {
-    return `${currencySymbol}${value.toLocaleString()}`
+    return `${currencySymbol} ${value.toLocaleString('en-US')}`
   }
 
   const calculatePercentage = () => {
@@ -105,18 +105,17 @@ export function MakeOfferForm({
   // If there's an active offer, show status instead
   if (hasActiveOffer && activeOffer) {
     return (
-      <div className="space-y-2">
-        <Button disabled className="w-full" variant="outline">
-          {activeOffer.status === 'countered' ? 'Counter Offer Received' : 'Offer Pending'}
-        </Button>
-        <p className="text-sm text-center text-muted-foreground">
-          Your offer: {formatCurrency(activeOffer.offer_amount)}
-          {activeOffer.counter_amount && (
-            <span className="block text-primary">
-              Counter: {formatCurrency(activeOffer.counter_amount)}
-            </span>
-          )}
+      <div className="rounded-[10px] border border-hairline px-4 py-3 text-center">
+        <p className="text-[15px] font-semibold text-charcoal">
+          {activeOffer.status === 'countered' ? 'The seller made a counter offer' : 'Your offer is with the seller'}
         </p>
+        <p className="mt-0.5 text-[14px] text-graphite tabular-nums">
+          Your offer: {formatCurrency(activeOffer.offer_amount)}
+          {activeOffer.counter_amount && <> · Counter: {formatCurrency(activeOffer.counter_amount)}</>}
+        </p>
+        <a href="/offers" className="mt-1 inline-block text-[14px] font-semibold text-charcoal underline underline-offset-4">
+          See your offers
+        </a>
       </div>
     )
   }
@@ -145,10 +144,13 @@ export function MakeOfferForm({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full" variant="default" size="lg">
-          <DollarSign className="h-4 w-4 mr-2" />
-          Make an Offer
-        </Button>
+        <button
+          type="button"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] border border-charcoal bg-white px-4 text-[16px] font-semibold text-charcoal hover:bg-[#f7f7f7]"
+        >
+          <HandCoins className="h-4 w-4" aria-hidden />
+          Make an offer
+        </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>

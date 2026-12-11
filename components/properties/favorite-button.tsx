@@ -12,7 +12,7 @@ interface FavoriteButtonProps {
   propertyId: string
   initialFavorited?: boolean
   /** overlay: heart on a listing photo, with a 44px tap target */
-  variant?: 'default' | 'icon' | 'overlay'
+  variant?: 'default' | 'icon' | 'overlay' | 'text'
   size?: 'default' | 'sm' | 'lg' | 'icon'
   className?: string
   /** What is being saved, for screen readers, e.g. the listing title */
@@ -40,7 +40,7 @@ export function FavoriteButton({
 
       if (result.success) {
         setIsFavorited(result.favorited!)
-        toast.success(result.favorited ? 'Added to favorites' : 'Removed from favorites')
+        toast.success(result.favorited ? 'Saved' : 'Removed from saved')
       } else if (result.error === 'Not authenticated') {
         router.push('/login')
       } else {
@@ -68,6 +68,24 @@ export function FavoriteButton({
           strokeWidth={2}
           aria-hidden
         />
+      </button>
+    )
+  }
+
+  if (variant === 'text') {
+    return (
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={isPending}
+        aria-pressed={isFavorited}
+        className={cn(
+          'flex min-h-[40px] items-center gap-2 rounded-[8px] px-2.5 text-[14px] font-semibold text-charcoal underline-offset-4 hover:bg-[#f4f4f4] hover:underline disabled:opacity-60',
+          className
+        )}
+      >
+        <Heart className={cn('h-4 w-4', isFavorited && 'fill-red-500 text-red-500')} aria-hidden />
+        {isFavorited ? 'Saved' : 'Save'}
       </button>
     )
   }

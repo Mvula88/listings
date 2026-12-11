@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
 
@@ -440,8 +440,9 @@ export async function acceptCounterOffer(offerId: string): Promise<ActionResult>
     return { success: false, error: 'Failed to accept counter offer' }
   }
 
-  // Reject all other pending offers
-  await (supabase
+  // Close the other buyers' open offers. The buyer can't update other people's offers,
+  // so the server does it, now that this buyer's acceptance has gone through.
+  await (createServiceClient()
     .from('property_offers') as any)
     .update({
       status: 'rejected',

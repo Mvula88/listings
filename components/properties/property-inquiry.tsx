@@ -1,13 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { MessageSquare, CheckCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils/format'
@@ -22,9 +17,11 @@ interface PropertyInquiryProps {
   existingInquiry: Inquiry | null
   /** Free launch period: no platform fee is charged */
   freeLaunch?: boolean
+  /** Viewing and offer buttons, shown under "Send message" */
+  extraActions?: ReactNode
 }
 
-export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = false }: PropertyInquiryProps) {
+export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = false, extraActions }: PropertyInquiryProps) {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -33,12 +30,12 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
   const supabase = createClient()
 
   const isOwner = user?.id === property.seller_id
-  const currency = property.country?.currency || 'ZAR'
+  const currency = (property as any).currency || property.country?.currency || 'NAD'
   const platformFee = freeLaunch ? 0 : getPlatformFee(property.price)
 
   async function handleInquiry() {
     if (!user) {
-      router.push('/login')
+      router.push(`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`)
       return
     }
 
@@ -119,201 +116,153 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
     }
   }
 
+  const card = 'rounded-[14px] border border-hairline bg-white p-5 md:p-6 md:shadow-[0_6px_16px_rgba(0,0,0,0.12)]'
+  const primaryBtn =
+    'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[16px] font-semibold text-white hover:bg-brand-700 disabled:opacity-60'
+  const secondaryBtn =
+    'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] border border-charcoal bg-white px-4 text-[16px] font-semibold text-charcoal hover:bg-[#f7f7f7]'
+  const priceBlock = (
+    <div>
+      <p className="text-[26px] font-bold tracking-[-0.02em] text-charcoal tabular-nums">
+        {formatPrice(property.price, currency)}
+      </p>
+      <p className="text-[14px] text-graphite">Asking price · sold by the owner, no commission</p>
+    </div>
+  )
+
   if (isOwner) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Your Property</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-4">
-            This is your listed property.
-          </p>
-          <Button className="w-full" onClick={() => router.push('/properties')}>
-            Manage Listing
-          </Button>
-        </CardContent>
-      </Card>
+      <div className={card}>
+        {priceBlock}
+        <p className="mt-4 text-[15px] text-graphite">This is your listing.</p>
+        <button type="button" className={`${primaryBtn} mt-4`} onClick={() => router.push('/properties')}>
+          Manage your listings
+        </button>
+      </div>
     )
   }
 
   if (existingInquiry) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-            Inquiry Sent
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Alert className="mb-4">
-            <AlertDescription>
-              You've already contacted the seller about this property. 
-              Check your messages for their response.
-            </AlertDescription>
-          </Alert>
-          
-          <div className="space-y-3">
-            <Button 
-              className="w-full" 
-              onClick={() => router.push('/messages')}
-            >
-              <MessageSquare className="mr-2 h-4 w-4" />
-              View Messages
-            </Button>
-            
-            {existingInquiry.status === 'responded' && (
-              <Dialog open={showProceedModal} onOpenChange={setShowProceedModal}>
-                <DialogTrigger asChild>
-                  <Button className="w-full" variant="default">
-                    Proceed with Purchase
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Start Transaction Process</DialogTitle>
-                    <DialogDescription>
-                      Both parties will select their conveyancers and proceed with the deal.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="bg-blue-50 p-4 rounded-lg">
-                      <h4 className="font-semibold mb-2">What happens next:</h4>
-                      <ol className="list-decimal list-inside space-y-1 text-sm">
-                        <li>Each party selects their conveyancer</li>
-                        <li>Conveyancers handle all legal paperwork</li>
-                        <li>Property transfer is completed</li>
-                        <li>{freeLaunch ? 'No Propzuri fee during our launch' : 'Platform fee collected by lawyer at closing'}</li>
-                      </ol>
-                    </div>
+      <div className={card}>
+        {priceBlock}
+        <div className="mt-5 flex gap-3 rounded-[10px] bg-mint p-4">
+          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+          <p className="text-[14px] leading-relaxed text-charcoal">
+            You&apos;ve messaged the seller about this property. Their reply will be in your messages.
+          </p>
+        </div>
+        <div className="mt-4 space-y-3">
+          <button type="button" className={primaryBtn} onClick={() => router.push('/messages')}>
+            <MessageSquare className="h-4 w-4" aria-hidden />
+            Open messages
+          </button>
+          {extraActions}
 
-                    <div className="bg-green-50 p-4 rounded-lg">
-                      <div className="flex justify-between mb-2">
-                        <span>Purchase Price:</span>
-                        <span className="font-semibold">
-                          {formatPrice(property.price, currency)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span>Platform Fee:</span>
-                        <span className="font-semibold text-primary">
-                          {freeLaunch ? 'FREE' : formatPrice(platformFee, currency)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-3 border-t pt-2">
-                        {freeLaunch
-                          ? '* No agent commission and no Propzuri fee during our launch. Lawyer conveyancing fees (~R15K-R40K) apply as in any property sale.'
-                          : '* Platform fee collected by lawyer at closing, replaces agent commission. Lawyer fees (~R15K-R40K) apply to both traditional and Propzuri models.'}
-                      </p>
+          {existingInquiry.status === 'responded' && (
+            <Dialog open={showProceedModal} onOpenChange={setShowProceedModal}>
+              <DialogTrigger asChild>
+                <button type="button" className={secondaryBtn}>
+                  Go ahead with the purchase
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Go ahead with the purchase</DialogTitle>
+                  <DialogDescription>
+                    You and the seller each choose a conveyancer, who handles the paperwork and the money.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <ol className="list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed text-charcoal">
+                    <li>You each choose a conveyancer.</li>
+                    <li>The conveyancers draw up the deed of sale and transfer.</li>
+                    <li>You pay only into the conveyancer&apos;s trust account. Confirm it by phoning the law firm.</li>
+                    <li>{freeLaunch ? 'Propzuri charges no fee during our launch.' : 'The Propzuri fee is paid at transfer, through the conveyancer.'}</li>
+                  </ol>
+                  <div className="space-y-2 rounded-[10px] bg-[#f7f7f7] p-4 text-[14px]">
+                    <div className="flex justify-between">
+                      <span className="text-graphite">Asking price</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(property.price, currency)}</span>
                     </div>
-                    
-                    <Button 
-                      onClick={handleProceedToTransaction}
-                      className="w-full"
-                      disabled={loading}
-                    >
-                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Confirm and Select Conveyancer
-                    </Button>
+                    <div className="flex justify-between">
+                      <span className="text-graphite">Propzuri fee</span>
+                      <span className="font-semibold tabular-nums">
+                        {freeLaunch ? 'Free' : formatPrice(platformFee, currency)}
+                      </span>
+                    </div>
+                    <p className="border-t border-hairline pt-2 text-[13px] text-graphite">
+                      Conveyancing fees and transfer costs are the same as in any property sale.
+                    </p>
                   </div>
-                </DialogContent>
-              </Dialog>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                  <button type="button" onClick={handleProceedToTransaction} className={primaryBtn} disabled={loading}>
+                    {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                    Choose a conveyancer
+                  </button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
+      </div>
     )
   }
 
   if (success) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-            Inquiry Sent Successfully!
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-4">
-            The seller will be notified and will respond to your inquiry soon.
+      <div className={card}>
+        {priceBlock}
+        <div className="mt-5 flex gap-3 rounded-[10px] bg-mint p-4">
+          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+          <p className="text-[14px] leading-relaxed text-charcoal">
+            Message sent. We&apos;ve let the seller know, and their reply will be in your messages.
           </p>
-          <Button 
-            className="w-full" 
-            onClick={() => router.push('/messages')}
-          >
-            Go to Messages
-          </Button>
-        </CardContent>
-      </Card>
+        </div>
+        <button type="button" className={`${primaryBtn} mt-4`} onClick={() => router.push('/messages')}>
+          Open messages
+        </button>
+        {extraActions}
+      </div>
     )
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Contact Seller</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div>
-            <p className="text-2xl font-bold text-primary">
-              {formatPrice(property.price, currency)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Asking price
-            </p>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="message">Your Message</Label>
-            <Textarea
-              id="message"
-              placeholder="Hi, I'm interested in this property. Is it still available?"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={4}
-            />
-          </div>
-          
-          {!user && (
-            <Alert>
-              <AlertDescription>
-                Please sign in to contact the seller
-              </AlertDescription>
-            </Alert>
-          )}
-          
-          <Button
-            className="w-full"
-            onClick={handleInquiry}
-            disabled={loading || !message.trim()}
-          >
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {user ? 'Send Inquiry' : 'Sign In to Contact'}
-          </Button>
+    <div className={card}>
+      {priceBlock}
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-900 mb-1">
-              <strong>Platform fee (replaces agent commission):</strong>
-            </p>
-            <p className="text-xs text-blue-800 font-semibold">
-              {freeLaunch ? 'FREE during our launch' : formatPrice(platformFee, currency)}
-            </p>
-            <p className="text-xs text-blue-700 mt-2">
-              {freeLaunch
-                ? 'No agent commission and no Propzuri fee. Lawyer fees (~R15K-R40K) apply as in any property sale.'
-                : 'Save up to 90% vs traditional agent fees! Lawyer fees (~R15K-R40K) are the same in both models.'}
-            </p>
-          </div>
+      <div className="mt-5">
+        <label htmlFor="message" className="text-[14px] font-semibold text-charcoal">
+          Message the seller
+        </label>
+        <textarea
+          id="message"
+          placeholder="Hi, is this property still available? When could I view it?"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={4}
+          maxLength={2000}
+          className="mt-2 w-full resize-y rounded-[10px] border border-[#b0b0b0] px-3.5 py-3 text-[15px] text-charcoal placeholder:text-[#8a8a8a] focus:border-charcoal focus:outline-none focus:ring-1 focus:ring-charcoal"
+        />
+      </div>
 
-          <p className="text-xs text-center text-muted-foreground">
-            By contacting the seller, you agree to Propzuri's terms of service
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+      <button
+        type="button"
+        className={`${primaryBtn} mt-3`}
+        onClick={handleInquiry}
+        disabled={loading || (Boolean(user) && !message.trim())}
+      >
+        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        {user ? 'Send message' : 'Log in to message the seller'}
+      </button>
+
+      {extraActions}
+
+      <p className="mt-4 text-center text-[13px] leading-relaxed text-graphite">
+        {freeLaunch
+          ? 'Free for buyers and sellers. You only pay your own conveyancer, as in any sale.'
+          : `Propzuri fee ${formatPrice(platformFee, currency)}, paid at transfer. No commission.`}
+      </p>
+    </div>
   )
 }
