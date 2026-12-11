@@ -1,119 +1,52 @@
-/* Propzuri Facebook ad posters, 1080 x 1350 (4:5). Render with designs/ads/render.sh
-   Same building blocks as the NamBuyer ads, in Propzuri's look: navy, green and mint, Inter. */
+/* Propzuri Facebook ads, 1080 x 1350 (4:5). Render with designs/ads/render.sh
+   Direction: a premium property magazine. White page, Inter, the website font,
+   for headlines, Inter for everything else, real photography with room to breathe,
+   hairlines instead of boxes, small spaced capitals, one accent colour used sparingly. */
 @font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/Inter.ttf"); }
 
 :root {
-  --navy: #14284b;      /* logo "Prop", headlines */
-  --night: #0c1a33;     /* dark background */
-  --green: #15803d;     /* brand green */
-  --leaf: #22a35a;
-  --fresh: #86efac;     /* bright green accent on dark */
-  --mint: #f1f7f2;      /* light panels */
-  --line: #dfe9e1;
-  --text: #3a4656;
+  --ink: #14284b;      /* navy, from the logo */
+  --text: #4b5563;
+  --soft: #8a9099;
+  --green: #15803d;
+  --rule: #e6e3dd;
+  --paper: #f7f5f1;    /* warm off-white for the odd panel */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1080px; height: 1350px; overflow: hidden; }
-body { font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #fff; }
+body { font-family: "Inter", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
 
-.ad { position: relative; width: 1080px; height: 1350px; overflow: hidden; display: flex; flex-direction: column; }
-.ad.dark { background: radial-gradient(120% 80% at 85% 10%, #1d3a66 0%, var(--night) 62%); color: #fff; }
-.ad.light { background: #ffffff; color: var(--navy); }
+.ad { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #fff; }
 
-/* Diagonal brand stripe behind the photo */
-.stripe { position: absolute; width: 1400px; height: 150px; left: -160px; top: 770px; transform: rotate(-14deg);
-  background: linear-gradient(90deg, var(--green), var(--fresh)); opacity: .95; }
-.light .stripe { top: 800px; }
+/* Headline in Inter, matching the website headings */
+.serif { font-family: "Inter", sans-serif; font-weight: 700; letter-spacing: -0.035em; }
+.serif em { font-style: normal; color: var(--green); }
+h1.serif { font-size: 96px; line-height: 1.02; }
 
-.logo-tile { position: absolute; top: 56px; right: 56px; background: #fff; border-radius: 28px; padding: 20px 28px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.22); }
-.light .logo-tile { box-shadow: 0 6px 24px rgba(20,40,75,.12); border: 2px solid #e6ebf2; }
-.logo-tile img { display: block; height: 70px; width: auto; }
+/* Small spaced capitals */
+.label { font-size: 19px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--green); }
+.label.grey { color: var(--soft); }
 
-.head { padding: 70px 64px 0; position: relative; z-index: 2; }
-.kicker { font-weight: 800; font-size: 30px; letter-spacing: 4px; text-transform: uppercase; color: var(--fresh); }
-.light .kicker { color: var(--green); }
-h1 { font-weight: 850; font-size: 116px; line-height: .98; letter-spacing: -4px; margin-top: 16px; }
-h1 .hi { color: var(--fresh); }
-.light h1 .hi { color: var(--green); }
-.sub { font-size: 36px; font-weight: 500; line-height: 1.35; margin-top: 26px; max-width: 900px; color: #c9d6ea; letter-spacing: -.3px; }
-.light .sub { color: var(--text); }
+.lede { font-size: 27px; line-height: 1.5; color: var(--text); font-weight: 400; letter-spacing: -.005em; }
 
-.photo { position: relative; z-index: 2; margin: 44px 64px 0; height: 470px; border-radius: 36px; overflow: hidden;
-  border: 10px solid var(--fresh); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
-.light .photo { border-color: var(--navy); box-shadow: 0 24px 50px rgba(20,40,75,.25); }
-.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; }
-.photo.short { height: 380px; }
-.photo.tall { height: 560px; }
+/* Top line: label left, issue number right, like a magazine header */
+.masthead { position: absolute; left: 72px; right: 72px; top: 64px; display: flex; justify-content: space-between; align-items: baseline; }
+.masthead .no { font-family: "Inter", sans-serif; font-weight: 500; font-size: 20px; color: var(--soft); }
 
-.foot { margin-top: auto; padding: 0 64px 60px; position: relative; z-index: 2; }
-.points { display: flex; gap: 30px; font-weight: 700; font-size: 30px; color: #fff; letter-spacing: -.3px; }
-.light .points { color: var(--navy); }
-.points span { display: flex; align-items: center; gap: 12px; }
-.points span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--fresh); }
-.light .points span::before { background: var(--green); }
-.cta { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; padding: 26px 26px 26px 44px;
-  border-radius: 999px; background: var(--fresh); color: var(--navy); }
-.light .cta { background: var(--navy); color: #fff; }
-.cta b { font-weight: 800; font-size: 42px; letter-spacing: -1px; }
-.cta i { font-style: normal; font-weight: 700; font-size: 32px; padding: 14px 30px; border-radius: 999px;
-  background: var(--navy); color: var(--fresh); letter-spacing: -.5px; }
-.light .cta i { background: var(--fresh); color: var(--navy); }
+/* Footer on every ad: hairline, logo, address */
+.foot { position: absolute; left: 72px; right: 72px; bottom: 60px; padding-top: 26px;
+  display: flex; align-items: center; justify-content: space-between; }
+.foot img { height: 46px; width: auto; display: block; }
+.foot .site { text-align: right; }
+.foot .site b { display: block; font-size: 25px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.foot .site span { display: block; font-size: 17px; color: var(--soft); margin-top: 3px; letter-spacing: .02em; }
 
-/* Three steps */
-.steps { position: relative; z-index: 2; margin: 60px 64px 0; display: flex; flex-direction: column; gap: 30px; }
-.step { display: flex; align-items: center; gap: 30px; background: #fff; border: 3px solid var(--navy); border-radius: 30px; padding: 38px 38px; }
-.step .n { flex: none; width: 92px; height: 92px; border-radius: 50%; background: var(--fresh); color: var(--navy);
-  display: flex; align-items: center; justify-content: center; font-weight: 850; font-size: 52px; }
-.step b { display: block; font-weight: 800; font-size: 46px; line-height: 1.05; letter-spacing: -1.5px; }
-.step span { display: block; font-size: 29px; font-weight: 500; color: var(--text); margin-top: 8px; }
+.hair { height: 1px; background: var(--rule); }
+.photo { overflow: hidden; background: var(--paper); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Property-type chips */
-.chips { position: relative; z-index: 2; margin: 34px 64px 0; display: flex; flex-wrap: wrap; gap: 14px; }
-.chips span { font-weight: 700; font-size: 30px; padding: 12px 26px; border-radius: 999px;
-  background: var(--mint); color: var(--navy); border: 2px solid var(--line); }
-.chips span.on { background: var(--navy); color: var(--fresh); border-color: var(--navy); }
-.dark .chips span { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.18); }
-.dark .chips span.on { background: var(--fresh); color: var(--navy); border-color: var(--fresh); }
-
-/* Tick list */
-.checks { position: relative; z-index: 2; margin: 40px 64px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
-.checks.one { grid-template-columns: 1fr; }
-.checks div { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 34px; line-height: 1.15; letter-spacing: -.8px;
-  background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 22px 24px; }
-.checks div::before { content: "\2713"; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--fresh); color: var(--navy);
-  display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
-
-/* Big number */
-.stat { position: relative; z-index: 2; font-weight: 900; font-size: 270px; line-height: .85; color: var(--green);
-  margin: 18px 0 0 56px; letter-spacing: -14px; }
-.dark .stat { color: var(--fresh); }
-
-/* Chat */
-.chat { position: relative; z-index: 2; margin: 44px 64px 0; display: flex; flex-direction: column; gap: 18px; padding: 34px;
-  background: #fff; border: 3px solid var(--navy); border-radius: 36px; box-shadow: 0 24px 50px rgba(20,40,75,.18); }
-.chat .who { font-weight: 700; font-size: 26px; color: #6a7486; }
-.bubble { max-width: 80%; font-size: 32px; font-weight: 500; line-height: 1.3; padding: 20px 28px; border-radius: 30px; letter-spacing: -.3px; }
-.bubble.in { background: #f1f3f6; color: var(--navy); border-bottom-left-radius: 8px; }
-.bubble.out { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 8px; }
-.chat .note { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 27px; color: var(--green); }
-.chat .note::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--fresh); box-shadow: 0 0 0 6px #e3f9ea; }
-
-/* Round sticker */
-.sticker { position: absolute; z-index: 3; width: 210px; height: 210px; border-radius: 50%;
-  background: var(--fresh); color: var(--navy); transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center;
-  justify-content: center; text-align: center; box-shadow: 0 18px 36px rgba(0,0,0,.28); border: 6px solid #fff; }
-.sticker b { font-weight: 900; font-size: 62px; line-height: .9; letter-spacing: -2px; }
-.sticker span { font-weight: 800; font-size: 24px; line-height: 1.05; letter-spacing: 1px; text-transform: uppercase; }
-
-/* Before / after comparison */
-.compare { position: relative; z-index: 2; margin: 44px 64px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.compare > div { border-radius: 30px; padding: 34px 32px; }
-.compare .them { background: #f1f3f6; color: var(--navy); }
-.compare .us { background: var(--navy); color: #fff; }
-.compare small { display: block; font-weight: 700; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; opacity: .75; }
-.compare strong { display: block; font-weight: 900; font-size: 76px; letter-spacing: -3px; line-height: 1; margin-top: 18px; }
-.compare .them strong { text-decoration: line-through; text-decoration-thickness: 6px; text-decoration-color: #e0525a; }
-.compare .us strong { color: var(--fresh); }
-.compare p { font-size: 27px; font-weight: 500; line-height: 1.3; margin-top: 14px; opacity: .85; }
+/* Signature: one line across the full width of every ad that rises into the
+   logo's two overlapping roofs. Same place on every ad, so it reads as ours. */
+.roofline { position: absolute; left: 0; width: 1080px; height: 60px; bottom: 136px; z-index: 5; overflow: visible; }
+.roofline path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }

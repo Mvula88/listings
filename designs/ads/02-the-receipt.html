@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="ads.css"><title>02-the-receipt</title>
+<style>
+.receipt{position:absolute;left:210px;width:660px;top:460px;background:#faf9f6;padding:44px 48px 30px;font-variant-numeric:tabular-nums;
+  box-shadow:0 1px 0 #ece8e0, 0 30px 60px -30px rgba(20,40,75,.18)}
+.zig{position:absolute;left:0;width:100%;bottom:-14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpolygon points='0,0 24,0 12,14' fill='%23faf9f6'/%3E%3C/svg%3E") 0 0/24px 14px repeat-x;filter:drop-shadow(0 6px 6px rgba(20,40,75,.06))}
+.rh{text-align:center;font-size:18px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.dash{border-top:2px dashed #d9d4ca;margin:24px 0}
+.double{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);height:5px;margin:24px 0 20px}
+.sec{font-family:"Inter",sans-serif;font-weight:500;font-size:24px;color:var(--text);margin-bottom:12px}
+.row{display:flex;align-items:baseline;gap:12px;font-size:25px;color:var(--ink);margin:8px 0}
+.row i{flex:1;border-bottom:2px dotted #cfc9bd;transform:translateY(-6px)}
+.row b{font-weight:600}
+.row.total{font-size:30px}.row.total span{font-weight:600}.row.total b{color:var(--green);font-weight:700}
+</style></head>
+<body><div class="ad">
+
+<div class="masthead"><span class="label">The maths</span><span class="no">No. 02</span></div>
+<h1 class="serif" style="position:absolute;left:72px;top:126px;font-size:90px">The best agent<br>is <em>no agent.</em></h1>
+<div class="receipt">
+  <div class="rh">Sale of a N$1,000,000 home</div>
+  <div class="dash"></div>
+  <div class="sec">Through an estate agent</div>
+  <div class="row"><span>Commission, about 5%</span><i></i><b>N$ 50,000</b></div>
+  <div class="dash"></div>
+  <div class="sec">On Propzuri</div>
+  <div class="row"><span>Listing fee</span><i></i><b>N$ 0</b></div>
+  <div class="row"><span>Commission</span><i></i><b>N$ 0</b></div>
+  <div class="double"></div>
+  <div class="row total"><span>You keep</span><i></i><b>N$ 50,000</b></div>
+  <div class="zig"></div>
+</div>
+<p style="position:absolute;left:0;right:0;top:1010px;text-align:center;font-size:19px;color:var(--soft)">Example only. Your lawyer's transfer costs apply either way.</p>
+<svg class="roofline" viewBox="0 0 1080 60" aria-hidden="true"><path d="M0 56 H806 L852 10 L898 56 H1080" stroke="#15803d"/><path d="M846 56 L882 20 L918 56" stroke="#14284b"/></svg>
+<div class="foot"><img src="../../public/propzuri-logo.svg" alt="Propzuri"><div class="site"><b>propzuri.com</b><span>Free to list</span></div></div>
+</div></body></html>

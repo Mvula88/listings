@@ -1,5 +1,5 @@
 #!/bin/sh
-# Propzuri ads: renders every ad here to out/<name>.png (1080x1350). Needs Google Chrome.
+# Propzuri ads (premium set): renders every ad here to out/<name>.png (1080x1350). Needs Google Chrome.
 cd "$(dirname "$0")" && mkdir -p out
 CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
 for f in [0-9]*-*.html; do
