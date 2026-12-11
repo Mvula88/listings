@@ -33,6 +33,20 @@ export default function RegisterPage() {
   const router = useRouter()
   const supabase = createClient()
 
+  // Links like /register?type=seller&next=/properties/new (the /sell page and "List your property")
+  // pre-select the account type and continue to that page after sign-up.
+  const [nextPath, setNextPath] = useState<string | null>(null)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const type = params.get('type')
+    if (type === 'seller' || type === 'buyer') {
+      setFormData((f) => ({ ...f, userType: type }))
+    }
+    const next = params.get('next')
+    // Only same-site paths, never "//other.site" or full URLs
+    if (next && next.startsWith('/') && !next.startsWith('//')) setNextPath(next)
+  }, [])
+
   useEffect(() => {
     async function fetchCountries() {
     const { data } = await supabase
@@ -92,7 +106,7 @@ export default function RegisterPage() {
         if (formData.userType === 'lawyer') {
           router.push('/lawyers/onboarding')
         } else {
-          router.push('/dashboard')
+          router.push(nextPath ?? '/dashboard')
         }
         router.refresh()
       }

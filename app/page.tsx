@@ -39,7 +39,7 @@ export default async function HomePage({
   const favoriteIds = new Set<string>(
     ((favoritesResult?.data as { property_id: string }[] | null) || []).map((f) => f.property_id)
   )
-  const sellHref = signedIn ? "/properties/new" : "/register?type=seller"
+  const sellHref = signedIn ? "/properties/new" : "/sell"
   const activeLabel = propertyTypes.find((t) => t.value === activeType)?.label.toLowerCase()
 
   return (
