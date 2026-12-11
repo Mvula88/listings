@@ -51,11 +51,11 @@ export default async function PropertyVerificationPage({ params }: PageProps) {
     .from('properties')
     .select(`
       *,
-      owner:profiles!properties_owner_id_fkey(
+      owner:profiles!properties_seller_id_fkey(
         id,
         full_name,
         email,
-        phone_number,
+        phone,
         created_at
       ),
       images:property_images(
@@ -74,7 +74,7 @@ export default async function PropertyVerificationPage({ params }: PageProps) {
   // Check for duplicate listings (same address)
   const { data: duplicates } = await (supabase as any)
     .from('properties')
-    .select('id, title, status, created_at, owner:profiles!properties_owner_id_fkey(full_name)')
+    .select('id, title, status, created_at, owner:profiles!properties_seller_id_fkey(full_name)')
     .neq('id', id)
     .or(`address.ilike.%${property.address}%,location.ilike.%${property.location}%`)
     .limit(5)
@@ -312,11 +312,11 @@ export default async function PropertyVerificationPage({ params }: PageProps) {
                     {property.owner?.email}
                   </a>
                 </div>
-                {property.owner?.phone_number && (
+                {property.owner?.phone && (
                   <div className="flex items-center gap-2 text-sm">
                     <Phone className="h-4 w-4 text-muted-foreground" />
-                    <a href={`tel:${property.owner.phone_number}`} className="hover:underline">
-                      {property.owner.phone_number}
+                    <a href={`tel:${property.owner.phone}`} className="hover:underline">
+                      {property.owner.phone}
                     </a>
                   </div>
                 )}

@@ -70,6 +70,7 @@ export function LawyerRegistrationForm() {
         options: {
           data: {
             full_name: data.fullName,
+            phone: data.phone,
             user_type: 'lawyer',
           },
         },
@@ -79,13 +80,11 @@ export function LawyerRegistrationForm() {
       if (!authData.user) throw new Error('Failed to create account')
 
       // 2. Create profile
-      const { error: profileError } = await (supabase.from('profiles') as any).insert({
+      const { error: profileError } = await (supabase.from('profiles') as any).upsert({
         id: authData.user.id,
         full_name: data.fullName,
-        email: data.email,
-        phone_number: data.phone,
         user_type: 'lawyer',
-      })
+      }, { onConflict: 'id' })
 
       if (profileError) throw profileError
 

@@ -71,20 +71,8 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
         console.error('Failed to start conversation:', result.error)
       }
 
-      // Send email notification to seller
-      try {
-        await fetch('/api/send-inquiry-notification', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            inquiryId: inquiry.id,
-            conversationId: result.conversationId,
-          })
-        })
-      } catch (emailError) {
-        console.error('Failed to send email notification:', emailError)
-        // Don't fail the inquiry if email fails
-      }
+      // The seller is notified (bell + email) by the first message that
+      // startConversation sends above
 
       setSuccess(true)
       setMessage('')

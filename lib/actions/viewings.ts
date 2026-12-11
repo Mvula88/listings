@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { createNotification } from './notifications'
+import { createNotification } from '@/lib/notifications/create'
 
 // Types
 export type FinancingStatus = 'cash' | 'pre_approved' | 'financing_in_progress' | 'exploring'

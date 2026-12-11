@@ -3,7 +3,7 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { ModerationAction, ModerationStatus } from '@/lib/types/database'
-import { createNotification } from './notifications'
+import { createNotification } from '@/lib/notifications/create'
 
 export type { ModerationAction }
 export type ModerationFilter = 'all' | 'pending' | 'flagged' | 'approved' | 'rejected'

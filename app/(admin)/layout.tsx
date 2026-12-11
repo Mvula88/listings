@@ -42,7 +42,7 @@ export default async function AdminLayout({
   // Get the full profile separately (can use regular client since profiles table has different RLS)
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', user.id)
     .single()
 

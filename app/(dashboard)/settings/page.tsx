@@ -49,7 +49,7 @@ export default async function SettingsPage() {
   // Get user profile
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', user.id)
     .single() as { data: Profile | null }
 

@@ -106,11 +106,17 @@ export async function createUser(params: {
     .from('profiles') as any)
     .upsert({
       id: authData.user.id,
-      email: params.email,
       full_name: params.full_name,
-      phone: params.phone || null,
       user_type: params.user_type,
     }, { onConflict: 'id' })
+
+  // Email and phone live in the protected profile_contacts table
+  if (!profileError) {
+    await (serviceClient.from('profile_contacts') as any).upsert(
+      { user_id: authData.user.id, email: params.email, phone: params.phone || null },
+      { onConflict: 'user_id' }
+    )
+  }
 
   if (profileError) {
     console.error('Failed to create profile:', profileError)
@@ -167,7 +173,7 @@ export async function suspendUser(
   // Get user details before suspension
   const { data: userBefore } = await serviceClient
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', userId)
     .single()
 
@@ -308,7 +314,7 @@ export async function deleteUser(userId: string) {
   // Get user data before deletion
   const { data: user } = await serviceClient
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', userId)
     .single() as { data: { full_name: string | null } | null }
 
@@ -387,18 +393,32 @@ export async function updateUser(
   // Get user data before update for logging
   const { data: userBefore } = await serviceClient
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', userId)
     .single()
 
-  // Update profile using service client (bypasses RLS)
+  // Update profile using service client (bypasses RLS).
+  // Email and phone live in the protected profile_contacts table.
+  const { email: newEmail, phone: newPhone, ...profileUpdates } = updates as typeof updates & { email?: string; phone?: string }
   const { error: updateError } = await (serviceClient
     .from('profiles') as any)
     .update({
-      ...updates,
+      ...profileUpdates,
       updated_at: new Date().toISOString(),
     })
     .eq('id', userId)
+
+  if (!updateError && (newEmail !== undefined || newPhone !== undefined)) {
+    await (serviceClient.from('profile_contacts') as any).upsert(
+      {
+        user_id: userId,
+        ...(newEmail !== undefined ? { email: newEmail || null } : {}),
+        ...(newPhone !== undefined ? { phone: newPhone || null } : {}),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' }
+    )
+  }
 
   if (updateError) {
     console.error('Failed to update user:', updateError)
@@ -517,7 +537,7 @@ export async function getProperties(params: {
     .from('properties')
     .select(`
       *,
-      seller:profiles!seller_id(*),
+      seller:profiles!seller_id(*, email, phone),
       country:countries(*),
       property_images(*)
     `, { count: 'exact' })
@@ -609,16 +629,15 @@ export async function approveProperty(propertyId: string, notes?: string) {
     { status: 'approved' }
   )
 
-  // Send email notification
-  if (property && property.seller) {
-    const { sendPropertyApprovedEmail } = await import('@/lib/email/send-emails')
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-    await sendPropertyApprovedEmail({
-      to: property.seller.email,
-      sellerName: property.seller.full_name || 'there',
-      propertyTitle: property.title,
-      propertyUrl: `${appUrl}/properties/${propertyId}`,
-      propertyImage: property.property_images?.[0]?.url,
+  // Bell notification + email to the seller (same as moderator approvals)
+  if (property?.seller_id) {
+    const { createNotification } = await import('@/lib/notifications/create')
+    await createNotification({
+      userId: property.seller_id,
+      type: 'property_approved',
+      title: 'Your listing is live',
+      message: `Your property "${property.title}" has been approved and is now visible to buyers.`,
+      data: { property_id: propertyId, property_title: property.title },
     })
   }
 
@@ -679,14 +698,15 @@ export async function rejectProperty(propertyId: string, reason: string) {
     { status: 'rejected', reason }
   )
 
-  // Send email notification
-  if (property && property.seller) {
-    const { sendPropertyRejectedEmail } = await import('@/lib/email/send-emails')
-    await sendPropertyRejectedEmail({
-      to: property.seller.email,
-      sellerName: property.seller.full_name || 'there',
-      propertyTitle: property.title,
-      reason,
+  // Bell notification + email to the seller (same as moderator rejections)
+  if (property?.seller_id) {
+    const { createNotification } = await import('@/lib/notifications/create')
+    await createNotification({
+      userId: property.seller_id,
+      type: 'property_rejected',
+      title: 'Your listing needs changes',
+      message: `Your property "${property.title}" needs some changes before it can go live: ${reason}`,
+      data: { property_id: propertyId, property_title: property.title },
     })
   }
 
@@ -829,7 +849,7 @@ export async function getLawyers(params: {
     .from('lawyers')
     .select(`
       *,
-      profile:profiles!profile_id(*),
+      profile:profiles!profile_id(*, email, phone),
       country:countries(*)
     `, { count: 'exact' })
     .order('created_at', { ascending: false })
@@ -1210,7 +1230,7 @@ export async function getPlatformStats(): Promise<{
       { count: verifiedLawyers },
       { data: avgPrice },
     ] = await Promise.all([
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
+      supabase.from('profiles').select('*, email, phone', { count: 'exact', head: true }),
       supabase.from('properties').select('*', { count: 'exact', head: true }),
       supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
       supabase.from('transactions').select('*', { count: 'exact', head: true }),
@@ -1333,8 +1353,8 @@ export async function getContentFlags(params: {
       .from('content_flags')
       .select(`
         *,
-        flagged_by_user:profiles!flagged_by(*),
-        reviewed_by_user:profiles!reviewed_by(*)
+        flagged_by_user:profiles!flagged_by(*, email, phone),
+        reviewed_by_user:profiles!reviewed_by(*, email, phone)
       `, { count: 'exact' })
       .order('created_at', { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1)
@@ -1432,7 +1452,7 @@ export async function getAuditLogs(params: {
       .from('audit_logs')
       .select(`
         *,
-        admin:profiles!admin_id(*)
+        admin:profiles!admin_id(*, email, phone)
       `, { count: 'exact' })
       .order('created_at', { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1)

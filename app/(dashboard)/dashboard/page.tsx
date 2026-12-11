@@ -35,7 +35,7 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', user.id)
     .single<{ full_name: string; user_type: string; [key: string]: any }>()
 

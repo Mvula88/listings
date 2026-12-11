@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { createNotification } from './notifications'
+import { createNotification } from '@/lib/notifications/create'
 
 export interface Message {
   id: string

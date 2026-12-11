@@ -41,7 +41,7 @@ export default async function BrowsePropertiesPage({
   if (user) {
     const { data: profileData } = await supabase
       .from('profiles')
-      .select('*')
+      .select('*, email, phone')
       .eq('id', user.id)
       .single()
     profile = profileData

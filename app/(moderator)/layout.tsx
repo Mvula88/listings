@@ -36,7 +36,7 @@ export default async function ModeratorLayout({
   // Get the full profile
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', user.id)
     .single()
 

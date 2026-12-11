@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
-import { createNotification } from './notifications'
+import { createNotification } from '@/lib/notifications/create'
 
 const inquirySchema = z.object({
   property_id: z.string().uuid('Invalid property ID'),

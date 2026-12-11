@@ -25,7 +25,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, email, phone')
     .eq('id', user.id)
     .single<{ user_type: string; roles: string[] | null; is_suspended?: boolean; [key: string]: any }>()
 

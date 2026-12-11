@@ -31,10 +31,10 @@ export default async function ReviewLawyerPage({ params }: PageProps) {
       `
       *,
       property:properties(*),
-      buyer:profiles!buyer_id(*),
-      seller:profiles!seller_id(*),
-      lawyer_buyer:lawyers!lawyer_buyer_id(*, profile:profiles(*)),
-      lawyer_seller:lawyers!lawyer_seller_id(*, profile:profiles(*))
+      buyer:profiles!buyer_id(*, email, phone),
+      seller:profiles!seller_id(*, email, phone),
+      lawyer_buyer:lawyers!lawyer_buyer_id(*, profile:profiles(*, email, phone)),
+      lawyer_seller:lawyers!lawyer_seller_id(*, profile:profiles(*, email, phone))
     `
     )
     .eq('id', transactionId)

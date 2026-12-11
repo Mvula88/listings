@@ -38,12 +38,20 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
     const { error: updateError } = await (supabase.from('profiles') as any)
       .update({
         full_name: fullName.trim(),
-        phone: phone?.trim() || null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', user.id)
 
-    if (updateError) {
+    // Phone numbers live in the protected profile_contacts table
+    const { error: phoneError } = updateError
+      ? { error: null }
+      : await (supabase.from('profile_contacts') as any).upsert(
+          { user_id: user.id, phone: phone?.trim() || null, updated_at: new Date().toISOString() },
+          { onConflict: 'user_id' }
+        )
+    if (phoneError) console.error('Phone update error:', phoneError)
+
+    if (updateError || phoneError) {
       console.error('Profile update error:', updateError)
       return { success: false, error: 'Failed to update profile' }
     }
@@ -237,7 +245,7 @@ export async function getUserSettings() {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('*')
+      .select('*, email, phone')
       .eq('id', user.id)
       .single()
 

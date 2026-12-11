@@ -10,7 +10,7 @@ export async function AuthHeaderServer() {
   if (user) {
     const { data: profileData } = await supabase
       .from('profiles')
-      .select('*')
+      .select('*, email, phone')
       .eq('id', user.id)
       .single()
     profile = profileData
