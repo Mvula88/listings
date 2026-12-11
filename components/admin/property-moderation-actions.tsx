@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label'
 import { CheckCircle, XCircle, MoreHorizontal, Loader2, Star, StarOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/lib/hooks/use-toast'
+import { approveProperty, rejectProperty } from '@/lib/admin/actions'
 
 interface PropertyModerationActionsProps {
   propertyId: string
@@ -46,19 +47,9 @@ export function PropertyModerationActions({
   async function handleApprove() {
     setLoading(true)
     try {
-      const { error } = await (supabase as any)
-        .from('properties')
-        .update({
-          moderation_status: 'approved',
-          status: 'active',
-          published_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', propertyId)
-
-      if (error) throw error
-
-      toast.success('Property approved and published')
+      // Server action: checks the admin, notifies the seller and posts to Facebook
+      const result = await approveProperty(propertyId)
+      toast.success(result.facebook ? `Property approved. ${result.facebook}` : 'Property approved and published')
       router.refresh()
     } catch (error: any) {
       toast.error('Failed: ' + error.message)
@@ -71,18 +62,7 @@ export function PropertyModerationActions({
   async function handleReject() {
     setLoading(true)
     try {
-      const { error } = await (supabase as any)
-        .from('properties')
-        .update({
-          moderation_status: 'rejected',
-          status: 'rejected',
-          rejection_reason: rejectionReason,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', propertyId)
-
-      if (error) throw error
-
+      await rejectProperty(propertyId, rejectionReason)
       toast.success('Property rejected')
       router.refresh()
     } catch (error: any) {

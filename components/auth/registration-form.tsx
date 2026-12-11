@@ -1,5 +1,6 @@
 'use client'
 
+import { trackPixel } from '@/lib/meta-pixel'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -76,6 +77,7 @@ export function RegistrationForm({ userType }: RegistrationFormProps) {
 
       if (authError) throw authError
       if (!authData.user) throw new Error('Failed to create account')
+      trackPixel('CompleteRegistration')
 
       // 2. Create profile
       const { error: profileError } = await (supabase.from('profiles') as any).insert({

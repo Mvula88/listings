@@ -6,6 +6,8 @@ import { Separator } from '@/components/ui/separator'
 import { ReviewActions } from '@/components/moderator/review-actions'
 import { ImageManagement } from '@/components/moderator/image-management'
 import { EditPropertyForm } from '@/components/moderator/edit-property-form'
+import { FacebookPanel, type FacebookPostRow } from '@/components/moderator/facebook-panel'
+import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -41,6 +43,14 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
 
   const property = propertyResult.property
   const reviews = historyResult.reviews || []
+
+  // Facebook posts for this listing (moderators can read them; the table may not exist yet locally)
+  const supabase = await createClient()
+  const { data: fbData } = await (supabase.from('facebook_posts') as any)
+    .select('id, post_id, automatic, created_at')
+    .eq('property_id', id)
+    .order('created_at', { ascending: false })
+  const facebookPosts = (fbData as FacebookPostRow[] | null) ?? []
 
   const getStatusBadge = () => {
     // Check if listing is awaiting first review
@@ -273,6 +283,8 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
               )}
             </CardContent>
           </Card>
+
+          <FacebookPanel propertyId={property.id} isLive={property.status === 'active'} posts={facebookPosts} />
 
           {/* Review History */}
           <Card>

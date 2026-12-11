@@ -9,6 +9,22 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { logAdminAction, createAdminNotification } from '@/lib/supabase/admin-middleware'
 
+/**
+ * Every action in this file can be called directly from the browser (server actions are public
+ * endpoints), so each one checks here that the caller is an active admin or moderator.
+ */
+async function assertActiveAdmin() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not authenticated')
+  const { data } = await (createServiceClient().from('admin_profiles') as any)
+    .select('id')
+    .eq('id', user.id)
+    .eq('is_active', true)
+    .maybeSingle()
+  if (!data) throw new Error('Not authorized')
+}
+
 // ============================================================================
 // USER MANAGEMENT
 // ============================================================================
@@ -20,6 +36,7 @@ export async function getUsers(params: {
   userType?: string
   suspended?: boolean
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 20, search, userType, suspended } = params
 
@@ -530,6 +547,7 @@ export async function getProperties(params: {
   moderationStatus?: string
   featured?: boolean
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 20, search, status, moderationStatus, featured } = params
 
@@ -576,6 +594,7 @@ export async function getProperties(params: {
 }
 
 export async function approveProperty(propertyId: string, notes?: string) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const serviceClient = createServiceClient()
 
@@ -641,11 +660,16 @@ export async function approveProperty(propertyId: string, notes?: string) {
     })
   }
 
+  // Share the newly approved listing on the Propzuri Facebook Page (once per listing)
+  const { describeAutoPost, postPropertyToFacebookAs } = await import('@/lib/facebook/post-property')
+  const facebook = describeAutoPost(await postPropertyToFacebookAs(propertyId, admin.id, true))
+
   revalidatePath('/admin/properties')
-  return { success: true }
+  return { success: true, facebook }
 }
 
 export async function rejectProperty(propertyId: string, reason: string) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const serviceClient = createServiceClient()
 
@@ -715,6 +739,7 @@ export async function rejectProperty(propertyId: string, reason: string) {
 }
 
 export async function featureProperty(propertyId: string, featuredUntil?: string, premium?: boolean): Promise<{ success?: boolean; error?: string }> {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const serviceClient = createServiceClient()
 
@@ -753,6 +778,7 @@ export async function featureProperty(propertyId: string, featuredUntil?: string
 }
 
 export async function unfeatureProperty(propertyId: string): Promise<{ success?: boolean; error?: string }> {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const serviceClient = createServiceClient()
 
@@ -791,6 +817,7 @@ export async function unfeatureProperty(propertyId: string): Promise<{ success?:
 }
 
 export async function deleteProperty(propertyId: string): Promise<{ success?: boolean; error?: string }> {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const serviceClient = createServiceClient()
 
@@ -842,6 +869,7 @@ export async function getLawyers(params: {
   verified?: boolean
   available?: boolean
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 20, search, verified, available } = params
 
@@ -883,6 +911,7 @@ export async function getLawyers(params: {
 }
 
 export async function verifyLawyer(lawyerId: string) {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data: { user: admin } } = await supabase.auth.getUser()
@@ -919,6 +948,7 @@ export async function verifyLawyer(lawyerId: string) {
 }
 
 export async function unverifyLawyer(lawyerId: string) {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data: { user: admin } } = await supabase.auth.getUser()
@@ -956,6 +986,7 @@ export async function getTransactions(params: {
   startDate?: string
   endDate?: string
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 20, search, status, startDate, endDate } = params
 
@@ -1002,6 +1033,7 @@ export async function getTransactions(params: {
 }
 
 export async function cancelTransaction(transactionId: string, reason: string) {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data: { user: admin } } = await supabase.auth.getUser()
@@ -1207,6 +1239,7 @@ export async function getPlatformStats(): Promise<{
   avg_days_to_close?: number
   [key: string]: any
 } | null> {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   // First try to get cached stats
@@ -1267,6 +1300,7 @@ export async function getPlatformStats(): Promise<{
 }
 
 export async function refreshPlatformStats() {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { error } = await supabase.rpc('update_platform_stats')
@@ -1278,6 +1312,7 @@ export async function refreshPlatformStats() {
 }
 
 export async function getAnalyticsData() {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   // Get user growth (last 30 days)
@@ -1345,6 +1380,7 @@ export async function getContentFlags(params: {
   resourceType?: string
   status?: string
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 20, resourceType, status } = params
 
@@ -1400,6 +1436,7 @@ export async function reviewContentFlag(
   status: 'approved' | 'rejected',
   resolutionNotes?: string
 ) {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data: { user: admin } } = await supabase.auth.getUser()
@@ -1444,6 +1481,7 @@ export async function getAuditLogs(params: {
   startDate?: string
   endDate?: string
 }) {
+  await assertActiveAdmin()
   const supabase = await createClient()
   const { page = 1, pageSize = 50, adminId, action, resourceType, startDate, endDate } = params
 
@@ -1510,6 +1548,7 @@ export async function getAuditLogs(params: {
 // ============================================================================
 
 export async function getPlatformSettings() {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data, error } = await supabase
@@ -1548,6 +1587,7 @@ function parseSettingValue(value: any, _key: string): any {
 }
 
 export async function updatePlatformSetting(key: string, value: any) {
+  await assertActiveAdmin()
   const supabase = await createClient()
 
   const { data: { user: admin } } = await supabase.auth.getUser()

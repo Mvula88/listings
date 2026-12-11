@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { ModerationAction, ModerationStatus } from '@/lib/types/database'
 import { createNotification } from '@/lib/notifications/create'
+import { describeAutoPost, postPropertyToFacebookAs } from '@/lib/facebook/post-property'
 
 export type { ModerationAction }
 export type ModerationFilter = 'all' | 'pending' | 'flagged' | 'approved' | 'rejected'
@@ -11,6 +12,8 @@ export type ModerationFilter = 'all' | 'pending' | 'flagged' | 'approved' | 'rej
 interface ActionResult {
   success: boolean
   error?: string
+  /** After an approval: what happened with the automatic Facebook post */
+  facebook?: string
 }
 
 /**
@@ -105,11 +108,14 @@ export async function approveProperty(propertyId: string, notes?: string): Promi
     })
   }
 
+  // Share the newly approved listing on the Propzuri Facebook Page (once per listing)
+  const facebook = describeAutoPost(await postPropertyToFacebookAs(propertyId, access.userId, true))
+
   revalidatePath('/moderator/listings')
   revalidatePath(`/moderator/listings/${propertyId}`)
   revalidatePath('/browse')
 
-  return { success: true }
+  return { success: true, facebook }
 }
 
 /**

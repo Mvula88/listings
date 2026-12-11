@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { Toaster } from 'sonner'
 import { ModeratorSidebar } from '@/components/moderator/moderator-sidebar'
 import { ModeratorHeader } from '@/components/moderator/moderator-header'
 
@@ -66,6 +67,7 @@ export default async function ModeratorLayout({
         <main className="flex-1 overflow-y-auto p-6">
           <div className="container mx-auto max-w-7xl">
             {children}
+            <Toaster position="top-center" richColors />
           </div>
         </main>
       </div>

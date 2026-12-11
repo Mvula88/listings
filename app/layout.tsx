@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import MetaPixel from "@/components/analytics/meta-pixel";
 import "./globals.css";
 
 // Inter for the whole site: text, headings and prices. The font file is part of
@@ -47,6 +48,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} font-sans antialiased`}>
         <GoogleAnalytics />
+        <MetaPixel />
         <ToastProvider>
           {children}
         </ToastProvider>

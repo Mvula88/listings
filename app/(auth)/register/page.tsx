@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { trackPixel } from '@/lib/meta-pixel'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -83,6 +84,7 @@ export default function RegisterPage() {
       if (authError) throw authError
 
       if (authData.user) {
+        trackPixel('CompleteRegistration')
         // Profile will be created automatically by database trigger
         // Note: Country can be updated later in user profile settings
 

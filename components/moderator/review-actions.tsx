@@ -38,6 +38,7 @@ export function ReviewActions({ propertyId, currentStatus }: ReviewActionsProps)
   const router = useRouter()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [rejectReason, setRejectReason] = useState('')
   const [flagReason, setFlagReason] = useState('')
   const [notes, setNotes] = useState('')
@@ -47,8 +48,10 @@ export function ReviewActions({ propertyId, currentStatus }: ReviewActionsProps)
   const handleApprove = async () => {
     setLoading('approve')
     setError(null)
+    setNotice(null)
     const result = await approveProperty(propertyId, notes || undefined)
     if (result.success) {
+      setNotice(result.facebook ? `Approved. ${result.facebook}` : 'Approved.')
       router.refresh()
     } else {
       setError(result.error || 'Failed to approve')
@@ -106,6 +109,12 @@ export function ReviewActions({ propertyId, currentStatus }: ReviewActionsProps)
 
   return (
     <div className="space-y-4">
+      {notice && (
+        <Alert>
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
+
       {error && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />

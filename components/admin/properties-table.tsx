@@ -157,8 +157,8 @@ export function PropertiesTable({ properties, pagination }: PropertiesTableProps
   const handleApprove = async (propertyId: string) => {
     setIsLoading(true)
     try {
-      await approveProperty(propertyId)
-      toast.success('Property approved successfully')
+      const result = await approveProperty(propertyId)
+      toast.success(result.facebook ? `Property approved. ${result.facebook}` : 'Property approved')
       router.refresh()
     } catch (error) {
       toast.error('Failed to approve property')
