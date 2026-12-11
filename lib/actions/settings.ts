@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 
 interface ActionResult {
@@ -168,9 +169,25 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
       return { success: false, error: 'New password must be different from current password' }
     }
 
-    // Update password directly - Supabase requires current session which we have
-    // Note: For enhanced security, you could verify current password via a
-    // server-side check, but Supabase's updateUser already requires valid session
+    // Check the current password first, so someone using a left-open session can't take over
+    // the account. A throwaway client is used so the user's own session cookies are untouched.
+    if (!user.email) {
+      return { success: false, error: 'Your account has no email address to check against' }
+    }
+    const checker = createSupabaseClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    )
+    const { error: checkError } = await checker.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    })
+    if (checkError) {
+      return { success: false, error: 'Your current password is not correct' }
+    }
+    await checker.auth.signOut({ scope: 'local' })
+
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
     })

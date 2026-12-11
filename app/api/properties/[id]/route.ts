@@ -3,6 +3,12 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { withRateLimit, apiRateLimit } from '@/lib/security/rate-limit'
 
+const EDITABLE_FIELDS = [
+  'title', 'description', 'property_type', 'listing_type', 'price', 'currency',
+  'bedrooms', 'bathrooms', 'square_meters', 'address_line1', 'address_line2',
+  'city', 'province', 'postal_code', 'country_id', 'latitude', 'longitude',
+] as const
+
 interface RouteParams {
   params: Promise<{ id: string }>
 }
@@ -90,12 +96,18 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
     // Get update data
     const body = await request.json()
+    // Only the listing's own details; status, review and verification are set by Propzuri.
+    // Editing a live listing sends it back for review (database trigger).
+    const changes: Record<string, unknown> = {}
+    for (const key of EDITABLE_FIELDS) {
+      if (body && Object.prototype.hasOwnProperty.call(body, key)) changes[key] = body[key]
+    }
 
     // Update property
     const { error: updateError } = await (supabase
       .from('properties') as any)
       .update({
-        ...body,
+        ...changes,
         updated_at: new Date().toISOString(),
       })
       .eq('id', id)

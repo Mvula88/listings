@@ -30,10 +30,11 @@ export async function POST(request: Request) {
 
     // Check if user is admin
     const { data: profile } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('role')
       .eq('id', user.id)
-      .single() as { data: { role: string } | null; error: any }
+      .eq('is_active', true)
+      .maybeSingle() as { data: { role: string } | null; error: any }
 
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
       return NextResponse.json(
@@ -215,6 +216,16 @@ export async function GET(request: Request) {
         { error: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    const { data: getAdmin } = await supabase
+      .from('admin_profiles')
+      .select('role')
+      .eq('id', user.id)
+      .eq('is_active', true)
+      .maybeSingle() as { data: { role: string } | null; error: any }
+    if (!getAdmin || !['admin', 'super_admin'].includes(getAdmin.role)) {
+      return NextResponse.json({ error: 'Admin access required' }, { status: 403 })
     }
 
     const url = new URL(request.url)

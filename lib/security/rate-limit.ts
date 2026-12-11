@@ -96,25 +96,17 @@ export const inquiryRateLimit = redis
  * @returns IP address
  */
 export function getIP(request: Request): string {
-  // Try various headers that might contain the real IP
-  const forwarded = request.headers.get('x-forwarded-for')
+  // Vercel sets x-real-ip itself, so a visitor can't fake it. x-forwarded-for can carry
+  // values the client sent, so it is only a fallback (the last hop is the one the proxy added).
   const realIp = request.headers.get('x-real-ip')
-  const cfConnectingIp = request.headers.get('cf-connecting-ip') // Cloudflare
+  if (realIp) return realIp.trim()
 
+  const forwarded = request.headers.get('x-forwarded-for')
   if (forwarded) {
-    // x-forwarded-for can be a comma-separated list, take the first one
-    return forwarded.split(',')[0].trim()
+    const hops = forwarded.split(',').map((h) => h.trim()).filter(Boolean)
+    if (hops.length) return hops[hops.length - 1]
   }
 
-  if (realIp) {
-    return realIp
-  }
-
-  if (cfConnectingIp) {
-    return cfConnectingIp
-  }
-
-  // Fallback
   return 'unknown'
 }
 
@@ -127,6 +119,32 @@ export async function getIdentifier(request: Request): Promise<string> {
   // Try to get user ID from auth (implement based on your auth system)
   // For now, use IP as fallback
   return getIP(request)
+}
+
+// Fallback when Redis is not configured: 60 requests per 10 minutes per identifier,
+// counted per server instance (weaker than Redis, but never "unlimited").
+const FALLBACK_LIMIT = 60
+const FALLBACK_WINDOW_MS = 10 * 60 * 1000
+const fallbackHits = new Map<string, number[]>()
+
+function memoryLimit(identifier: string) {
+  const now = Date.now()
+  const hits = (fallbackHits.get(identifier) || []).filter((t) => now - t < FALLBACK_WINDOW_MS)
+  const success = hits.length < FALLBACK_LIMIT
+  if (success) hits.push(now)
+  fallbackHits.set(identifier, hits)
+  if (fallbackHits.size > 5000) {
+    for (const [key, list] of fallbackHits) {
+      if (!list.some((t) => now - t < FALLBACK_WINDOW_MS)) fallbackHits.delete(key)
+    }
+  }
+  return {
+    success,
+    limit: FALLBACK_LIMIT,
+    remaining: Math.max(0, FALLBACK_LIMIT - hits.length),
+    reset: (hits[0] ?? now) + FALLBACK_WINDOW_MS,
+    pending: Promise.resolve(),
+  }
 }
 
 /**
@@ -146,15 +164,8 @@ export async function checkRateLimit(
   pending: Promise<unknown>
 }> {
   if (!ratelimit) {
-    // Rate limiting not configured, allow request
-    console.warn('Rate limiting not configured. Set UPSTASH_REDIS_REST_URL to enable.')
-    return {
-      success: true,
-      limit: Infinity,
-      remaining: Infinity,
-      reset: 0,
-      pending: Promise.resolve(),
-    }
+    // Redis isn't configured: fall back to a simple per-server limit rather than none at all
+    return memoryLimit(identifier)
   }
 
   const { success, limit, remaining, reset, pending } =

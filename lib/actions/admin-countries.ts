@@ -47,6 +47,7 @@ async function checkAdminAccess(): Promise<{ userId: string; role: string } | { 
     .from('admin_profiles')
     .select('role')
     .eq('id', user.id)
+    .eq('is_active', true)
     .single()
 
   if (!adminProfile || !['super_admin', 'admin'].includes((adminProfile as any).role)) {

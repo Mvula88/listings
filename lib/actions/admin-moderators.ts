@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import crypto from 'crypto'
 import type { AdminRole, Tables, TablesInsert, TablesUpdate } from '@/lib/types/database'
@@ -25,6 +25,7 @@ async function checkAdminAccess(): Promise<{ userId: string; role: string } | { 
     .from('admin_profiles')
     .select('role')
     .eq('id', user.id)
+    .eq('is_active', true)
     .single<{ role: string }>()
 
   if (!adminProfile || !['super_admin', 'admin'].includes(adminProfile.role)) {
@@ -49,6 +50,7 @@ async function checkSuperAdminAccess(): Promise<{ userId: string } | { error: st
     .from('admin_profiles')
     .select('role')
     .eq('id', user.id)
+    .eq('is_active', true)
     .single<{ role: string }>()
 
   if (!adminProfile || adminProfile.role !== 'super_admin') {
@@ -287,6 +289,7 @@ export async function suspendModerator(moderatorId: string, reason: string): Pro
     .from('admin_profiles') as any)
     .update({
       status: 'suspended',
+      is_active: false,
       suspension_reason: reason,
       suspended_at: new Date().toISOString(),
       suspended_by: access.userId
@@ -319,6 +322,7 @@ export async function unsuspendModerator(moderatorId: string): Promise<ActionRes
     .from('admin_profiles') as any)
     .update({
       status: 'active',
+      is_active: true,
       suspension_reason: null,
       suspended_at: null,
       suspended_by: null
@@ -414,10 +418,20 @@ export async function acceptModeratorInvitation(
   token: string,
   userId: string
 ): Promise<ActionResult> {
+  if (!token || !userId) {
+    return { success: false, error: 'Invalid invitation' }
+  }
+  // A signed-in user can only accept for themselves. A brand-new account (no session yet
+  // while its email is unconfirmed) is matched to the invitation by email inside the function,
+  // and only someone who received the secret invitation link knows the token.
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user && user.id !== userId) {
+    return { success: false, error: 'Sign in with the invited email to accept this invitation' }
+  }
 
-  // Call the database function that bypasses RLS
-  const { data, error } = await (supabase.rpc as any)('accept_moderator_invitation', {
+  // The function is not callable by app users; only the server runs it
+  const { data, error } = await (createServiceClient().rpc as any)('accept_moderator_invitation', {
       p_token: token,
       p_user_id: userId
     })
@@ -441,9 +455,11 @@ export async function acceptModeratorInvitation(
  * Verify if an invitation token is valid
  */
 export async function verifyInvitationToken(token: string) {
-  const supabase = await createClient()
-
-  const { data: invitation, error } = await supabase
+  if (!token || typeof token !== 'string' || token.length < 32) {
+    return { valid: false, email: null }
+  }
+  // Invitations are not readable by the public; look this one token up on the server
+  const { data: invitation, error } = await createServiceClient()
     .from('moderator_invitations')
     .select('email, expires_at')
     .eq('token', token)

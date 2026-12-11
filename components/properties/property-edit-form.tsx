@@ -106,9 +106,9 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
       if (newImages.length > 0) {
         toast.info('Uploading new images...')
         await upload(property.id, newImages)
-        toast.success(`Property updated with ${newImages.length} new images!`)
+        toast.success('Changes saved. We will check them before they show.')
       } else {
-        toast.success('Property updated successfully!')
+        toast.success('Changes saved. We will check them before they show.')
       }
 
       // Redirect to properties management page
@@ -398,6 +398,10 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
 
       {/* Submit */}
       <div>
+        <p className="mb-3 text-[14px] leading-relaxed text-graphite">
+          If your listing is live, changes to its details or photos are checked again before they
+          show. Your listing is hidden until then, usually less than a day.
+        </p>
         <div className="flex gap-3">
           <Button
             type="button"

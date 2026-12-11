@@ -37,8 +37,22 @@ export async function uploadDocument(
 
   const role = isBuyer ? 'buyer' : 'seller'
 
+  // Only documents and photos, at most 10 MB; the extension comes from the checked type
+  const allowedTypes: Record<string, string> = {
+    'application/pdf': 'pdf',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+  }
+  if (!file || typeof file.size !== 'number' || !allowedTypes[file.type]) {
+    return { success: false, error: 'Upload a PDF, JPG, PNG or WebP file' }
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    return { success: false, error: 'Files can be at most 10 MB' }
+  }
+
   // Upload file to storage
-  const fileExt = file.name.split('.').pop()
+  const fileExt = allowedTypes[file.type]
   const fileName = `${transactionId}/${user.id}/${documentType}_${Date.now()}.${fileExt}`
 
   const { data: uploadData, error: uploadError } = await supabase.storage
@@ -214,7 +228,9 @@ export async function verifyDocument(documentId: string) {
     .from('admin_profiles')
     .select('id')
     .eq('id', user.id)
-    .single()
+    .eq('is_active', true)
+    .in('role', ['super_admin', 'admin'])
+    .maybeSingle()
 
   // Check if user is one of the lawyers
   const isLawyer = transaction?.lawyer_buyer_id === user.id ||

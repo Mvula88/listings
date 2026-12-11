@@ -334,6 +334,28 @@ export async function startConversation(
       return { success: false, error: 'Cannot start a conversation with yourself' }
     }
 
+    // Conversations start from a live listing, with that listing's seller. This stops the
+    // message (and its email notification) being used to contact arbitrary users.
+    if (!propertyId) {
+      return { success: false, error: 'Choose a listing to ask about' }
+    }
+    const { data: listing } = await (supabase.from('properties') as any)
+      .select('seller_id, status')
+      .eq('id', propertyId)
+      .maybeSingle()
+    if (!listing || listing.status !== 'active' || listing.seller_id !== recipientId) {
+      return { success: false, error: 'This listing is not available' }
+    }
+    if (inquiryId) {
+      const { data: inquiry } = await (supabase.from('inquiries') as any)
+        .select('buyer_id, property_id')
+        .eq('id', inquiryId)
+        .maybeSingle()
+      if (!inquiry || inquiry.buyer_id !== user.id || inquiry.property_id !== propertyId) {
+        inquiryId = undefined
+      }
+    }
+
     // Check if conversation already exists between these users for this property
     const { data: existingConversation } = await (supabase
       .from('conversations') as any)
@@ -348,6 +370,15 @@ export async function startConversation(
     if (existingConversation) {
       conversationId = existingConversation.id
     } else {
+      // Limit how many new sellers one account can contact in an hour
+      const { count: recent } = await (supabase.from('conversations') as any)
+        .select('id', { count: 'exact', head: true })
+        .contains('participants', [user.id])
+        .gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      if ((recent ?? 0) >= 10) {
+        return { success: false, error: 'You have contacted many sellers in the last hour. Please try again later.' }
+      }
+
       // Create new conversation
       const { data: newConversation, error: convError } = await (supabase
         .from('conversations') as any)

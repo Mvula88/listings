@@ -123,6 +123,9 @@ export async function getRewardRedemptions() {
 
 export async function redeemFeaturedListing(propertyId: string, days: number) {
   try {
+    if (!Number.isInteger(days) || days < 1 || days > 30) {
+      return { success: false, error: 'Choose between 1 and 30 days' }
+    }
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()

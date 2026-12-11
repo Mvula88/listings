@@ -3,6 +3,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
+const EDITABLE_FIELDS = [
+  'title', 'description', 'property_type', 'listing_type', 'price', 'currency',
+  'bedrooms', 'bathrooms', 'square_meters', 'address_line1', 'address_line2',
+  'city', 'province', 'postal_code', 'country_id', 'latitude', 'longitude',
+] as const
+
 const propertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
   description: z.string().min(20, 'Description must be at least 20 characters'),
@@ -160,11 +166,17 @@ export async function updateProperty(propertyId: string, data: Partial<PropertyD
       }
     }
 
+    // Only the listing's own details; status, review and verification are set by Propzuri
+    const changes: Record<string, unknown> = {}
+    for (const key of EDITABLE_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(data, key)) changes[key] = (data as any)[key]
+    }
+
     // Update property
     const { error: updateError } = await (supabase
       .from('properties') as any)
       .update({
-        ...data,
+        ...changes,
         updated_at: new Date().toISOString(),
       })
       .eq('id', propertyId)

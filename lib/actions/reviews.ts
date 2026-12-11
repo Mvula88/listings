@@ -16,6 +16,9 @@ export async function submitReview(data: {
     if (!user) {
       return { success: false, error: 'You must be logged in to submit a review' }
     }
+    if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5) {
+      return { success: false, error: 'Choose a rating from 1 to 5' }
+    }
 
     // Check if user already reviewed this property
     const { data: existingReview } = await supabase

@@ -23,14 +23,14 @@ export default async function ModeratorLayout({
     .from('admin_profiles')
     .select('*')
     .eq('id', user.id)
-    .single<{ id: string; role: string; status: string | null; last_active: string | null }>()
+    .single<{ id: string; role: string; status: string | null; is_active: boolean | null; last_active: string | null }>()
 
   if (adminError || !adminProfile) {
     redirect('/moderator-login?error=moderator_access_required')
   }
 
   // Check if suspended
-  if (adminProfile.status === 'suspended') {
+  if (adminProfile.status === 'suspended' || adminProfile.is_active === false) {
     redirect('/moderator-login?error=account_suspended')
   }
 

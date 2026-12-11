@@ -88,6 +88,10 @@ export async function addRole(newRole: UserRole): Promise<RoleActionResult> {
       return { success: false, error: 'Profile not found' }
     }
 
+    if (!['buyer', 'seller', 'lawyer'].includes(newRole)) {
+      return { success: false, error: 'Unknown role' }
+    }
+
     const currentRoles = profile.roles || []
 
     // Check if user already has this role

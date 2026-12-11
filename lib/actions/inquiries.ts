@@ -181,8 +181,12 @@ export async function submitInquiry(data: InquiryData): Promise<SubmitInquiryRes
   }
 }
 
-export async function getInquiriesForBuyer(userId: string) {
+export async function getInquiriesForBuyer(_userId?: string) {
   const supabase = await createClient()
+  // Always the signed-in user, never an id passed in by the caller
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return []
+  const userId = user.id
 
   const { data, error } = await (supabase
     .from('inquiries') as any)
@@ -208,8 +212,12 @@ export async function getInquiriesForBuyer(userId: string) {
   return data || []
 }
 
-export async function getInquiriesForSeller(userId: string) {
+export async function getInquiriesForSeller(_userId?: string) {
   const supabase = await createClient()
+  // Always the signed-in user, never an id passed in by the caller
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return []
+  const userId = user.id
 
   const { data, error } = await (supabase
     .from('inquiries') as any)
@@ -239,8 +247,11 @@ export async function getInquiriesForSeller(userId: string) {
   return data || []
 }
 
-export async function markInquiryAsRead(inquiryId: string, userId: string) {
+export async function markInquiryAsRead(inquiryId: string, _userId?: string) {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'Not authenticated' }
+  const userId = user.id
 
   // Verify the inquiry belongs to a property owned by this user
   const { data: inquiry } = await supabase

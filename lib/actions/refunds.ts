@@ -53,10 +53,11 @@ export async function getRefundablePayments(): Promise<{
     }
 
     const { data: profile } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('role')
       .eq('id', user.id)
-      .single() as { data: { role: string } | null; error: any }
+      .eq('is_active', true)
+      .maybeSingle() as { data: { role: string } | null; error: any }
 
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
       return { success: false, error: 'Admin access required' }
@@ -133,10 +134,11 @@ export async function processRefund(
     }
 
     const { data: profile } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('role')
       .eq('id', user.id)
-      .single() as { data: { role: string } | null; error: any }
+      .eq('is_active', true)
+      .maybeSingle() as { data: { role: string } | null; error: any }
 
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
       return { success: false, error: 'Admin access required' }
@@ -284,10 +286,11 @@ export async function getRefundHistory(limit = 50): Promise<{
     }
 
     const { data: profile } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('role')
       .eq('id', user.id)
-      .single() as { data: { role: string } | null; error: any }
+      .eq('is_active', true)
+      .maybeSingle() as { data: { role: string } | null; error: any }
 
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
       return { success: false, error: 'Admin access required' }

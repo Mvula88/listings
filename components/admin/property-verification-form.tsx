@@ -16,7 +16,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { CheckCircle, XCircle, AlertCircle, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createClient } from '@/lib/supabase/client'
+import { approveProperty, rejectProperty } from '@/lib/actions/moderation'
 
 interface PropertyVerificationFormProps {
   propertyId: string
@@ -36,7 +36,6 @@ export function PropertyVerificationForm({
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
   const [notes, setNotes] = useState('')
   const [rejectionReason, setRejectionReason] = useState('')
-  const supabase = createClient()
 
   async function handleVerification(verificationAction: 'approve' | 'reject') {
     if (verificationAction === 'reject' && !rejectionReason) {
@@ -48,55 +47,12 @@ export function PropertyVerificationForm({
     setAction(verificationAction)
 
     try {
-      const newStatus = verificationAction === 'approve' ? 'active' : 'rejected'
-
-      // Update property status
-      const { error: updateError } = await (supabase
-        .from('properties') as any)
-        .update({
-          status: newStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', propertyId)
-
-      if (updateError) throw updateError
-
-      // Create verification record
-      const { data: { user } } = await supabase.auth.getUser()
-
-      const { error: verificationError } = await (supabase
-        .from('property_verifications') as any)
-        .insert({
-          property_id: propertyId,
-          admin_id: user?.id,
-          status: newStatus,
-          notes: verificationAction === 'reject' ? rejectionReason : notes,
-          verified_at: new Date().toISOString(),
-        })
-
-      if (verificationError) {
-        console.error('Failed to create verification record:', verificationError)
-        // Don't throw - the main update succeeded
-      }
-
-      // Send email notification to owner
-      if (ownerEmail) {
-        try {
-          await fetch('/api/email/property-verification', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: ownerEmail,
-              propertyTitle,
-              status: newStatus,
-              reason: verificationAction === 'reject' ? rejectionReason : undefined,
-            }),
-          })
-        } catch (emailError) {
-          console.error('Failed to send email:', emailError)
-          // Don't throw - the main update succeeded
-        }
-      }
+      // The moderation actions check the admin, the proof of ownership, and notify the seller
+      const result =
+        verificationAction === 'approve'
+          ? await approveProperty(propertyId, notes || undefined)
+          : await rejectProperty(propertyId, rejectionReason, notes || undefined)
+      if (!result.success) throw new Error(result.error || 'Failed to update property status')
 
       toast.success(
         verificationAction === 'approve'
