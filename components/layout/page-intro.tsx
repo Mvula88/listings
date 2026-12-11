@@ -1,6 +1,8 @@
+import { Eyebrow, container, h1Class, leadClass, primaryButton, secondaryButton } from '@/components/site/brand'
+
 /**
- * Plain page heading used at the top of public pages, like NamBuyer's inner pages:
- * a condensed heading, one or two lines of text, and optional buttons below.
+ * Top of a public page, in the /sell style: small green capitals, a large navy heading
+ * (wrap one phrase in <Accent> for green), a line of text, and optional buttons.
  */
 export function PageIntro({
   title,
@@ -10,29 +12,23 @@ export function PageIntro({
 }: {
   title: React.ReactNode
   text?: React.ReactNode
-  /** Small label above the heading, e.g. "Launch offer: 100% free" */
+  /** Small spaced capitals above the heading, e.g. "For sellers" */
   eyebrow?: React.ReactNode
   /** Buttons or links shown under the text */
   children?: React.ReactNode
 }) {
   return (
-    <section className="border-b border-stone-200 bg-page">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 sm:pt-14 sm:pb-12">
-        {eyebrow && (
-          <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded bg-fresh-300 px-2.5 py-1 text-[13px] font-semibold text-brand-900">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="max-w-3xl text-4xl sm:text-5xl font-bold leading-[1.05] text-ink">{title}</h1>
-        {text && <p className="mt-4 max-w-2xl text-[17px] sm:text-lg text-stone-600 leading-relaxed">{text}</p>}
-        {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
+    <section className="bg-white">
+      <div className={`${container} pt-12 pb-12 md:pt-20 md:pb-16`}>
+        {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
+        <h1 className={`max-w-[860px] ${h1Class}`}>{title}</h1>
+        {text && <p className={`mt-5 max-w-[640px] ${leadClass}`}>{text}</p>}
+        {children && <div className="mt-8 flex flex-wrap items-center gap-3">{children}</div>}
       </div>
     </section>
   )
 }
 
-/** Button styles shared by public pages (same as NamBuyer). */
-export const greenButtonClass =
-  'inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3 text-[15px] font-semibold text-white transition-colors'
-export const outlineButtonClass =
-  'inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-6 py-3 text-[15px] font-semibold text-ink transition-colors'
+/** Button styles shared by public pages (same as /sell). */
+export const greenButtonClass = primaryButton
+export const outlineButtonClass = secondaryButton

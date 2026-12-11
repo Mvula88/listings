@@ -4,26 +4,26 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useFreeLaunch } from '@/lib/hooks/use-free-launch'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Loader2, ArrowRight, Upload, FileText, X } from 'lucide-react'
+import { Accent, Eyebrow, primaryButton, secondaryButton } from '@/components/site/brand'
 import {
-  Award,
-  DollarSign,
-  CheckCircle,
-  Loader2,
-  ArrowRight,
-  Users,
-  Upload,
-  FileText,
-  X,
-  AlertCircle
-} from 'lucide-react'
+  AuthTopBar,
+  authCheckbox,
+  authErrorBox,
+  authH1,
+  authHint,
+  authInput,
+  authLabel,
+  authNoticeBox,
+  authSelectTrigger,
+  authSubtitle,
+  authTextarea,
+} from '@/components/auth/auth-shell'
 import {
   getActiveCountriesForOnboarding,
   getCountryDocumentRequirementsForOnboarding,
@@ -35,6 +35,21 @@ interface Country {
   name: string
   code: string
   flag_emoji: string | null
+}
+
+const stepTitles = [
+  { short: 'Basics', title: 'Basic Information' },
+  { short: 'Pricing', title: 'Pricing Structure' },
+  { short: 'Profile', title: 'Professional Details' },
+  { short: 'Documents', title: 'Verification Documents' },
+  { short: 'Terms', title: 'Payment & Terms' },
+]
+
+/** A bordered option (checkbox or radio) that turns green when chosen. */
+function optionClass(selected: boolean) {
+  return `flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-3 transition-colors ${
+    selected ? 'border-brand-600 bg-brand-50' : 'border-hairline bg-white hover:border-[#cfcfcf]'
+  }`
 }
 
 interface UploadedFile {
@@ -285,43 +300,45 @@ export default function LawyerOnboardingPage() {
     switch (step) {
       case 1:
         return (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="firmName">Law Firm Name</Label>
+              <Label htmlFor="firmName" className={authLabel}>Law Firm Name</Label>
               <Input
                 id="firmName"
                 value={formData.firmName}
                 onChange={(e) => setFormData({...formData, firmName: e.target.value})}
                 placeholder="Smith & Associates Law Firm"
                 required
+                className={authInput}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="registrationNumber">Registration/License Number</Label>
+              <Label htmlFor="registrationNumber" className={authLabel}>Registration/License Number</Label>
               <Input
                 id="registrationNumber"
                 value={formData.registrationNumber}
                 onChange={(e) => setFormData({...formData, registrationNumber: e.target.value})}
                 placeholder="LAW123456"
                 required
+                className={authInput}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
               <div className="space-y-2">
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country" className={authLabel}>Country</Label>
                 <Select
                   value={formData.country}
                   onValueChange={handleCountryChange}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="country" className={authSelectTrigger}>
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
                   <SelectContent>
                     {countries.map((country) => (
                       <SelectItem key={country.id} value={country.id}>
-                        {country.flag_emoji && `${country.flag_emoji} `}{country.name}
+                        {country.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -329,26 +346,29 @@ export default function LawyerOnboardingPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="city">City</Label>
+                <Label htmlFor="city" className={authLabel}>City</Label>
                 <Input
                   id="city"
                   value={formData.city}
                   onChange={(e) => setFormData({...formData, city: e.target.value})}
                   placeholder="Cape Town"
                   required
+                  className={authInput}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="yearsExperience">Years of Experience</Label>
+              <Label htmlFor="yearsExperience" className={authLabel}>Years of Experience</Label>
               <Input
                 id="yearsExperience"
                 type="number"
+                inputMode="numeric"
                 value={formData.yearsExperience}
                 onChange={(e) => setFormData({...formData, yearsExperience: e.target.value})}
                 placeholder="10"
                 required
+                className={authInput}
               />
             </div>
           </div>
@@ -356,77 +376,79 @@ export default function LawyerOnboardingPage() {
 
       case 2:
         return (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="flatFeeBuyer">Flat Fee for Buyers {countryInfo && `(${countryInfo.currency})`}</Label>
+              <Label htmlFor="flatFeeBuyer" className={authLabel}>Flat Fee for Buyers {countryInfo && `(${countryInfo.currency})`}</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-graphite">
                   {currencySymbol}
                 </span>
                 <Input
                   id="flatFeeBuyer"
                   type="number"
+                  inputMode="decimal"
                   value={formData.flatFeeBuyer}
                   onChange={(e) => setFormData({...formData, flatFeeBuyer: e.target.value})}
-                  className="pl-10"
+                  className={`${authInput} pl-12`}
                   placeholder="15000"
                   required
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className={authHint}>
                 Your standard fee for representing property buyers
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="flatFeeSeller">Flat Fee for Sellers {countryInfo && `(${countryInfo.currency})`}</Label>
+              <Label htmlFor="flatFeeSeller" className={authLabel}>Flat Fee for Sellers {countryInfo && `(${countryInfo.currency})`}</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-graphite">
                   {currencySymbol}
                 </span>
                 <Input
                   id="flatFeeSeller"
                   type="number"
+                  inputMode="decimal"
                   value={formData.flatFeeSeller}
                   onChange={(e) => setFormData({...formData, flatFeeSeller: e.target.value})}
-                  className="pl-10"
+                  className={`${authInput} pl-12`}
                   placeholder="12000"
                   required
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className={authHint}>
                 Your standard fee for representing property sellers
               </p>
             </div>
 
-            <Alert>
-              <AlertDescription>
-                Propzuri promotes transparent, flat-fee pricing. Your fees will be clearly displayed to clients before they select you.
-              </AlertDescription>
-            </Alert>
+            <p className={authNoticeBox}>
+              Propzuri promotes transparent, flat-fee pricing. Your fees will be clearly displayed to clients before they select you.
+            </p>
           </div>
         )
 
       case 3:
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="bio">Professional Bio</Label>
+              <Label htmlFor="bio" className={authLabel}>Professional Bio</Label>
               <Textarea
                 id="bio"
                 value={formData.bio}
                 onChange={(e) => setFormData({...formData, bio: e.target.value})}
                 placeholder="Tell potential clients about your experience, specializations, and approach to conveyancing..."
                 rows={4}
+                className={authTextarea}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Languages Spoken</Label>
-              <div className="grid grid-cols-2 gap-2">
+            <fieldset className="space-y-3">
+              <legend className={authLabel}>Languages Spoken</legend>
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 {['English', 'Afrikaans', 'Zulu', 'Xhosa', 'German', 'Portuguese'].map((lang) => (
-                  <label key={lang} className="flex items-center space-x-2">
+                  <label key={lang} className={optionClass(formData.languages.includes(lang))}>
                     <Checkbox
+                      className={authCheckbox}
                       checked={formData.languages.includes(lang)}
                       onCheckedChange={(checked) => {
                         if (checked) {
@@ -436,18 +458,19 @@ export default function LawyerOnboardingPage() {
                         }
                       }}
                     />
-                    <span className="text-sm">{lang}</span>
+                    <span className="text-[15px] text-charcoal">{lang}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="space-y-2">
-              <Label>Specializations</Label>
-              <div className="grid grid-cols-2 gap-2">
+            <fieldset className="space-y-3">
+              <legend className={authLabel}>Specializations</legend>
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 {['Residential', 'Commercial', 'Agricultural', 'Sectional Title', 'New Developments'].map((spec) => (
-                  <label key={spec} className="flex items-center space-x-2">
+                  <label key={spec} className={optionClass(formData.specializations.includes(spec))}>
                     <Checkbox
+                      className={authCheckbox}
                       checked={formData.specializations.includes(spec)}
                       onCheckedChange={(checked) => {
                         if (checked) {
@@ -457,84 +480,80 @@ export default function LawyerOnboardingPage() {
                         }
                       }}
                     />
-                    <span className="text-sm">{spec}</span>
+                    <span className="text-[15px] text-charcoal">{spec}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
           </div>
         )
 
       case 4:
         return (
-          <div className="space-y-4">
-            <Alert className="border-blue-200 bg-blue-50">
-              <AlertCircle className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-800">
-                To verify your credentials, please upload the following documents.
-                These will be reviewed by our team before your account is activated.
-              </AlertDescription>
-            </Alert>
+          <div className="space-y-5">
+            <p className={authNoticeBox}>
+              To verify your credentials, please upload the following documents.
+              These will be reviewed by our team before your account is activated.
+            </p>
 
             {loadingRequirements ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-muted-foreground">Loading requirements...</span>
+              <div className="flex items-center gap-3 py-8 text-[15px] text-graphite">
+                <Loader2 className="h-5 w-5 animate-spin text-brand-700" aria-hidden />
+                Loading requirements...
               </div>
             ) : documentRequirements.length === 0 ? (
-              <Alert>
-                <AlertDescription>
-                  {formData.country
-                    ? 'No document requirements configured for this country yet. Please contact support.'
-                    : 'Please select a country in step 1 to see required documents.'
-                  }
-                </AlertDescription>
-              </Alert>
+              <p className="rounded-[10px] border border-hairline px-4 py-3 text-[14px] leading-relaxed text-charcoal">
+                {formData.country
+                  ? 'No document requirements configured for this country yet. Please contact support.'
+                  : 'Please select a country in step 1 to see required documents.'
+                }
+              </p>
             ) : (
               documentRequirements.map((requirement) => (
-                <div key={requirement.id} className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                <div key={requirement.id} className="space-y-2 border-t border-hairline pt-5">
+                  <Label className={`${authLabel} flex items-baseline gap-2`}>
                     {requirement.document_name}
                     {requirement.is_required ? (
-                      <span className="text-red-500">*</span>
+                      <span className="text-red-700">*</span>
                     ) : (
-                      <span className="text-muted-foreground text-xs">(Optional)</span>
+                      <span className="text-[13px] font-normal text-graphite">(Optional)</span>
                     )}
                   </Label>
                   {(requirement.description || requirement.help_text) && (
-                    <p className="text-xs text-muted-foreground mb-2">
+                    <p className={authHint}>
                       {requirement.help_text || requirement.description}
                     </p>
                   )}
                   {documents[requirement.id] ? (
-                    <div className="flex items-center gap-3 p-3 border rounded-lg bg-muted/50">
-                      <FileText className="h-8 w-8 text-primary" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">
+                    <div className="flex items-center gap-3 rounded-[10px] border border-brand-600 bg-brand-50 py-2 pl-4 pr-2">
+                      <FileText className="h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15px] font-medium text-navy">
                           {documents[requirement.id]!.file.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[13px] text-graphite">
                           {(documents[requirement.id]!.file.size / 1024).toFixed(1)} KB
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
+                      <button
+                        type="button"
                         onClick={() => removeFile(requirement.id)}
+                        aria-label={`Remove ${requirement.document_name}`}
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-graphite transition-colors hover:bg-white hover:text-navy"
                       >
                         <X className="h-4 w-4" />
-                      </Button>
+                      </button>
                     </div>
                   ) : (
                     <div
-                      className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary hover:bg-muted/50 transition-colors"
+                      className="cursor-pointer rounded-[10px] border border-dashed border-[#cfcfcf] px-4 py-6 text-center transition-colors hover:border-brand-600 hover:bg-[#faf9f6]"
                       onClick={() => fileInputRefs.current[requirement.id]?.click()}
                     >
-                      <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                      <p className="text-sm text-muted-foreground">
+                      <Upload className="mx-auto mb-2 h-5 w-5 text-graphite" aria-hidden />
+                      <p className="text-[15px] font-medium text-navy">
                         Click to upload or drag and drop
                       </p>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="mt-1 text-[13px] text-graphite">
                         Max {requirement.max_file_size_mb}MB
                       </p>
                     </div>
@@ -551,67 +570,66 @@ export default function LawyerOnboardingPage() {
             )}
 
             {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
+              <p role="alert" className={authErrorBox}>
+                {error}
+              </p>
             )}
           </div>
         )
 
       case 5:
         return (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Commission Payment Method</Label>
-              <p className="text-sm text-muted-foreground mb-2">
-                Propzuri pays you a 10% commission on every platform fee collected. Choose how you'd like to receive your commission:
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <p className={authLabel}>Commission Payment Method</p>
+              <p className="text-[15px] leading-relaxed text-graphite">
+                Propzuri pays you a 10% commission on every platform fee collected. Choose how you&apos;d like to receive your commission:
               </p>
               {freeLaunch && (
-                <p className="text-sm rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
-                  During our launch Propzuri charges no platform fee, so there is nothing to collect or remit and no
+                <p className="rounded-[10px] border border-brand-200 bg-brand-50 px-4 py-3 text-[14px] leading-relaxed text-brand-900">
+                  Propzuri currently charges no platform fee, so there is nothing to collect or remit and no
                   commission yet. You still get client leads for free. Commission starts once fees are introduced,
                   which we will announce in advance.
                 </p>
               )}
-              <div className="bg-primary/10 rounded-lg p-4 mb-4">
-                <p className="text-sm font-semibold mb-2">How It Works:</p>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• You collect the full platform fee from the seller at closing</li>
-                  <li>• You keep 10% as your commission (e.g., {currencySymbol}750 from {currencySymbol}7,500 fee)</li>
-                  <li>• You remit the remaining 90% to Propzuri within 30 days</li>
+              <div className="rounded-[10px] bg-[#faf9f6] px-5 py-4">
+                <p className="text-[14px] font-semibold text-navy">How It Works:</p>
+                <ul className="mt-2 text-[14px] leading-relaxed text-graphite">
+                  <li className="border-t border-[#e6e3dd] py-2">You collect the full platform fee from the seller at closing</li>
+                  <li className="border-t border-[#e6e3dd] py-2">You keep 10% as your commission (e.g., {currencySymbol}750 from {currencySymbol}7,500 fee)</li>
+                  <li className="border-t border-[#e6e3dd] pt-2">You remit the remaining 90% to Propzuri within 30 days</li>
                 </ul>
               </div>
-              <div className="space-y-2">
-                <label className="flex items-start space-x-2 p-4 border rounded-lg cursor-pointer hover:bg-muted/50">
+              <div className="space-y-2 pt-1">
+                <label className={`${optionClass(formData.paymentMethod === 'deduct')} p-4`}>
                   <input
                     type="radio"
                     name="paymentMethod"
                     value="deduct"
                     checked={formData.paymentMethod === 'deduct'}
                     onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
                   />
                   <div>
-                    <p className="font-medium">Deduct from Remittance (Recommended)</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-[15px] font-semibold text-navy">Deduct from Remittance (Recommended)</p>
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-graphite">
                       Keep your 10% commission and remit only the net 90% to Propzuri
                     </p>
                   </div>
                 </label>
 
-                <label className="flex items-start space-x-2 p-4 border rounded-lg cursor-pointer hover:bg-muted/50">
+                <label className={`${optionClass(formData.paymentMethod === 'invoice')} p-4`}>
                   <input
                     type="radio"
                     name="paymentMethod"
                     value="invoice"
                     checked={formData.paymentMethod === 'invoice'}
                     onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
                   />
                   <div>
-                    <p className="font-medium">Monthly Commission Invoice</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-[15px] font-semibold text-navy">Monthly Commission Invoice</p>
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-graphite">
                       Remit full amount, receive monthly invoice for accumulated commission
                     </p>
                   </div>
@@ -619,21 +637,22 @@ export default function LawyerOnboardingPage() {
               </div>
             </div>
 
-            <div className="flex items-start space-x-2">
+            <div className="flex items-start gap-3 border-t border-hairline pt-6">
               <Checkbox
                 id="terms"
+                className={authCheckbox}
                 checked={formData.agreedToTerms}
                 onCheckedChange={(checked) => setFormData({...formData, agreedToTerms: checked as boolean})}
               />
-              <Label htmlFor="terms" className="text-sm leading-relaxed">
-                I agree to Propzuri's terms of service for conveyancers, including earning a 10% commission on platform fees and remitting the net 90% within 30 days of closing
+              <Label htmlFor="terms" className="cursor-pointer text-[15px] font-normal leading-relaxed text-charcoal">
+                I agree to Propzuri&apos;s terms of service for conveyancers, including earning a 10% commission on platform fees and remitting the net 90% within 30 days of closing
               </Label>
             </div>
 
             {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
+              <p role="alert" className={authErrorBox}>
+                {error}
+              </p>
             )}
           </div>
         )
@@ -650,104 +669,108 @@ export default function LawyerOnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background">
-      <div className="container max-w-2xl mx-auto px-4 py-12">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Join Propzuri as a Conveyancer</h1>
-          <p className="text-muted-foreground">
-            Connect with clients directly and grow your practice
-          </p>
-        </div>
+    <div className="min-h-screen bg-white text-charcoal">
+      <AuthTopBar />
+      <main className="mx-auto w-full max-w-[640px] px-4 pb-16 pt-10 md:px-6 md:pt-14">
+        <Eyebrow>For conveyancers</Eyebrow>
+        <h1 className={`mt-3 ${authH1}`}>
+          Join Propzuri as a <Accent>conveyancer.</Accent>
+        </h1>
+        <p className={authSubtitle}>
+          Connect with clients directly and grow your practice
+        </p>
 
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between mb-2">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                  i <= step ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {i < step ? <CheckCircle className="h-5 w-5" /> : i}
-              </div>
-            ))}
-          </div>
-          <div className="h-2 bg-muted rounded-full overflow-hidden">
+        {/* Steps */}
+        <div className="mt-10">
+          <ol className="grid grid-cols-5 gap-2">
+            {stepTitles.map((s, idx) => {
+              const i = idx + 1
+              return (
+                <li key={s.short} aria-current={i === step ? 'step' : undefined}>
+                  <span
+                    className={`block text-[20px] font-bold leading-none tracking-[-0.03em] sm:text-[24px] ${
+                      i <= step ? 'text-brand-700' : 'text-[#c4c4c4]'
+                    }`}
+                  >
+                    {String(i).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={`mt-1.5 hidden text-[13px] sm:block ${
+                      i === step ? 'font-semibold text-navy' : 'text-graphite'
+                    }`}
+                  >
+                    {s.short}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="mt-4 h-px w-full bg-hairline">
             <div
-              className="h-full bg-primary transition-all duration-300"
+              className="h-[2px] -translate-y-[0.5px] bg-brand-600 transition-all duration-300"
               style={{ width: `${(step / totalSteps) * 100}%` }}
             />
           </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {step === 1 && 'Basic Information'}
-              {step === 2 && 'Pricing Structure'}
-              {step === 3 && 'Professional Details'}
-              {step === 4 && 'Verification Documents'}
-              {step === 5 && 'Payment & Terms'}
-            </CardTitle>
-            <CardDescription>
-              Step {step} of {totalSteps}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {renderStep()}
+        <section className="mt-10">
+          <Eyebrow>Step {step} of {totalSteps}</Eyebrow>
+          <h2 className="mt-2 text-[24px] font-bold tracking-[-0.02em] text-navy md:text-[28px]">
+            {stepTitles[step - 1]?.title}
+          </h2>
 
-            <div className="flex justify-between mt-6">
-              <Button
-                variant="outline"
-                onClick={() => setStep(step - 1)}
-                disabled={step === 1}
+          <div className="mt-6">{renderStep()}</div>
+
+          <div className="mt-10 flex items-center justify-between gap-3 border-t border-hairline pt-6">
+            <button
+              type="button"
+              onClick={() => setStep(step - 1)}
+              disabled={step === 1}
+              className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-hairline`}
+            >
+              Previous
+            </button>
+
+            {step < totalSteps ? (
+              <button
+                type="button"
+                onClick={() => setStep(step + 1)}
+                disabled={step === 4 && !canProceedFromStep4()}
+                className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-50`}
               >
-                Previous
-              </Button>
-
-              {step < totalSteps ? (
-                <Button
-                  onClick={() => setStep(step + 1)}
-                  disabled={step === 4 && !canProceedFromStep4()}
-                >
-                  Next
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              ) : (
-                <Button
-                  onClick={handleSubmit}
-                  disabled={!formData.agreedToTerms || loading || !canProceedFromStep4()}
-                >
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {uploadingDoc ? `Uploading ${uploadingDoc}...` : 'Complete Registration'}
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="mt-8 text-center">
-          <h3 className="font-semibold mb-4">Why Join Propzuri?</h3>
-          <div className="grid md:grid-cols-3 gap-4 text-sm">
-            <div className="flex flex-col items-center">
-              <Users className="h-8 w-8 text-primary mb-2" />
-              <p className="font-medium">Direct Client Access</p>
-              <p className="text-muted-foreground">No middleman fees</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <DollarSign className="h-8 w-8 text-primary mb-2" />
-              <p className="font-medium">Transparent Pricing</p>
-              <p className="text-muted-foreground">Set your own flat fees</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <Award className="h-8 w-8 text-primary mb-2" />
-              <p className="font-medium">Build Your Reputation</p>
-              <p className="text-muted-foreground">Get reviews and ratings</p>
-            </div>
+                Next
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!formData.agreedToTerms || loading || !canProceedFromStep4()}
+                className={`${primaryButton} min-w-0 disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />}
+                <span className="truncate">{uploadingDoc ? `Uploading ${uploadingDoc}...` : 'Complete Registration'}</span>
+              </button>
+            )}
           </div>
-        </div>
-      </div>
+        </section>
+
+        <section className="mt-16 rounded-[14px] bg-[#faf9f6] p-7 md:p-8">
+          <Eyebrow>Why join Propzuri?</Eyebrow>
+          <ul className="mt-4 grid md:grid-cols-3 md:gap-6">
+            {[
+              ['Direct Client Access', 'No middleman fees'],
+              ['Transparent Pricing', 'Set your own flat fees'],
+              ['Build Your Reputation', 'Get reviews and ratings'],
+            ].map(([title, text]) => (
+              <li key={title} className="border-t border-[#e6e3dd] py-4">
+                <p className="text-[16px] font-semibold text-navy">{title}</p>
+                <p className="mt-1 text-[15px] text-graphite">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
     </div>
   )
 }

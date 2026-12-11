@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -17,8 +16,19 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Eyebrow, primaryButton } from '@/components/site/brand'
+import {
+  authCheckbox,
+  authErrorBox,
+  authFieldError,
+  authHint,
+  authInlineLink,
+  authInput,
+  authLabel,
+  authSelectTrigger,
+  authTextarea,
+} from '@/components/auth/auth-shell'
 import { createClient } from '@/lib/supabase/client'
 
 const lawyerSchema = z.object({
@@ -127,103 +137,109 @@ export function LawyerRegistrationForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
       {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <p role="alert" className={authErrorBox}>
+          {error}
+        </p>
       )}
 
       {/* Personal Information */}
-      <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Personal Information</h3>
+      <div className="space-y-5">
+        <Eyebrow>Personal information</Eyebrow>
 
         <div className="space-y-2">
-          <Label htmlFor="fullName">Full Name *</Label>
+          <Label htmlFor="fullName" className={authLabel}>Full Name *</Label>
           <Input
+            className={authInput}
             id="fullName"
             {...register('fullName')}
             placeholder="John Doe"
           />
           {errors.fullName && (
-            <p className="text-sm text-destructive">{errors.fullName.message}</p>
+            <p className={authFieldError}>{errors.fullName.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email Address *</Label>
+          <Label htmlFor="email" className={authLabel}>Email Address *</Label>
           <Input
+            className={authInput}
             id="email"
             type="email"
             {...register('email')}
             placeholder="john@lawfirm.com"
           />
           {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+            <p className={authFieldError}>{errors.email.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">Password *</Label>
+          <Label htmlFor="password" className={authLabel}>Password *</Label>
           <Input
+            className={authInput}
             id="password"
             type="password"
             {...register('password')}
             placeholder="••••••••"
           />
           {errors.password && (
-            <p className="text-sm text-destructive">{errors.password.message}</p>
+            <p className={authFieldError}>{errors.password.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">Phone Number *</Label>
+          <Label htmlFor="phone" className={authLabel}>Phone Number *</Label>
           <Input
+            className={authInput}
             id="phone"
             type="tel"
             {...register('phone')}
             placeholder="+27 XX XXX XXXX"
           />
           {errors.phone && (
-            <p className="text-sm text-destructive">{errors.phone.message}</p>
+            <p className={authFieldError}>{errors.phone.message}</p>
           )}
         </div>
       </div>
 
       {/* Professional Information */}
-      <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Professional Information</h3>
+      <div className="space-y-5 border-t border-hairline pt-8">
+        <Eyebrow>Professional information</Eyebrow>
 
         <div className="space-y-2">
-          <Label htmlFor="firmName">Law Firm Name *</Label>
+          <Label htmlFor="firmName" className={authLabel}>Law Firm Name *</Label>
           <Input
+            className={authInput}
             id="firmName"
             {...register('firmName')}
             placeholder="Doe & Associates"
           />
           {errors.firmName && (
-            <p className="text-sm text-destructive">{errors.firmName.message}</p>
+            <p className={authFieldError}>{errors.firmName.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="registrationNumber">Registration Number *</Label>
+          <Label htmlFor="registrationNumber" className={authLabel}>Registration Number *</Label>
           <Input
+            className={authInput}
             id="registrationNumber"
             {...register('registrationNumber')}
             placeholder="Law Society Registration #"
           />
           {errors.registrationNumber && (
-            <p className="text-sm text-destructive">
+            <p className={authFieldError}>
               {errors.registrationNumber.message}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="yearsExperience">Years of Experience *</Label>
+          <Label htmlFor="yearsExperience" className={authLabel}>Years of Experience *</Label>
           <Input
+            className={authInput}
             id="yearsExperience"
             type="number"
             {...register('yearsExperience')}
@@ -231,16 +247,16 @@ export function LawyerRegistrationForm() {
             min="2"
           />
           {errors.yearsExperience && (
-            <p className="text-sm text-destructive">
+            <p className={authFieldError}>
               {errors.yearsExperience.message}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="countryId">Country *</Label>
+          <Label htmlFor="countryId" className={authLabel}>Country *</Label>
           <Select onValueChange={(value) => setValue('countryId', value)}>
-            <SelectTrigger>
+            <SelectTrigger id="countryId" className={authSelectTrigger}>
               <SelectValue placeholder="Select country" />
             </SelectTrigger>
             <SelectContent>
@@ -249,93 +265,95 @@ export function LawyerRegistrationForm() {
             </SelectContent>
           </Select>
           {errors.countryId && (
-            <p className="text-sm text-destructive">{errors.countryId.message}</p>
+            <p className={authFieldError}>{errors.countryId.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="citiesServed">Cities Served (comma-separated) *</Label>
+          <Label htmlFor="citiesServed" className={authLabel}>Cities Served (comma-separated) *</Label>
           <Input
+            className={authInput}
             id="citiesServed"
             {...register('citiesServed')}
             placeholder="Cape Town, Johannesburg, Durban"
           />
           {errors.citiesServed && (
-            <p className="text-sm text-destructive">
+            <p className={authFieldError}>
               {errors.citiesServed.message}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="specializations">
+          <Label htmlFor="specializations" className={authLabel}>
             Specializations (comma-separated) *
           </Label>
           <Input
+            className={authInput}
             id="specializations"
             {...register('specializations')}
             placeholder="Residential, Commercial, Agricultural"
           />
           {errors.specializations && (
-            <p className="text-sm text-destructive">
+            <p className={authFieldError}>
               {errors.specializations.message}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="bio">Professional Bio (minimum 50 characters) *</Label>
+          <Label htmlFor="bio" className={authLabel}>Professional Bio (minimum 50 characters) *</Label>
           <Textarea
+            className={authTextarea}
             id="bio"
             {...register('bio')}
             placeholder="Tell us about your experience and expertise in property conveyancing..."
             rows={4}
           />
           {errors.bio && (
-            <p className="text-sm text-destructive">{errors.bio.message}</p>
+            <p className={authFieldError}>{errors.bio.message}</p>
           )}
         </div>
       </div>
 
       {/* Terms and Conditions */}
-      <div className="flex items-start space-x-2">
-        <Checkbox
-          id="terms"
-          checked={agreeToTerms}
-          onCheckedChange={(checked) => setValue('agreeToTerms', checked as boolean)}
-        />
-        <div className="grid gap-1.5 leading-none">
-          <label
-            htmlFor="terms"
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-          >
-            I agree to the terms and conditions *
-          </label>
-          <p className="text-sm text-muted-foreground">
-            I confirm that I have read and agree to the{' '}
-            <a href="/terms" className="text-primary hover:underline">
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a href="/lawyer-partnership" className="text-primary hover:underline">
-              Lawyer Partnership Agreement
-            </a>
-            .
-          </p>
+      <div className="border-t border-hairline pt-6">
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="terms"
+            className={authCheckbox}
+            checked={agreeToTerms}
+            onCheckedChange={(checked) => setValue('agreeToTerms', checked as boolean)}
+          />
+          <div className="grid gap-1.5">
+            <label htmlFor="terms" className="cursor-pointer text-[15px] font-semibold leading-snug text-navy">
+              I agree to the terms and conditions *
+            </label>
+            <p className={authHint}>
+              I confirm that I have read and agree to the{' '}
+              <a href="/terms" className={authInlineLink}>
+                Terms of Service
+              </a>{' '}
+              and{' '}
+              <a href="/lawyer-partnership" className={authInlineLink}>
+                Lawyer Partnership Agreement
+              </a>
+              .
+            </p>
+          </div>
         </div>
+        {errors.agreeToTerms && (
+          <p className={`mt-3 ${authFieldError}`}>{errors.agreeToTerms.message}</p>
+        )}
       </div>
-      {errors.agreeToTerms && (
-        <p className="text-sm text-destructive">{errors.agreeToTerms.message}</p>
-      )}
 
-      <Button type="submit" className="w-full" size="lg" disabled={loading}>
-        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      <button type="submit" disabled={loading} className={`${primaryButton} w-full disabled:opacity-70`}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         {loading ? 'Creating Account...' : 'Register as Lawyer'}
-      </Button>
+      </button>
 
-      <p className="text-xs text-center text-muted-foreground">
-        Your application will be reviewed within 24-48 hours. You'll receive an email
-        once verified.
+      <p className="text-[14px] leading-relaxed text-graphite">
+        We&apos;ll review your application and email you once you&apos;re verified.
       </p>
     </form>
   )

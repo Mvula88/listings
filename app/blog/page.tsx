@@ -1,16 +1,21 @@
 import { createClient } from '@/lib/supabase/server'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Calendar, Clock, User } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
-import { ScrollToTop } from '@/components/ui/scroll-to-top'
+import { AuthHeaderServer } from '@/components/layout/auth-header-server'
+import { PageFooter } from '@/components/layout/page-footer'
+import { PageIntro } from '@/components/layout/page-intro'
+import { Accent, bodyClass, container, h3Class, textLink } from '@/components/site/brand'
 
 export const metadata: Metadata = {
   title: 'Blog | Propzuri - Real Estate Tips & Insights',
   description: 'Expert advice on buying, selling, and investing in real estate. Market insights, legal tips, and success stories.',
   keywords: 'real estate blog, property tips, buying guide, selling tips, market insights',
+}
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return null
+  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export default async function BlogPage({
@@ -44,154 +49,110 @@ export default async function BlogPage({
 
   const { data: posts } = await query
 
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="border-b bg-gradient-to-b from-primary/5 to-background">
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Propzuri Blog
-            </h1>
-            <p className="text-xl text-muted-foreground">
-              Expert insights, tips, and stories from the world of commission-free real estate
-            </p>
-          </div>
-        </div>
-      </div>
+  const filterClass = (active: boolean) =>
+    `inline-flex min-h-[44px] items-center text-[15px] underline-offset-4 transition-colors ${
+      active ? 'font-semibold text-navy underline decoration-2 decoration-brand-600' : 'text-graphite hover:text-navy'
+    }`
 
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid lg:grid-cols-4 gap-8">
-          {/* Sidebar - Categories */}
-          <aside className="lg:col-span-1">
-            <Card className="sticky top-4">
-              <CardHeader>
-                <CardTitle className="text-lg">Categories</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Link
-                  href="/blog"
-                  className={`block px-3 py-2 rounded-lg transition-colors ${
-                    !params.category
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
-                  }`}
-                >
-                  All Posts
+  return (
+    <div className="min-h-screen bg-white text-charcoal">
+      <AuthHeaderServer />
+
+      <main>
+        <PageIntro
+          eyebrow="Blog"
+          title={
+            <>
+              Propzuri <Accent>Blog</Accent>
+            </>
+          }
+          text="Expert insights, tips, and stories from the world of commission-free real estate"
+        />
+
+        <section className="border-t border-hairline">
+          <div className={`${container} py-10 md:py-14`}>
+            {/* Categories */}
+            {categories && categories.length > 0 && (
+              <nav aria-label="Categories" className="flex flex-wrap gap-x-6 border-b border-hairline pb-2">
+                <Link href="/blog" className={filterClass(!params.category)} aria-current={!params.category ? 'page' : undefined}>
+                  All posts
                 </Link>
-                {categories?.map((category: any) => (
+                {categories.map((category: any) => (
                   <Link
                     key={category.id}
                     href={`/blog?category=${category.slug}`}
-                    className={`block px-3 py-2 rounded-lg transition-colors ${
-                      params.category === category.slug
-                        ? 'bg-primary text-primary-foreground'
-                        : 'hover:bg-muted'
-                    }`}
+                    className={filterClass(params.category === category.slug)}
+                    aria-current={params.category === category.slug ? 'page' : undefined}
                   >
-                    <div className="flex items-center justify-between">
-                      <span>{category.name}</span>
-                      <div
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: category.color }}
-                      />
-                    </div>
+                    {category.name}
                   </Link>
                 ))}
-              </CardContent>
-            </Card>
-          </aside>
+              </nav>
+            )}
 
-          {/* Main Content - Blog Posts */}
-          <div className="lg:col-span-3">
+            {/* Posts */}
             {posts && posts.length > 0 ? (
-              <div className="space-y-8">
+              <ul className="max-w-[960px]">
                 {posts.map((post: any) => {
                   const category = categories?.find((c: any) => c.slug === post.category)
+                  const date = formatDate(post.published_at)
 
                   return (
-                    <Card key={post.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                      <Link href={`/blog/${post.slug}`}>
-                        <div className="grid md:grid-cols-3 gap-6">
-                          {/* Image */}
-                          {post.cover_image && (
-                            <div className="relative h-48 md:h-full bg-muted">
-                              <Image
-                                src={post.cover_image}
-                                alt={post.title}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                          )}
-
-                          {/* Content */}
-                          <div className={post.cover_image ? 'md:col-span-2 p-6' : 'md:col-span-3 p-6'}>
-                            <div className="flex items-center gap-2 mb-3">
-                              {category && (
-                                <Badge
-                                  style={{
-                                    backgroundColor: category.color,
-                                    color: 'white',
-                                  }}
-                                >
-                                  {category.name}
-                                </Badge>
-                              )}
-                              {post.tags?.slice(0, 2).map((tag: string) => (
-                                <Badge key={tag} variant="outline">
-                                  {tag}
-                                </Badge>
-                              ))}
-                            </div>
-
-                            <h2 className="text-2xl font-bold mb-2 hover:text-primary transition-colors">
-                              {post.title}
-                            </h2>
-
-                            {post.excerpt && (
-                              <p className="text-muted-foreground mb-4 line-clamp-2">
-                                {post.excerpt}
-                              </p>
-                            )}
-
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                              <div className="flex items-center gap-1">
-                                <User className="h-4 w-4" />
-                                <span>{post.author?.full_name || 'Propzuri Team'}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4" />
-                                <span>{new Date(post.published_at).toLocaleDateString()}</span>
-                              </div>
-                              {post.reading_time_minutes && (
-                                <div className="flex items-center gap-1">
-                                  <Clock className="h-4 w-4" />
-                                  <span>{post.reading_time_minutes} min read</span>
-                                </div>
-                              )}
-                            </div>
+                    <li key={post.id} className="border-b border-hairline last:border-b-0">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className={`group grid gap-5 py-8 ${post.cover_image ? 'md:grid-cols-[280px_1fr] md:gap-8' : ''}`}
+                      >
+                        {post.cover_image && (
+                          <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] bg-photo-empty">
+                            <Image
+                              src={post.cover_image}
+                              alt=""
+                              fill
+                              sizes="(min-width: 768px) 280px, 100vw"
+                              className="object-cover"
+                            />
                           </div>
+                        )}
+                        <div className="min-w-0">
+                          {category && (
+                            <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-700">
+                              {category.name}
+                            </p>
+                          )}
+                          <h2 className="mt-2 text-[22px] font-semibold leading-snug tracking-[-0.015em] text-navy underline-offset-4 group-hover:underline md:text-[26px]">
+                            {post.title}
+                          </h2>
+                          {post.excerpt && <p className={`mt-3 line-clamp-2 ${bodyClass}`}>{post.excerpt}</p>}
+                          <p className="mt-4 text-[14px] text-graphite">
+                            {post.author?.full_name || 'Propzuri Team'}
+                            {date && <> · {date}</>}
+                            {post.reading_time_minutes && <> · {post.reading_time_minutes} min read</>}
+                          </p>
                         </div>
                       </Link>
-                    </Card>
+                    </li>
                   )
                 })}
-              </div>
+              </ul>
             ) : (
-              <div className="text-center py-16">
-                <h3 className="text-lg font-semibold mb-2">No posts found</h3>
-                <p className="text-muted-foreground">
-                  Check back soon for new content!
+              <div className="max-w-[560px] py-10">
+                <h2 className={h3Class}>{params.category ? 'No posts in this category yet' : 'No posts yet'}</h2>
+                <p className={`mt-2 ${bodyClass}`}>
+                  We haven&apos;t published any articles here yet. Check back soon.
                 </p>
+                {params.category && (
+                  <Link href="/blog" className={`mt-4 inline-flex min-h-[44px] items-center ${textLink}`}>
+                    See all posts
+                  </Link>
+                )}
               </div>
             )}
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
-      {/* Scroll to Top Button */}
-      <ScrollToTop />
+      <PageFooter />
     </div>
   )
 }

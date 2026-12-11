@@ -2,11 +2,17 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Calendar, Clock, User, ArrowLeft, Share2 } from 'lucide-react'
 import type { Metadata } from 'next'
 import { sanitizeHTML } from '@/lib/utils/sanitize'
+import { AuthHeaderServer } from '@/components/layout/auth-header-server'
+import { PageFooter } from '@/components/layout/page-footer'
+import { PageIntro } from '@/components/layout/page-intro'
+import { Accent, Eyebrow, container, h2Class, h3Class, section, sectionInner, textLink } from '@/components/site/brand'
+import { legalProse } from '@/components/site/legal'
+
+// Reading styles for the article body (HTML from the database): the same type as the legal pages,
+// plus quotes and images.
+const articleProse = `${legalProse} [&_h2]:mt-10 [&_blockquote]:mt-6 [&_blockquote]:border-l-2 [&_blockquote]:border-brand-600 [&_blockquote]:pl-4 [&_blockquote]:text-navy [&_img]:mt-6 [&_img]:rounded-[14px] [&_img]:bg-photo-empty [&>*:first-child]:mt-0`
 
 export async function generateMetadata({
   params,
@@ -142,146 +148,111 @@ export default async function BlogPostPage({
     },
   }
 
+  const date = new Date(post.published_at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white text-charcoal">
       {/* JSON-LD */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Header */}
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur z-40">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/blog">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Blog
-              </Button>
-            </Link>
-            <Button variant="outline" size="icon">
-              <Share2 className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </header>
+      <AuthHeaderServer />
 
-      {/* Cover Image */}
-      {post.cover_image && (
-        <div className="relative h-[400px] bg-muted">
-          <Image
-            src={post.cover_image}
-            alt={post.title}
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
-      )}
-
-      {/* Content */}
-      <article className="container max-w-4xl mx-auto px-4 py-12">
-        {/* Meta */}
-        <div className="mb-6">
-          {category && (
-            <Badge
-              className="mb-4"
-              style={{
-                backgroundColor: category.color,
-                color: 'white',
-              }}
-            >
-              {category.name}
-            </Badge>
-          )}
-
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{post.title}</h1>
-
-          {post.excerpt && (
-            <p className="text-xl text-muted-foreground mb-6">{post.excerpt}</p>
-          )}
-
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              {post.author?.avatar_url && (
-                <Image
-                  src={post.author.avatar_url}
-                  alt={post.author.full_name || 'Author'}
-                  width={32}
-                  height={32}
-                  className="rounded-full"
-                />
-              )}
-              <span className="font-medium">
-                {post.author?.full_name || 'Propzuri Team'}
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Calendar className="h-4 w-4" />
-              <span>{new Date(post.published_at).toLocaleDateString()}</span>
-            </div>
+      <main>
+        <PageIntro eyebrow={category?.name || 'Blog'} title={post.title} text={post.excerpt || undefined}>
+          <p className="text-[15px] text-graphite">
+            {post.author?.full_name || 'Propzuri Team'}
+            <span aria-hidden="true"> · </span>
+            {date}
             {post.reading_time_minutes && (
-              <div className="flex items-center gap-1">
-                <Clock className="h-4 w-4" />
-                <span>{post.reading_time_minutes} min read</span>
-              </div>
+              <>
+                <span aria-hidden="true"> · </span>
+                {post.reading_time_minutes} min read
+              </>
             )}
-          </div>
-        </div>
+          </p>
+        </PageIntro>
 
-        {/* Tags */}
-        {post.tags && post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8">
-            {post.tags.map((tag: string) => (
-              <Badge key={tag} variant="outline">
-                {tag}
-              </Badge>
-            ))}
+        {/* Cover Image */}
+        {post.cover_image && (
+          <div className={container}>
+            <div className="relative aspect-[16/9] max-w-[960px] overflow-hidden rounded-[14px] bg-photo-empty">
+              <Image
+                src={post.cover_image}
+                alt={post.title}
+                fill
+                sizes="(min-width: 1024px) 960px, 100vw"
+                className="object-cover"
+                priority
+              />
+            </div>
           </div>
         )}
 
-        {/* Content - Sanitized to prevent XSS attacks */}
-        <div
-          className="prose prose-lg max-w-none"
-          dangerouslySetInnerHTML={{ __html: sanitizeHTML(post.content) }}
-        />
+        {/* Content */}
+        <article className={`${container} py-12 md:py-16`}>
+          {/* Content - Sanitized to prevent XSS attacks */}
+          <div
+            className={`max-w-[720px] ${articleProse}`}
+            dangerouslySetInnerHTML={{ __html: sanitizeHTML(post.content) }}
+          />
+
+          {post.tags && post.tags.length > 0 && (
+            <p className="mt-10 max-w-[720px] border-t border-hairline pt-6 text-[15px] text-graphite">
+              Tags: {post.tags.join(', ')}
+            </p>
+          )}
+
+          <Link href="/blog" className={`mt-6 inline-flex min-h-[44px] items-center ${textLink}`}>
+            All articles
+          </Link>
+        </article>
 
         {/* Related Posts */}
         {relatedPosts && relatedPosts.length > 0 && (
-          <div className="mt-16 pt-8 border-t">
-            <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {relatedPosts.map((related: any) => (
-                <Link
-                  key={related.id}
-                  href={`/blog/${related.slug}`}
-                  className="group"
-                >
-                  {related.cover_image && (
-                    <div className="relative h-48 bg-muted rounded-lg overflow-hidden mb-3">
-                      <Image
-                        src={related.cover_image}
-                        alt={related.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-                  )}
-                  <h3 className="font-semibold group-hover:text-primary transition-colors line-clamp-2">
-                    {related.title}
-                  </h3>
-                  {related.excerpt && (
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                      {related.excerpt}
-                    </p>
-                  )}
-                </Link>
-              ))}
+          <section className={section}>
+            <div className={sectionInner}>
+              <Eyebrow>Keep reading</Eyebrow>
+              <h2 className={`mt-4 ${h2Class}`}>
+                Related <Accent>articles.</Accent>
+              </h2>
+              <ul className="mt-10 grid gap-0 md:grid-cols-3 md:gap-10">
+                {relatedPosts.map((related: any) => (
+                  <li key={related.id} className="border-t border-hairline py-6 md:border-t-2 md:border-navy">
+                    <Link href={`/blog/${related.slug}`} className="group block">
+                      {related.cover_image && (
+                        <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-[14px] bg-photo-empty">
+                          <Image
+                            src={related.cover_image}
+                            alt=""
+                            fill
+                            sizes="(min-width: 768px) 360px, 100vw"
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+                      <h3 className={`line-clamp-2 underline-offset-4 group-hover:underline ${h3Class}`}>
+                        {related.title}
+                      </h3>
+                      {related.excerpt && (
+                        <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-graphite">{related.excerpt}</p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </section>
         )}
-      </article>
+      </main>
+
+      <PageFooter />
     </div>
   )
 }

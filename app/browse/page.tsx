@@ -1,15 +1,16 @@
 import { createClient } from '@/lib/supabase/server'
-import { PropertyCard } from '@/components/properties/property-card'
 import { PropertyFilters } from '@/components/properties/property-filters'
-import { FilterDrawer } from '@/components/properties/filter-drawer'
 import { SortSelect } from '@/components/properties/sort-select'
-import { Search, MapPin } from 'lucide-react'
 import { propertyTypes } from '@/lib/property-types'
 import { withSampleFallback } from '@/lib/data/sample-properties'
+import { toHomeListing } from '@/lib/data/home-listings'
 import { ScrollToTop } from '@/components/ui/scroll-to-top'
-import { AuthHeader } from '@/components/layout/auth-header'
-import { PageFooter } from '@/components/layout/page-footer'
-import { isFreeLaunch } from '@/lib/settings'
+import { HomeHeader } from '@/components/home/home-header'
+import { MobileSearch } from '@/components/home/mobile-search'
+import { CategoryTabs } from '@/components/home/category-tabs'
+import { ListingCard } from '@/components/home/listing-card'
+import { HomeFooter } from '@/components/home/home-footer'
+import { BottomNav } from '@/components/home/bottom-nav'
 import Link from 'next/link'
 
 interface SearchParams {
@@ -30,27 +31,18 @@ export default async function BrowsePropertiesPage({
 }) {
   const supabase = await createClient()
   const params = await searchParams
-  const freeLaunch = await isFreeLaunch()
 
-  // Get current user to check favorites
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Get user profile if logged in
-  let profile = null
+  let name: string | null = null
   let userFavorites: string[] = []
   if (user) {
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('*, email, phone')
-      .eq('id', user.id)
-      .single()
-    profile = profileData
-
-    const { data: favorites } = await supabase
-      .from('property_favorites')
-      .select('property_id')
-      .eq('user_id', user.id) as { data: { property_id: string }[] | null }
-    userFavorites = favorites?.map(f => f.property_id) || []
+    const [{ data: profileData }, { data: favorites }] = await Promise.all([
+      supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+      supabase.from('property_favorites').select('property_id').eq('user_id', user.id),
+    ])
+    name = (profileData as { full_name?: string } | null)?.full_name ?? user.email ?? null
+    userFavorites = ((favorites as { property_id: string }[] | null) || []).map((f) => f.property_id)
   }
 
   // Build query - show active properties
@@ -169,131 +161,100 @@ export default async function BrowsePropertiesPage({
     .eq('is_active', true)
     .order('name')
 
-  const typeLabel = propertyTypes.find((t) => t.value === params.type)?.label
-  const heading = typeLabel ? `${typeLabel} for sale` : 'Property for sale'
+  const activeType = propertyTypes.some((t) => t.value === params.type) ? params.type : undefined
+  const typeLabel = propertyTypes.find((t) => t.value === activeType)?.label
+  const place = params.city?.trim()
+  const heading = `${typeLabel ?? 'Property'} for sale${place ? ` in ${place}` : ''}`
+  const listings = (properties || []).map(toHomeListing)
+  const favoriteIds = new Set(userFavorites)
+  const signedIn = Boolean(user)
+  const sellHref = signedIn ? '/properties/new' : '/sell'
+  const hasFilters = Object.entries(params).some(([k, v]) => v && k !== 'sort')
 
   return (
-    <div className="min-h-screen bg-page flex flex-col">
-      <AuthHeader user={user} profile={profile} />
+    <div className="min-h-screen bg-white pb-[calc(68px+env(safe-area-inset-bottom))] text-charcoal md:pb-0">
+      <HomeHeader
+        signedIn={signedIn}
+        name={name}
+        sellHref={sellHref}
+        activeType={activeType}
+        searchWhere={params.q || params.city}
+        searchMaxPrice={params.maxPrice}
+      />
 
-      {/* Heading and search, laid out like NamBuyer's car list */}
-      <section className="border-b border-stone-200 bg-page">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6 sm:pt-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-ink">{heading}</h1>
-          <p className="mt-1 text-stone-600">
-            Listed directly by owners across Namibia and South Africa. No agent commission.
-          </p>
+      {/* Phones: search pill under the slim header, as on the homepage */}
+      <div className="px-4 pt-3 pb-1 md:hidden">
+        <MobileSearch countries={countries || []} currentFilters={{ ...params }} />
+      </div>
 
-          <form className="mt-6 rounded-xl border border-stone-200 bg-white p-3 sm:p-4 flex flex-col md:flex-row gap-3">
-            {params.type && <input type="hidden" name="type" value={params.type} />}
-            <label className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500 pointer-events-none" />
-              <input
-                name="q"
-                placeholder="Search by keyword, e.g. 3 bedroom, plot, farm"
-                defaultValue={params.q}
-                aria-label="Keyword"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-[15px] text-ink placeholder-stone-500 focus:border-brand-600 focus:outline-none"
-              />
-            </label>
-            <label className="relative md:w-56">
-              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500 pointer-events-none" />
-              <input
-                name="city"
-                placeholder="Town or city"
-                defaultValue={params.city}
-                aria-label="Town or city"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-[15px] text-ink placeholder-stone-500 focus:border-brand-600 focus:outline-none"
-              />
-            </label>
-            <button
-              type="submit"
-              className="rounded-lg bg-brand-600 hover:bg-brand-700 px-6 py-2.5 text-[15px] font-semibold text-white transition-colors"
-            >
-              Search
-            </button>
-          </form>
+      <CategoryTabs active={activeType} basePath="/browse" keep={{ ...params }} />
 
-          {/* Property types */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              href="/browse"
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                !params.type ? 'border-brand-600 bg-brand-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:border-brand-600'
-              }`}
-            >
-              All
-            </Link>
-            {propertyTypes.map((t) => (
-              <Link
-                key={t.value}
-                href={`/browse?type=${t.value}`}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  params.type === t.value
-                    ? 'border-brand-600 bg-brand-600 text-white'
-                    : 'border-stone-300 bg-white text-stone-700 hover:border-brand-600'
-                }`}
-              >
-                {t.label}
-              </Link>
-            ))}
+      <main className="mx-auto max-w-[1360px] px-4 pt-5 pb-12 md:px-6 md:pt-8 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <h1 className="text-[24px] font-bold tracking-[-0.02em] text-charcoal md:text-[30px]">{heading}</h1>
+            <p className="mt-1 text-[14px] text-graphite">
+              {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
+              {params.q ? <> matching &ldquo;{params.q}&rdquo;</> : null}
+              {' · '}listed by the owners, no commission
+            </p>
           </div>
-
-          {/* Phones: the full filter list opens in a drawer */}
-          <div className="mt-4 md:hidden">
-            <FilterDrawer countries={countries || []} currentFilters={params} />
+          <div className="flex items-center gap-2">
+            <SortSelect currentSort={params.sort} />
           </div>
         </div>
-      </section>
 
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
-        <div className="flex gap-8">
-          {/* Filters sidebar, desktop only */}
-          <aside className="hidden md:block w-72 shrink-0">
-            <div className="sticky top-24 rounded-xl border border-stone-200 bg-white p-5">
+        <div className="mt-6 flex gap-8 md:mt-8">
+          {/* Filters sidebar, tablet and desktop */}
+          <aside className="hidden w-64 shrink-0 md:block">
+            <div className="sticky top-24 rounded-[16px] border border-hairline bg-white p-5">
               <PropertyFilters countries={countries || []} currentFilters={params} />
             </div>
           </aside>
 
-          <main className="flex-1 min-w-0">
-            {sample.isSample && (
-              <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-                Sample listings: shown only on your computer while there are no real listings. Visitors never see these.
-              </p>
-            )}
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <p className="text-sm text-stone-600">
-                {properties?.length || 0} {properties?.length === 1 ? 'property' : 'properties'}
-              </p>
-              <SortSelect currentSort={params.sort} />
-            </div>
-
-            {properties && properties.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {properties.map((property: any) => (
-                  <PropertyCard
-                    key={property.id}
-                    property={property}
-                    initialFavorited={userFavorites.includes(property.id)}
-                    freeLaunch={freeLaunch}
-                  />
+          <div className="min-w-0 flex-1">
+            {listings.length > 0 ? (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 lg:grid-cols-3 xl:grid-cols-4">
+                {listings.map((listing) => (
+                  <ListingCard key={listing.id} listing={listing} favorited={favoriteIds.has(listing.id)} />
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-stone-300 py-16 text-center">
-                <p className="text-stone-600">No properties match your search yet.</p>
-                <Link href="/browse" className="mt-2 inline-block font-semibold text-brand-700 hover:text-brand-800">
-                  Clear all filters
-                </Link>
-              </div>
+              <section className="rounded-[16px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
+                <h2 className="text-[18px] font-bold text-charcoal">Nothing matches your search yet</h2>
+                <p className="mt-1 text-[14px] text-graphite">
+                  New listings come in every week. Try fewer filters, or list your own property free.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {hasFilters && (
+                    <Link
+                      href="/browse"
+                      className="inline-flex h-10 items-center rounded-[10px] border border-hairline px-5 text-[14px] font-semibold text-charcoal hover:bg-[#f7f7f7]"
+                    >
+                      Clear all filters
+                    </Link>
+                  )}
+                  <Link
+                    href={sellHref}
+                    className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+                  >
+                    List it free
+                  </Link>
+                </div>
+              </section>
             )}
-          </main>
+
+            {sample.isSample && (
+              <p className="mt-8 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-[13px] text-amber-900">
+                Sample listings, shown only on your computer while there are no real listings. Visitors never see these.
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      </main>
 
-      <PageFooter />
-
-      {/* Scroll to Top Button */}
+      <HomeFooter />
+      <BottomNav signedIn={signedIn} sellHref={sellHref} />
       <ScrollToTop />
     </div>
   )

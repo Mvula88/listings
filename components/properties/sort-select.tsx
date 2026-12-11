@@ -23,16 +23,16 @@ export function SortSelect({ currentSort }: SortSelectProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-muted-foreground hidden sm:inline">Sort by:</span>
+      <span className="hidden text-[13px] text-graphite sm:inline">Sort</span>
       <Select value={currentSort || 'newest'} onValueChange={handleSortChange}>
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="h-10 w-[168px] rounded-[10px] border-hairline text-[14px] text-charcoal">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="newest">Newest First</SelectItem>
-          <SelectItem value="price-asc">Price: Low to High</SelectItem>
-          <SelectItem value="price-desc">Price: High to Low</SelectItem>
-          <SelectItem value="popular">Most Popular</SelectItem>
+          <SelectItem value="newest">Newest first</SelectItem>
+          <SelectItem value="price-asc">Price: low to high</SelectItem>
+          <SelectItem value="price-desc">Price: high to low</SelectItem>
+          <SelectItem value="popular">Most viewed</SelectItem>
         </SelectContent>
       </Select>
     </div>

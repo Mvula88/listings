@@ -1,20 +1,16 @@
 import { createClient } from '@/lib/supabase/server'
-import { AuthHeader } from './auth-header'
+import { HomeHeader } from '@/components/home/home-header'
 
+/** Header for public pages: the same header as the homepage and /sell. */
 export async function AuthHeaderServer() {
   const supabase = await createClient()
-
   const { data: { user } } = await supabase.auth.getUser()
 
-  let profile = null
+  let name: string | null = null
   if (user) {
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('*, email, phone')
-      .eq('id', user.id)
-      .single()
-    profile = profileData
+    const { data } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
+    name = (data as { full_name?: string } | null)?.full_name ?? user.email ?? null
   }
 
-  return <AuthHeader user={user} profile={profile} />
+  return <HomeHeader signedIn={Boolean(user)} name={name} sellHref={user ? '/properties/new' : '/sell'} />
 }

@@ -3,18 +3,27 @@
 import { useState, useEffect } from 'react'
 import { trackPixel } from '@/lib/meta-pixel'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useFreeLaunch } from '@/lib/hooks/use-free-launch'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, AlertCircle, TrendingDown, Shield, Users, Sparkles } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Accent, Eyebrow, primaryButton } from '@/components/site/brand'
+import {
+  AuthShell,
+  AuthSidePanel,
+  AuthTopBar,
+  authErrorBox,
+  authH1,
+  authInlineLink,
+  authInput,
+  authLabel,
+  authSelectTrigger,
+  authSubtitle,
+} from '@/components/auth/auth-shell'
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -125,231 +134,163 @@ export default function RegisterPage() {
     }
   }
 
+  const accountTypes = [
+    { value: 'buyer', label: 'Buyer', hint: 'Looking to buy' },
+    { value: 'seller', label: 'Seller', hint: 'Selling property' },
+    { value: 'lawyer', label: 'Lawyer', hint: 'Conveyancer' },
+  ]
+
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Form */}
-      <div className="flex-1 flex items-center justify-center p-4 md:p-8">
-        <div className="w-full max-w-lg">
-          <div className="mb-8">
-            <Link href="/" className="inline-block">
-              <Image
-                src="/propzuri-logo.png"
-                alt="Propzuri"
-                width={180}
-                height={50}
-                className="h-10 w-auto"
-              />
-            </Link>
-          </div>
+    <AuthShell
+      topBar={<AuthTopBar prompt="Have an account?" linkText="Log in" href="/login" />}
+      aside={
+        <AuthSidePanel
+          firstPointText={freeLaunch ? 'List and sell without paying Propzuri anything.' : undefined}
+        />
+      }
+    >
+      <Eyebrow>Free to join</Eyebrow>
+      <h1 className={`mt-3 ${authH1}`}>
+        Create your <Accent>account.</Accent>
+      </h1>
+      <p className={authSubtitle}>Buy or sell property directly, with a verified conveyancer for the transfer.</p>
 
-          <Card className="border border-stone-200 shadow-none">
-            <CardHeader className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full w-fit mb-2">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-medium text-primary">Free to Join</span>
-              </div>
-              <CardTitle className="text-2xl">Create an account</CardTitle>
-              <CardDescription>
-                Join Propzuri and save thousands on real estate
-              </CardDescription>
-            </CardHeader>
-            <form onSubmit={handleRegister}>
-              <CardContent className="space-y-4">
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
+      <form onSubmit={handleRegister} className="mt-8 space-y-5">
+        {error && (
+          <p role="alert" className={authErrorBox}>
+            {error}
+          </p>
+        )}
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
-                    <Input
-                      id="fullName"
-                      type="text"
-                      placeholder="John Doe"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                      required
-                      disabled={loading}
-                      className="h-11"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="+27 123 456 789"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                      disabled={loading}
-                      className="h-11"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    required
-                    disabled={loading}
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      value={formData.password}
-                      onChange={(e) => setFormData({...formData, password: e.target.value})}
-                      required
-                      disabled={loading}
-                      className="h-11"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm Password</Label>
-                    <Input
-                      id="confirmPassword"
-                      type="password"
-                      value={formData.confirmPassword}
-                      onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
-                      required
-                      disabled={loading}
-                      className="h-11"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>I am a...</Label>
-                  <RadioGroup
-                    value={formData.userType}
-                    onValueChange={(value) => setFormData({...formData, userType: value})}
-                    disabled={loading}
-                    className="grid grid-cols-3 gap-3"
-                  >
-                    <div>
-                      <RadioGroupItem value="buyer" id="buyer" className="peer sr-only" />
-                      <Label
-                        htmlFor="buyer"
-                        className="flex flex-col items-center justify-center rounded-xl border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
-                      >
-                        <Users className="h-5 w-5 mb-1 text-primary" />
-                        <span className="text-sm font-medium">Buyer</span>
-                      </Label>
-                    </div>
-                    <div>
-                      <RadioGroupItem value="seller" id="seller" className="peer sr-only" />
-                      <Label
-                        htmlFor="seller"
-                        className="flex flex-col items-center justify-center rounded-xl border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
-                      >
-                        <TrendingDown className="h-5 w-5 mb-1 text-primary" />
-                        <span className="text-sm font-medium">Seller</span>
-                      </Label>
-                    </div>
-                    <div>
-                      <RadioGroupItem value="lawyer" id="lawyer" className="peer sr-only" />
-                      <Label
-                        htmlFor="lawyer"
-                        className="flex flex-col items-center justify-center rounded-xl border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-emerald-600 peer-data-[state=checked]:bg-emerald-500/5 cursor-pointer transition-all"
-                      >
-                        <Shield className="h-5 w-5 mb-1 text-emerald-600" />
-                        <span className="text-sm font-medium">Lawyer</span>
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="country">Country</Label>
-                  <Select
-                    value={formData.country}
-                    onValueChange={(value) => setFormData({...formData, country: value})}
-                    disabled={loading}
-                  >
-                    <SelectTrigger className="h-11">
-                      <SelectValue placeholder="Select your country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {countries.map((country) => (
-                        <SelectItem key={country.id} value={country.id}>
-                          {country.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-              <CardFooter className="flex flex-col space-y-4">
-                <Button
-                  type="submit"
-                  className="w-full h-11"
-                  size="lg"
-                  disabled={loading}
+        <div className="space-y-2">
+          <Label className={authLabel}>I am a</Label>
+          <RadioGroup
+            value={formData.userType}
+            onValueChange={(value) => setFormData({...formData, userType: value})}
+            disabled={loading}
+            className="grid grid-cols-3 gap-2 pt-1"
+          >
+            {accountTypes.map((t) => (
+              <div key={t.value}>
+                <RadioGroupItem value={t.value} id={t.value} className="peer sr-only" />
+                <Label
+                  htmlFor={t.value}
+                  className="flex min-h-[64px] cursor-pointer flex-col justify-center rounded-[10px] border border-hairline bg-white px-3 py-3 transition-colors hover:border-[#cfcfcf] peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-data-[state=checked]:border-brand-600 peer-data-[state=checked]:bg-brand-50"
                 >
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Create Account
-                </Button>
-                <p className="text-sm text-center text-muted-foreground">
-                  Already have an account?{' '}
-                  <Link href="/login" className="text-primary hover:underline font-medium">
-                    Sign in
-                  </Link>
-                </p>
-              </CardFooter>
-            </form>
-          </Card>
-        </div>
-      </div>
-
-      {/* Right side: why join, on the dark green band used across the site */}
-      <div className="hidden lg:flex flex-1 bg-brand-900 text-white">
-        <div className="flex flex-col justify-center p-12 max-w-lg mx-auto">
-          <h2 className="text-3xl font-bold mb-8 text-white">Why join Propzuri?</h2>
-
-          <ul className="space-y-6">
-            {[
-              {
-                icon: TrendingDown,
-                title: freeLaunch ? 'Free during our launch' : 'No agent commission',
-                text: freeLaunch
-                  ? 'List and sell without paying Propzuri anything. You keep the agent commission.'
-                  : 'Free to list. A small one-off fee at closing instead of a 5-6% agent commission.',
-              },
-              {
-                icon: Users,
-                title: 'Deal directly',
-                text: 'Buyers and sellers talk to each other on Propzuri. No middleman.',
-              },
-              {
-                icon: Shield,
-                title: 'Verified lawyers',
-                text: 'A verified conveyancing lawyer drafts the contract and registers the transfer.',
-              },
-            ].map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-4">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-fresh-300" aria-hidden />
-                <div>
-                  <h3 className="font-semibold text-lg mb-1">{title}</h3>
-                  <p className="text-white/75">{text}</p>
-                </div>
-              </li>
+                  <span className="text-[15px] font-semibold leading-tight text-navy">{t.label}</span>
+                  <span className="mt-1 text-[12px] font-normal leading-tight text-graphite">{t.hint}</span>
+                </Label>
+              </div>
             ))}
-          </ul>
+          </RadioGroup>
         </div>
-      </div>
-    </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="fullName" className={authLabel}>Full name</Label>
+            <Input
+              id="fullName"
+              type="text"
+              autoComplete="name"
+              placeholder="John Doe"
+              value={formData.fullName}
+              onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+              required
+              disabled={loading}
+              className={authInput}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phone" className={authLabel}>Phone</Label>
+            <Input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+264 81 123 4567"
+              value={formData.phone}
+              onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              disabled={loading}
+              className={authInput}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="email" className={authLabel}>Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={formData.email}
+            onChange={(e) => setFormData({...formData, email: e.target.value})}
+            required
+            disabled={loading}
+            className={authInput}
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="password" className={authLabel}>Password</Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              value={formData.password}
+              onChange={(e) => setFormData({...formData, password: e.target.value})}
+              required
+              disabled={loading}
+              className={authInput}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="confirmPassword" className={authLabel}>Confirm password</Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={formData.confirmPassword}
+              onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+              required
+              disabled={loading}
+              className={authInput}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="country" className={authLabel}>Country</Label>
+          <Select
+            value={formData.country}
+            onValueChange={(value) => setFormData({...formData, country: value})}
+            disabled={loading}
+          >
+            <SelectTrigger id="country" className={authSelectTrigger}>
+              <SelectValue placeholder="Select your country" />
+            </SelectTrigger>
+            <SelectContent>
+              {countries.map((country) => (
+                <SelectItem key={country.id} value={country.id}>
+                  {country.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <button type="submit" disabled={loading} className={`${primaryButton} w-full disabled:opacity-70`}>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          Create account
+        </button>
+      </form>
+
+      <p className="mt-8 border-t border-hairline pt-6 text-[15px] text-graphite">
+        Already have an account?{' '}
+        <Link href="/login" className={authInlineLink}>
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   )
 }

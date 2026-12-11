@@ -1,140 +1,87 @@
 import { Metadata } from 'next'
 import { LawyerRegistrationForm } from '@/components/lawyers/lawyer-registration-form'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Scale, CheckCircle, DollarSign, Users } from 'lucide-react'
 import Link from 'next/link'
+import { Accent, Eyebrow } from '@/components/site/brand'
+import { AuthShell, AuthTopBar, authH1, authInlineLink, authSubtitle } from '@/components/auth/auth-shell'
 
 export const metadata: Metadata = {
   title: 'Lawyer Registration | Propzuri',
   description: 'Join Propzuri as a verified conveyancing lawyer and grow your practice',
 }
 
+const benefits = [
+  {
+    title: 'New conveyancing work',
+    text: 'When a buyer and seller on Propzuri agree a price, they choose a verified conveyancer from the platform to handle the transfer.',
+  },
+  {
+    title: 'Your own fees',
+    text: 'You agree and charge your conveyancing fee directly with your clients, as you do today.',
+  },
+  {
+    title: 'Less admin',
+    text: 'Listings, messages, viewings and offers happen on Propzuri. You focus on the legal work.',
+  },
+]
+
+const requirements = [
+  'Valid practicing certificate for conveyancing law',
+  'Registered with Law Society of South Africa or Namibia',
+  'Professional indemnity insurance',
+  'Minimum 2 years experience in property conveyancing',
+]
+
 export default function LawyerRegistrationPage() {
   return (
-    <div className="min-h-screen bg-page">
-      <div className="container max-w-6xl mx-auto px-4 py-12">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
-            <Scale className="h-8 w-8 text-primary" />
-          </div>
-          <h1 className="text-4xl font-bold mb-4">Join Propzuri as a Lawyer</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Expand your conveyancing practice and earn commission on every successful transaction
-          </p>
-        </div>
+    <AuthShell
+      topBar={<AuthTopBar prompt="Have an account?" linkText="Log in" href="/login" />}
+      aside={
+        <aside className="lg:sticky lg:top-8">
+          <div className="rounded-[14px] bg-[#faf9f6] p-7 md:p-8">
+            <Eyebrow>Why join Propzuri?</Eyebrow>
+            <ul className="mt-5">
+              {benefits.map((b) => (
+                <li key={b.title} className="border-t border-[#e6e3dd] py-4">
+                  <p className="text-[16px] font-semibold text-navy">{b.title}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-graphite">{b.text}</p>
+                </li>
+              ))}
+            </ul>
 
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-          {/* Benefits Section */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl">Why Join Propzuri?</CardTitle>
-                <CardDescription>
-                  Benefits of being a verified lawyer on our platform
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <DollarSign className="h-6 w-6 text-green-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Extra Income Stream</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Earn 10% commission on platform fees for every transaction you close.
-                      Keep R750-R4,500 per deal (average R90K extra per year for 10 deals).
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Users className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Quality Leads</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Get matched with verified buyers and sellers who are serious about closing deals.
-                      No more chasing cold leads.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <CheckCircle className="h-6 w-6 text-purple-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Streamlined Process</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Our platform handles client matching and fee collection at closing.
-                      You focus on the legal work.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mt-6">
-                  <h4 className="font-semibold text-primary mb-2">Commission Tiers</h4>
-                  <ul className="text-sm space-y-2 text-muted-foreground">
-                    <li><strong className="text-foreground">Bronze (10%):</strong> Standard partners</li>
-                    <li><strong className="text-foreground">Silver (15%):</strong> 50+ transactions</li>
-                    <li><strong className="text-foreground">Gold (25%):</strong> 100+ transactions</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Requirements</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 text-sm">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span>Valid practicing certificate for conveyancing law</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span>Registered with Law Society of South Africa or Namibia</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span>Professional indemnity insurance</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span>Minimum 2 years experience in property conveyancing</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
           </div>
 
-          {/* Registration Form */}
-          <div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Registration Form</CardTitle>
-                <CardDescription>
-                  Fill in your details to get started. We'll verify your credentials within 24-48 hours.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <LawyerRegistrationForm />
-              </CardContent>
-            </Card>
-
-            <p className="text-xs text-center text-muted-foreground mt-6">
-              Already have an account?{' '}
-              <Link href="/login" className="text-primary hover:underline font-medium">
-                Sign in here
-              </Link>
-            </p>
+          <div className="mt-6 px-1">
+            <Eyebrow>Requirements</Eyebrow>
+            <ol className="mt-4">
+              {requirements.map((r, i) => (
+                <li key={r} className="flex gap-4 border-t border-hairline py-3 text-[15px] text-charcoal">
+                  <span className="w-6 shrink-0 text-[14px] font-medium text-brand-700">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
+        </aside>
+      }
+    >
+      <Eyebrow>For conveyancers</Eyebrow>
+      <h1 className={`mt-3 ${authH1}`}>
+        Join Propzuri as a <Accent>lawyer.</Accent>
+      </h1>
+      <p className={authSubtitle}>
+        Fill in your details to get started. We&apos;ll check your credentials and email you once you&apos;re verified.
+      </p>
+
+      <div className="mt-8">
+        <LawyerRegistrationForm />
       </div>
-    </div>
+
+      <p className="mt-8 border-t border-hairline pt-6 text-[15px] text-graphite">
+        Already have an account?{' '}
+        <Link href="/login" className={authInlineLink}>
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   )
 }

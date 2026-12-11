@@ -1,19 +1,22 @@
 import Link from "next/link"
-import { ArrowRight, Briefcase, CheckCircle, Eye, Home, Scale, ShieldCheck, Sliders, Users } from "lucide-react"
 import { AuthHeaderServer } from "@/components/layout/auth-header-server"
 import { PageFooter } from "@/components/layout/page-footer"
 import { PageIntro } from "@/components/layout/page-intro"
 import { ScrollToTop } from "@/components/ui/scroll-to-top"
+import {
+  Accent,
+  Eyebrow,
+  bodyClass,
+  container,
+  h2Class,
+  leadClass,
+  primaryButton,
+  secondaryButton,
+  section,
+  sectionInner,
+} from "@/components/site/brand"
 
-const sectionHeading = "text-2xl sm:text-3xl font-bold text-ink tracking-tight"
-const container = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-const card = "rounded-xl border border-stone-200 bg-white p-6"
-
-const pieces = [
-  { icon: Home, title: "Verified property owners" },
-  { icon: Users, title: "Serious, real buyers" },
-  { icon: Scale, title: "Qualified property lawyers" },
-]
+const pieces = ["Verified property owners", "Serious, real buyers", "Qualified property lawyers"]
 
 const problems = [
   { who: "Owners", text: "were afraid to sell alone because of the legal risk." },
@@ -21,19 +24,14 @@ const problems = [
   { who: "Buyers", text: "were stuck behind gatekeeping and unclear processes." },
 ]
 
-const solutions = ["Owners list freely", "Buyers connect directly", "Lawyers protect every deal"]
+const solutions = ["Owners list freely", "Buyers connect directly", "Verified conveyancers handle the transfer"]
 
-const dealQualities = [
-  { icon: Eye, label: "Transparent" },
-  { icon: ShieldCheck, label: "Secure" },
-  { icon: Scale, label: "Lawyer-backed" },
-  { icon: Sliders, label: "Digitally tracked" },
-]
+const dealQualities = ["Transparent", "Secure", "Lawyer-backed", "Digitally tracked"]
 
 const values = [
-  { icon: Eye, title: "Clarity", text: "Everything is visible, structured and honest." },
-  { icon: Sliders, title: "Control", text: "Owners stay in charge of their price, timeline and decision." },
-  { icon: ShieldCheck, title: "Trust", text: "Lawyers handle what matters most: your legal protection." },
+  { title: "Clarity", text: "Everything is visible, structured and honest." },
+  { title: "Control", text: "Owners stay in charge of their price, timeline and decision." },
+  { title: "Trust", text: "Lawyers handle what matters most: your legal protection." },
 ]
 
 const vision = [
@@ -43,183 +41,214 @@ const vision = [
   "Everyone has equal access to safe property transactions",
 ]
 
+/** Hairline list with small green numbers, as on /sell. */
+function NumberedList({ items }: { items: string[] }) {
+  return (
+    <ul className="border-t-2 border-navy">
+      {items.map((item, i) => (
+        <li key={item} className="flex items-baseline gap-4 border-b border-hairline py-4">
+          <span className="w-6 shrink-0 text-[14px] font-medium text-brand-700">{String(i + 1).padStart(2, "0")}</span>
+          <span className="text-[18px] font-semibold tracking-[-0.01em] text-navy md:text-[20px]">{item}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen bg-white text-charcoal">
       <AuthHeaderServer />
 
       <PageIntro
-        title="About Propzuri"
+        eyebrow="About us"
+        title={
+          <>
+            About <Accent>Propzuri.</Accent>
+          </>
+        }
         text="We're not another property platform. Propzuri was built to fix a broken system."
       />
 
       {/* The problem */}
-      <section className="py-14 sm:py-16">
-        <div className={container}>
-          <p className="max-w-3xl text-lg text-stone-600 leading-relaxed">
-            For too long, property owners have been pushed into expensive agent contracts just to sell their own
-            homes, losing control, transparency and a large part of their equity to commissions they didn&apos;t
-            choose.
-          </p>
-          <p className="mt-6 max-w-3xl text-xl font-semibold text-ink">
-            We built Propzuri so owners could sell directly, safely and legally.
-          </p>
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-8 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <Eyebrow>Why it matters</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Your home. <Accent>Your equity.</Accent>
+            </h2>
+          </div>
+          <div className="lg:pt-10">
+            <p className={leadClass}>
+              For too long, property owners have been pushed into expensive agent contracts just to sell their own
+              homes, losing control, transparency and a large part of their equity to commissions they didn&apos;t
+              choose.
+            </p>
+            <p className="mt-5 text-[18px] font-semibold text-navy">
+              We built Propzuri so owners could sell directly, safely and legally.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Mission */}
-      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
-        <div className={container}>
-          <h2 className={sectionHeading}>What we&apos;re building</h2>
-          <p className="mt-2 max-w-2xl text-stone-600">
-            Our mission is simple: give property owners full control of their sale while making the legal process
-            smooth and trustworthy. We bring three pieces of the property puzzle together in one place:
-          </p>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {pieces.map(({ icon: Icon, title }) => (
-              <div key={title} className={card}>
-                <span className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-brand-600" />
-                </span>
-                <h3 className="mt-4 text-lg font-bold text-ink">{title}</h3>
-              </div>
-            ))}
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <Eyebrow>What we&apos;re building</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Three pieces. <Accent>One place.</Accent>
+            </h2>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+              Our mission is simple: give property owners full control of their sale while making the legal process
+              smooth and trustworthy. We bring three pieces of the property puzzle together in one place.
+            </p>
           </div>
-          <p className="mt-8 font-semibold text-ink">
-            No middlemen. No pressure. No hidden fees. Just clarity, protection and control.
-          </p>
+          <div className="self-center">
+            <NumberedList items={pieces} />
+            <p className="mt-6 text-[16px] font-semibold text-navy">
+              No middlemen. No pressure. No hidden fees. Just clarity, protection and control.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Why we exist */}
-      <section className="py-14 sm:py-16">
-        <div className={container}>
-          <h2 className={sectionHeading}>Why we exist</h2>
-          <p className="mt-2 text-stone-600">We saw the problem first-hand:</p>
-          <ul className="mt-6 grid gap-5 md:grid-cols-3">
-            {problems.map((p) => (
-              <li key={p.who} className={card}>
-                <p className="text-stone-600">
-                  <span className="font-semibold text-ink">{p.who}</span> {p.text}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-10 text-stone-600">So we built a platform where:</p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-3">
-            {solutions.map((s) => (
-              <li key={s} className="flex items-center gap-2 font-semibold text-ink">
-                <CheckCircle className="w-5 h-5 shrink-0 text-brand-600" />
-                {s}
-              </li>
-            ))}
-          </ul>
+      <section className={section}>
+        <div className={sectionInner}>
+          <Eyebrow>Why we exist</Eyebrow>
+          <h2 className={`mt-4 ${h2Class}`}>
+            We saw the problem <Accent>first-hand.</Accent>
+          </h2>
+          <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <h3 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-graphite">Before</h3>
+              <dl className="mt-4 border-t-2 border-navy">
+                {problems.map((p) => (
+                  <div key={p.who} className="border-b border-hairline py-4">
+                    <dt className="text-[18px] font-semibold text-navy">{p.who}</dt>
+                    <dd className={`mt-1 ${bodyClass}`}>{p.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div>
+              <h3 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-graphite">
+                So we built a platform where
+              </h3>
+              <div className="mt-4">
+                <NumberedList items={solutions} />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* What makes us different */}
-      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
-        <div className={container}>
-          <h2 className={sectionHeading}>What makes us different</h2>
-          <div className="mt-6 max-w-3xl space-y-2 text-stone-600">
-            <p className="font-semibold text-ink">Propzuri is not an estate agency.</p>
-            <p>We don&apos;t take control of your property. We don&apos;t lock you into contracts.</p>
-            <p className="font-semibold text-brand-700">We are a legal-first property technology platform.</p>
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <Eyebrow>What makes us different</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Not an <Accent>estate agency.</Accent>
+            </h2>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+              We don&apos;t take control of your property. We don&apos;t lock you into contracts. We are a legal-first
+              property technology platform.
+            </p>
           </div>
-          <p className="mt-8 text-stone-600">Every deal is designed to be:</p>
-          <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-            {dealQualities.map(({ icon: Icon, label }) => (
-              <li key={label} className="rounded-xl border border-stone-200 bg-white p-4 flex items-center gap-3">
-                <Icon className="w-5 h-5 shrink-0 text-brand-600" />
-                <span className="font-medium text-ink">{label}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="self-center">
+            <h3 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-graphite">
+              Every deal is designed to be
+            </h3>
+            <div className="mt-4">
+              <NumberedList items={dealQualities} />
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="py-14 sm:py-16">
-        <div className={container}>
-          <h2 className={sectionHeading}>Our values</h2>
-          <p className="mt-2 text-stone-600">At the core of Propzuri are three principles:</p>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {values.map(({ icon: Icon, title, text }) => (
-              <div key={title} className={card}>
-                <span className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-brand-600" />
+      <section className={section}>
+        <div className={sectionInner}>
+          <Eyebrow>Our values</Eyebrow>
+          <h2 className={`mt-4 ${h2Class}`}>
+            Three <Accent>principles.</Accent>
+          </h2>
+          <ol className="mt-10 grid md:grid-cols-3 md:gap-10">
+            {values.map((v, i) => (
+              <li key={v.title} className="border-t border-hairline py-6 md:border-t-2 md:border-navy">
+                <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 text-xl font-bold text-ink">{title}</h3>
-                <p className="mt-2 text-stone-600">{text}</p>
-              </div>
+                <h3 className="mt-4 text-[20px] font-semibold text-navy">{v.title}</h3>
+                <p className={`mt-2 ${bodyClass}`}>{v.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* For lawyers */}
-      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
-        <div className={`${container} md:flex md:items-center md:justify-between md:gap-10`}>
-          <div className="max-w-2xl">
-            <h2 className={`${sectionHeading} flex items-center gap-3`}>
-              <Briefcase className="w-6 h-6 text-brand-600" />
-              For lawyers
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16`}>
+          <div>
+            <Eyebrow>For lawyers</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Real deals, <Accent>no chasing.</Accent>
             </h2>
-            <p className="mt-3 text-stone-600 leading-relaxed">
+            <p className={`mt-5 max-w-[560px] ${bodyClass} md:text-[17px]`}>
               Rather than chasing clients, you receive real, ready property transactions through a clean,
               professional platform. You can focus on what you do best: protecting people and closing deals.
             </p>
           </div>
-          <Link
-            href="/lawyers/onboarding"
-            className="mt-6 md:mt-0 inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3 text-[15px] font-semibold text-white transition-colors"
-          >
-            Join as a conveyancer <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="lg:text-right">
+            <Link href="/lawyers/onboarding" className={primaryButton}>
+              Join as a conveyancer
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* The future */}
-      <section className="py-14 sm:py-16">
-        <div className={container}>
-          <h2 className={sectionHeading}>For the future</h2>
-          <p className="mt-2 max-w-2xl text-stone-600">
-            Propzuri is not just about selling houses. We are building the infrastructure for trust-based property
-            ownership in Africa and beyond. Our vision is a future where:
-          </p>
-          <ul className="mt-6 grid gap-3 md:grid-cols-2 max-w-3xl">
-            {vision.map((v) => (
-              <li key={v} className="flex items-center gap-2 text-ink">
-                <CheckCircle className="w-5 h-5 shrink-0 text-brand-600" />
-                {v}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-10 max-w-2xl text-stone-600 leading-relaxed">
-            Propzuri was built by people who understand property, law and technology, and who believe that
-            ownership should empower people, not punish them.
-          </p>
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <Eyebrow>For the future</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Property that <Accent>empowers people.</Accent>
+            </h2>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+              Propzuri is not just about selling houses. We are building the infrastructure for trust-based property
+              ownership in Africa and beyond. Our vision is a future where:
+            </p>
+          </div>
+          <div className="self-center">
+            <NumberedList items={vision} />
+            <p className={`mt-6 ${bodyClass}`}>
+              Propzuri was built by people who understand property, law and technology, and who believe that
+              ownership should empower people, not punish them.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Call to action */}
-      <section className="bg-brand-900 text-white">
-        <div className={`${container} py-14 sm:py-16`}>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white">Ready to take control?</h2>
-          <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
+      <section className={section}>
+        <div className={`${container} py-16 text-center md:py-24`}>
+          <Eyebrow>Free to list</Eyebrow>
+          <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
+            Ready to <Accent>take control?</Accent>
+          </h2>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
             If you believe property ownership should be simpler, safer and fairer, you belong here.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
-            >
-              Get started free <ArrowRight className="w-4 h-4" />
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/register" className={primaryButton}>
+              Get started free
             </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/40 hover:bg-white/10 text-white font-semibold px-6 py-3.5"
-            >
+            <Link href="/contact" className={secondaryButton}>
               Contact us
             </Link>
           </div>

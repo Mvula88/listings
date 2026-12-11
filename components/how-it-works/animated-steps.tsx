@@ -1,5 +1,7 @@
+import { Eyebrow, Accent, section, sectionInner, h2Class } from "@/components/site/brand"
+
 // The four steps at the top of the How it works page. (The name is kept from when
-// each step had an animation; they are now plain numbered cards, like NamBuyer.)
+// each step had an animation; they are now numbered rows in the /sell style.)
 
 export function AnimatedStepsSection({ freeLaunch = false }: { freeLaunch?: boolean }) {
   const steps = [
@@ -18,21 +20,26 @@ export function AnimatedStepsSection({ freeLaunch = false }: { freeLaunch?: bool
     {
       title: "Keep the savings",
       text: freeLaunch
-        ? "No agent commission and no Propzuri fee during our launch. You keep the savings."
-        : "Pay a small platform fee at closing and save 50-70% compared to traditional agent commissions.",
+        ? "No agent commission, and no Propzuri fee on completed deals at the moment. You keep the savings."
+        : "Pay a small platform fee at closing instead of a full agent commission.",
     },
   ]
 
   return (
-    <section className="py-14 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-8">Four simple steps</h2>
-        <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <section className={section}>
+      <div className={sectionInner}>
+        <Eyebrow>The short version</Eyebrow>
+        <h2 className={`mt-4 ${h2Class}`}>
+          Four steps. <Accent>No agent.</Accent>
+        </h2>
+        <ol className="mt-10 grid md:grid-cols-2 md:gap-x-10 lg:grid-cols-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="rounded-xl border border-stone-200 bg-white p-6">
-              <span className="font-display text-3xl font-bold text-brand-600">{i + 1}</span>
-              <h3 className="mt-2 text-xl font-bold text-ink">{step.title}</h3>
-              <p className="mt-2 text-stone-600 leading-relaxed">{step.text}</p>
+            <li key={step.title} className="border-t border-hairline py-6 md:border-t-2 md:border-navy">
+              <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-4 text-[20px] font-semibold text-navy">{step.title}</h3>
+              <p className="mt-2 text-[16px] leading-relaxed text-graphite">{step.text}</p>
             </li>
           ))}
         </ol>

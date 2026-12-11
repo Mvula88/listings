@@ -7,6 +7,9 @@ interface HomeHeaderProps {
   name?: string | null
   sellHref: string
   activeType?: string
+  /** Pre-fills the header search (the browse page passes the current search) */
+  searchWhere?: string
+  searchMaxPrice?: string
 }
 
 /**
@@ -15,7 +18,7 @@ interface HomeHeaderProps {
  * Tablet: adds the account menu, with the Where / Type / Max price search on a second row.
  * Desktop: logo, search in the centre, then "Sell your property" and the account menu.
  */
-export function HomeHeader({ signedIn, name, sellHref, activeType }: HomeHeaderProps) {
+export function HomeHeader({ signedIn, name, sellHref, activeType, searchWhere, searchMaxPrice }: HomeHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-white">
       <div className="mx-auto max-w-[1360px] px-4 md:px-6 lg:px-10">
@@ -27,7 +30,7 @@ export function HomeHeader({ signedIn, name, sellHref, activeType }: HomeHeaderP
           </Link>
 
           <div className="hidden w-[440px] lg:block xl:w-[540px]">
-            <DesktopSearch initialType={activeType} />
+            <DesktopSearch initialType={activeType} initialWhere={searchWhere} initialMaxPrice={searchMaxPrice} />
           </div>
 
           <div className="flex shrink-0 items-center justify-self-end gap-2 md:gap-3">
@@ -45,7 +48,7 @@ export function HomeHeader({ signedIn, name, sellHref, activeType }: HomeHeaderP
 
         {/* Tablet: the search gets its own row */}
         <div className="hidden pb-4 md:flex md:justify-center lg:hidden">
-          <DesktopSearch initialType={activeType} />
+          <DesktopSearch initialType={activeType} initialWhere={searchWhere} initialMaxPrice={searchMaxPrice} />
         </div>
       </div>
     </header>

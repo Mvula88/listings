@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { HomeHeader } from '@/components/home/home-header'
 import { HomeFooter } from '@/components/home/home-footer'
+import { Roofline } from '@/components/site/brand'
 
 // Landing page for sellers, where the Facebook ads send people.
 // Same look as the ads: white page, Inter, navy and one green, hairlines, and the roofline.
@@ -47,23 +48,6 @@ const questions = [
     a: 'Yes. Our team reviews every listing before it goes live, so buyers can trust what they see.',
   },
 ]
-
-/**
- * The signature line from the ads: flat, then the logo's two overlapping roofs, then flat again.
- * The roofs keep their shape at every width; only the flat parts stretch.
- */
-function Roofline({ className = '' }: { className?: string }) {
-  return (
-    <div className={`flex items-end ${className}`} aria-hidden="true">
-      <div className="h-[2px] flex-1 bg-brand-600" />
-      <svg viewBox="0 0 112 46" className="block h-[46px] w-[112px] shrink-0" fill="none">
-        <path d="M0 45 L46 1 L92 45 H112" stroke="#15803d" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M40 45 L76 11 L112 45" stroke="#14284B" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
-      <div className="h-[2px] w-[14%] bg-brand-600" />
-    </div>
-  )
-}
 
 function Label({ children }: { children: React.ReactNode }) {
   return <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-700">{children}</p>

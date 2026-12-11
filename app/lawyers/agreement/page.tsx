@@ -1,314 +1,274 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { FileText, Download, CheckCircle } from 'lucide-react'
+import { AuthHeaderServer } from '@/components/layout/auth-header-server'
+import { PageFooter } from '@/components/layout/page-footer'
+import { PageIntro } from '@/components/layout/page-intro'
+import { Accent, container, primaryButton, secondaryButton, textLink } from '@/components/site/brand'
+import { LegalLayout, LegalSection } from '@/components/site/legal'
 import { PLATFORM_FEE_TIERS } from '@/lib/utils/savings-calculator'
 import { isFreeLaunch } from '@/lib/settings'
+
+const contents = [
+  { href: '#section-1', label: 'Purpose' },
+  { href: '#section-2', label: 'Platform Fee Structure' },
+  { href: '#section-3', label: 'Partner Obligations' },
+  { href: '#section-4', label: 'Propzuri Obligations' },
+  { href: '#section-5', label: 'Exclusivity and Non-Circumvention' },
+  { href: '#section-6', label: 'Territory and Duration' },
+  { href: '#section-7', label: 'Audit Rights' },
+  { href: '#section-8', label: 'Default and Remedies' },
+  { href: '#section-9', label: 'Termination' },
+  { href: '#section-10', label: 'Confidentiality' },
+  { href: '#section-11', label: 'Independent Contractor' },
+  { href: '#section-12', label: 'Governing Law' },
+  { href: '#section-13', label: 'Entire Agreement' },
+]
 
 export default async function LawyerAgreementPage() {
   const freeLaunch = await isFreeLaunch()
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="text-2xl font-bold text-primary">
-              Propzuri
-            </Link>
-            <div className="flex items-center gap-6">
-              <Link href="/lawyers" className="text-sm font-medium hover:text-primary">
-                Back to Lawyers
-              </Link>
-              <Link href="/contact">
-                <Button size="sm">Contact Us</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-white text-charcoal">
+      <AuthHeaderServer />
 
-      <div className="container mx-auto px-4 py-12 max-w-4xl">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <FileText className="h-16 w-16 text-primary mx-auto mb-4" />
-          <h1 className="text-4xl font-bold mb-4">Lawyer Partnership Agreement</h1>
-          <p className="text-lg text-muted-foreground">
-            Review the terms of partnership with Propzuri
-          </p>
-        </div>
+      <main>
+        <PageIntro
+          eyebrow="For lawyers"
+          title={
+            <>
+              Lawyer Partnership <Accent>Agreement</Accent>
+            </>
+          }
+          text="Review the terms of partnership with Propzuri"
+        >
+          <Link href="/lawyers" className={`inline-flex min-h-[44px] items-center text-[16px] ${textLink}`}>
+            Back to Lawyers
+          </Link>
+        </PageIntro>
 
-        {/* Download Option */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Download Agreement</CardTitle>
-            <CardDescription>
-              Download a PDF copy of this agreement for your records
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button className="w-full" size="lg">
-              <Download className="h-4 w-4 mr-2" />
-              Download PDF Agreement
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Agreement Content */}
-        <Card>
-          <CardContent className="prose prose-sm max-w-none p-8">
-            <h2 className="text-2xl font-bold mb-6">Propzuri Lawyer Partnership Agreement</h2>
-
-            <p className="text-sm text-muted-foreground mb-8">
-              <strong>Effective Date:</strong> Upon acceptance<br />
-              <strong>Between:</strong> Propzuri (Pty) Ltd ("Propzuri") and the Lawyer/Conveyancing Firm ("Partner")
+        <LegalLayout contents={contents}>
+          <LegalSection>
+            <h2>Propzuri Lawyer Partnership Agreement</h2>
+            <p>
+              <strong>Effective Date:</strong> Upon acceptance
+              <br />
+              <strong>Between:</strong> Propzuri (Pty) Ltd (&quot;Propzuri&quot;) and the Lawyer/Conveyancing Firm (&quot;Partner&quot;)
             </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">1. Purpose</h3>
-              <p>
-                This Agreement establishes a partnership between Propzuri and the Partner to provide conveyancing
-                services to buyers and sellers using the Propzuri platform. The Partner will receive pre-qualified
-                client leads at no cost and will collect platform fees on behalf of Propzuri as part of the
-                settlement process.
-              </p>
-            </section>
+          <LegalSection id="section-1">
+            <h2>1. Purpose</h2>
+            <p>
+              This Agreement establishes a partnership between Propzuri and the Partner to provide conveyancing
+              services to buyers and sellers using the Propzuri platform. The Partner will receive pre-qualified
+              client leads at no cost and will collect platform fees on behalf of Propzuri as part of the
+              settlement process.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">2. Platform Fee Structure</h3>
-              {freeLaunch && (
-                <p className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+          <LegalSection id="section-2">
+            <h2>2. Platform Fee Structure</h2>
+            {freeLaunch && (
+              <p className="border-l-2 border-brand-600 pl-4">
                 <strong>Launch period:</strong> while Propzuri is launching, the platform fee is waived. No fee is
                 collected or remitted, and no commission is paid, on deals started during this period. You still
                 receive client leads at no cost. The fees below apply only to deals started after Propzuri has
                 announced the end of the launch period in advance.
-                </p>
-              )}
-              <p className="mb-4">
-                The Partner agrees to collect the following tiered platform fees from clients at closing and include
-                them in the settlement statement:
               </p>
-              <div className="bg-muted/50 rounded-lg p-4">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-2">Property Value</th>
-                      <th className="text-right py-2">Platform Fee</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {PLATFORM_FEE_TIERS.map((tier, index) => (
-                      <tr key={index} className="border-b last:border-0">
-                        <td className="py-2">{tier.label}</td>
-                        <td className="text-right font-medium">R{tier.fee.toLocaleString()}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            )}
+            <p>
+              The Partner agrees to collect the following tiered platform fees from clients at closing and include
+              them in the settlement statement:
+            </p>
+            <table className="mt-4 w-full text-[15px] md:text-[16px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <thead>
+                <tr className="border-b-2 border-navy">
+                  <th className="py-2.5 pr-4 text-left font-semibold text-navy">Property Value</th>
+                  <th className="py-2.5 text-right font-semibold text-navy">Platform Fee</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PLATFORM_FEE_TIERS.map((tier, index) => (
+                  <tr key={index} className="border-b border-hairline">
+                    <td className="py-2.5 pr-4">{tier.label}</td>
+                    <td className="py-2.5 text-right font-semibold text-navy">R{tier.fee.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">3. Partner Obligations</h3>
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Fee Collection:</strong> Partner shall include the applicable platform fee in all
-                    settlement statements for transactions originating from Propzuri and collect this fee from
-                    clients at closing.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Fee Remittance:</strong> Partner shall remit all collected platform fees to Propzuri
-                    within 30 days of transaction closing via bank transfer to the designated account.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Deal Reporting:</strong> Partner shall promptly report all deal closures through the
-                    Propzuri platform, including settlement reference numbers and confirmation of fee collection.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Monthly Reconciliation:</strong> Partner shall submit monthly reconciliation reports by
-                    the 5th business day of each month detailing all deals closed and fees collected in the previous
-                    month.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Documentation:</strong> Partner shall maintain copies of all settlement statements and
-                    proof of platform fee collection for a minimum of 7 years for audit purposes.
-                  </p>
-                </div>
-              </div>
-            </section>
+          <LegalSection id="section-3">
+            <h2>3. Partner Obligations</h2>
+            <ul>
+              <li>
+                <strong>Fee Collection:</strong> Partner shall include the applicable platform fee in all
+                settlement statements for transactions originating from Propzuri and collect this fee from
+                clients at closing.
+              </li>
+              <li>
+                <strong>Fee Remittance:</strong> Partner shall remit all collected platform fees to Propzuri
+                within 30 days of transaction closing via bank transfer to the designated account.
+              </li>
+              <li>
+                <strong>Deal Reporting:</strong> Partner shall promptly report all deal closures through the
+                Propzuri platform, including settlement reference numbers and confirmation of fee collection.
+              </li>
+              <li>
+                <strong>Monthly Reconciliation:</strong> Partner shall submit monthly reconciliation reports by
+                the 5th business day of each month detailing all deals closed and fees collected in the previous
+                month.
+              </li>
+              <li>
+                <strong>Documentation:</strong> Partner shall maintain copies of all settlement statements and
+                proof of platform fee collection for a minimum of 7 years for audit purposes.
+              </li>
+            </ul>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">4. Propzuri Obligations</h3>
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Lead Generation:</strong> Propzuri shall provide Partner with qualified buyer and
-                    seller leads at no cost to the Partner.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Platform Access:</strong> Propzuri shall provide Partner with access to the deal
-                    management dashboard and all necessary tools to manage transactions.
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <p>
-                    <strong>Support:</strong> Propzuri shall provide reasonable technical and customer support to
-                    assist Partner with platform use and transaction management.
-                  </p>
-                </div>
-              </div>
-            </section>
+          <LegalSection id="section-4">
+            <h2>4. Propzuri Obligations</h2>
+            <ul>
+              <li>
+                <strong>Lead Generation:</strong> Propzuri shall provide Partner with qualified buyer and
+                seller leads at no cost to the Partner.
+              </li>
+              <li>
+                <strong>Platform Access:</strong> Propzuri shall provide Partner with access to the deal
+                management dashboard and all necessary tools to manage transactions.
+              </li>
+              <li>
+                <strong>Support:</strong> Propzuri shall provide reasonable technical and customer support to
+                assist Partner with platform use and transaction management.
+              </li>
+            </ul>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">5. Exclusivity and Non-Circumvention</h3>
-              <p className="mb-3">
-                <strong>5.1 Lead Exclusivity:</strong> Partner acknowledges that all leads generated through
-                Propzuri are the exclusive property of Propzuri. Partner agrees not to solicit clients directly
-                outside the Propzuri platform for similar services.
-              </p>
-              <p>
-                <strong>5.2 Non-Circumvention:</strong> Partner shall not attempt to circumvent the platform fee
-                collection or engage in transactions with Propzuri clients outside the platform without written
-                consent from Propzuri.
-              </p>
-            </section>
+          <LegalSection id="section-5">
+            <h2>5. Exclusivity and Non-Circumvention</h2>
+            <p>
+              <strong>5.1 Lead Exclusivity:</strong> Partner acknowledges that all leads generated through
+              Propzuri are the exclusive property of Propzuri. Partner agrees not to solicit clients directly
+              outside the Propzuri platform for similar services.
+            </p>
+            <p>
+              <strong>5.2 Non-Circumvention:</strong> Partner shall not attempt to circumvent the platform fee
+              collection or engage in transactions with Propzuri clients outside the platform without written
+              consent from Propzuri.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">6. Territory and Duration</h3>
-              <p className="mb-3">
-                <strong>6.1 Territory:</strong> Partner shall be assigned a specific geographic territory as agreed
-                upon during onboarding. Propzuri reserves the right to add additional partners in the same
-                territory as demand grows.
-              </p>
-              <p className="mb-3">
-                <strong>6.2 Initial Term:</strong> This Agreement shall commence on the Effective Date and continue
-                for an initial term of 12 months.
-              </p>
-              <p>
-                <strong>6.3 Renewal:</strong> This Agreement shall automatically renew for successive 12-month
-                periods unless either party provides 60 days written notice of non-renewal.
-              </p>
-            </section>
+          <LegalSection id="section-6">
+            <h2>6. Territory and Duration</h2>
+            <p>
+              <strong>6.1 Territory:</strong> Partner shall be assigned a specific geographic territory as agreed
+              upon during onboarding. Propzuri reserves the right to add additional partners in the same
+              territory as demand grows.
+            </p>
+            <p>
+              <strong>6.2 Initial Term:</strong> This Agreement shall commence on the Effective Date and continue
+              for an initial term of 12 months.
+            </p>
+            <p>
+              <strong>6.3 Renewal:</strong> This Agreement shall automatically renew for successive 12-month
+              periods unless either party provides 60 days written notice of non-renewal.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">7. Audit Rights</h3>
-              <p>
-                Propzuri reserves the right to audit Partner's records related to Propzuri transactions upon
-                reasonable notice to verify accurate fee collection and remittance. Partner shall cooperate fully
-                with such audits and provide requested documentation within 10 business days.
-              </p>
-            </section>
+          <LegalSection id="section-7">
+            <h2>7. Audit Rights</h2>
+            <p>
+              Propzuri reserves the right to audit Partner&apos;s records related to Propzuri transactions upon
+              reasonable notice to verify accurate fee collection and remittance. Partner shall cooperate fully
+              with such audits and provide requested documentation within 10 business days.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">8. Default and Remedies</h3>
-              <p className="mb-3">
-                <strong>8.1 Default:</strong> Failure to remit platform fees within 30 days, failure to report deals
-                within 7 days of closing, or material breach of any term of this Agreement shall constitute default.
-              </p>
-              <p className="mb-3">
-                <strong>8.2 Cure Period:</strong> Upon written notice of default, Partner shall have 15 days to cure
-                the default.
-              </p>
-              <p>
-                <strong>8.3 Termination:</strong> Failure to cure default within the cure period shall entitle
-                Propzuri to immediately terminate this Agreement and pursue all available legal remedies.
-              </p>
-            </section>
+          <LegalSection id="section-8">
+            <h2>8. Default and Remedies</h2>
+            <p>
+              <strong>8.1 Default:</strong> Failure to remit platform fees within 30 days, failure to report deals
+              within 7 days of closing, or material breach of any term of this Agreement shall constitute default.
+            </p>
+            <p>
+              <strong>8.2 Cure Period:</strong> Upon written notice of default, Partner shall have 15 days to cure
+              the default.
+            </p>
+            <p>
+              <strong>8.3 Termination:</strong> Failure to cure default within the cure period shall entitle
+              Propzuri to immediately terminate this Agreement and pursue all available legal remedies.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">9. Termination</h3>
-              <p className="mb-3">
-                Either party may terminate this Agreement for convenience with 60 days written notice. Upon
-                termination, Partner shall:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Complete all pending transactions originated through Propzuri</li>
-                <li>Remit all outstanding platform fees within 30 days</li>
-                <li>Submit final reconciliation report</li>
-                <li>Return or destroy all confidential Propzuri materials</li>
-              </ul>
-            </section>
+          <LegalSection id="section-9">
+            <h2>9. Termination</h2>
+            <p>
+              Either party may terminate this Agreement for convenience with 60 days written notice. Upon
+              termination, Partner shall:
+            </p>
+            <ul>
+              <li>Complete all pending transactions originated through Propzuri</li>
+              <li>Remit all outstanding platform fees within 30 days</li>
+              <li>Submit final reconciliation report</li>
+              <li>Return or destroy all confidential Propzuri materials</li>
+            </ul>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">10. Confidentiality</h3>
-              <p>
-                Partner agrees to maintain the confidentiality of all proprietary information, client data, and
-                business practices disclosed by Propzuri and shall not disclose such information to third parties
-                without prior written consent.
-              </p>
-            </section>
+          <LegalSection id="section-10">
+            <h2>10. Confidentiality</h2>
+            <p>
+              Partner agrees to maintain the confidentiality of all proprietary information, client data, and
+              business practices disclosed by Propzuri and shall not disclose such information to third parties
+              without prior written consent.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">11. Independent Contractor</h3>
-              <p>
-                Partner is an independent contractor and not an employee, agent, or joint venturer of Propzuri.
-                Partner is solely responsible for all taxes, insurance, and professional licensing requirements.
-              </p>
-            </section>
+          <LegalSection id="section-11">
+            <h2>11. Independent Contractor</h2>
+            <p>
+              Partner is an independent contractor and not an employee, agent, or joint venturer of Propzuri.
+              Partner is solely responsible for all taxes, insurance, and professional licensing requirements.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">12. Governing Law</h3>
-              <p>
-                This Agreement shall be governed by and construed in accordance with the laws of South Africa.
-                Any disputes shall be resolved through arbitration in accordance with the Arbitration Act.
-              </p>
-            </section>
+          <LegalSection id="section-12">
+            <h2>12. Governing Law</h2>
+            <p>
+              This Agreement shall be governed by and construed in accordance with the laws of South Africa.
+              Any disputes shall be resolved through arbitration in accordance with the Arbitration Act.
+            </p>
+          </LegalSection>
 
-            <section className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">13. Entire Agreement</h3>
-              <p>
-                This Agreement constitutes the entire agreement between the parties and supersedes all prior
-                negotiations, representations, and agreements. This Agreement may only be modified by written
-                amendment signed by both parties.
-              </p>
-            </section>
+          <LegalSection id="section-13">
+            <h2>13. Entire Agreement</h2>
+            <p>
+              This Agreement constitutes the entire agreement between the parties and supersedes all prior
+              negotiations, representations, and agreements. This Agreement may only be modified by written
+              amendment signed by both parties.
+            </p>
+          </LegalSection>
 
-            <div className="bg-muted/50 rounded-lg p-6 mt-8">
-              <p className="text-sm mb-4">
-                <strong>ACCEPTANCE:</strong> By completing the lawyer onboarding process and checking the acceptance
-                box, Partner acknowledges that they have read, understood, and agree to be bound by all terms and
-                conditions of this Agreement.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                For questions about this agreement, please contact: info@propzuri.com
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+          <LegalSection>
+            <p>
+              <strong>ACCEPTANCE:</strong> By completing the lawyer onboarding process and checking the acceptance
+              box, Partner acknowledges that they have read, understood, and agree to be bound by all terms and
+              conditions of this Agreement.
+            </p>
+            <p className="text-[15px]">For questions about this agreement, please contact: info@propzuri.com</p>
+          </LegalSection>
+        </LegalLayout>
 
-        {/* Action Buttons */}
-        <div className="mt-8 flex gap-4">
-          <Link href="/lawyers/onboarding" className="flex-1">
-            <Button size="lg" className="w-full">
+        <div className={`${container} pb-16 md:pb-24`}>
+          <div className="flex flex-col gap-3 sm:flex-row lg:ml-[calc(220px+4rem)]">
+            <Link href="/lawyers/onboarding" className={primaryButton}>
               Proceed to Onboarding
-            </Button>
-          </Link>
-          <Link href="/contact" className="flex-1">
-            <Button size="lg" variant="outline" className="w-full">
+            </Link>
+            <Link href="/contact" className={secondaryButton}>
               Have Questions? Contact Us
-            </Button>
-          </Link>
+            </Link>
+          </div>
         </div>
-      </div>
+      </main>
+
+      <PageFooter />
     </div>
   )
 }

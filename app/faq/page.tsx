@@ -1,9 +1,18 @@
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 import { AuthHeaderServer } from "@/components/layout/auth-header-server"
 import { PageFooter } from "@/components/layout/page-footer"
 import { PageIntro } from "@/components/layout/page-intro"
-import { ScrollToTop } from "@/components/ui/scroll-to-top"
+import {
+  Accent,
+  Eyebrow,
+  bodyClass,
+  h2Class,
+  primaryButton,
+  secondaryButton,
+  section,
+  sectionInner,
+  textLink,
+} from "@/components/site/brand"
 import { isFreeLaunch } from "@/lib/settings"
 
 export default async function FAQPage() {
@@ -16,8 +25,8 @@ export default async function FAQPage() {
         {
           q: "What is Propzuri?",
           a: freeLaunch
-            ? "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. During our launch it is completely free for buyers and sellers."
-            : "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay ZERO platform fees."
+            ? "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. Listing is always free, and during our launch there is also no platform fee when a property sells."
+            : "Propzuri is a direct real estate platform that connects buyers and sellers without agent commissions. Sellers pay a tiered platform fee (R4,500-R45,000 based on property value) only when the transaction completes successfully. Buyers pay no platform fees."
         },
         {
           q: "Which countries does Propzuri operate in?",
@@ -26,8 +35,8 @@ export default async function FAQPage() {
         {
           q: "Is Propzuri really free to use?",
           a: freeLaunch
-            ? "Yes. For buyers: absolutely FREE, no platform fees ever. For sellers: during our launch, listing is free and there is no platform fee when your property sells. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
-            : "For buyers: Absolutely FREE - no platform fees ever! For sellers: FREE to list and market your property. You only pay a tiered platform fee when your property successfully sells (R4,500-R45,000 based on property value - still 80-90% less than traditional agent commissions)."
+            ? "Yes. For buyers: free, with no platform fees. For sellers: listing is always free, and during our launch there is no platform fee when your property sells. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            : "For buyers: free, with no platform fees. For sellers: free to list and market your property. You only pay a tiered platform fee when your property successfully sells (R4,500-R45,000 based on property value)."
         }
       ]
     },
@@ -36,7 +45,7 @@ export default async function FAQPage() {
       questions: [
         {
           q: "How do I contact sellers?",
-          a: "Once you create a free account, you can message sellers directly through our platform. Their contact information is also displayed on property listings."
+          a: "Once you create a free account, you can message sellers directly on Propzuri. Phone numbers stay private until both of you agree to share them, for example to arrange a viewing."
         },
         {
           q: "Can I view properties before buying?",
@@ -48,7 +57,7 @@ export default async function FAQPage() {
         },
         {
           q: "Do buyers pay any fees to Propzuri?",
-          a: "No! Buyers pay ZERO platform fees. You only pay the standard conveyancing fees to your lawyer (same as traditional property purchases). Propzuri's platform fee is paid by the seller only."
+          a: "No. Buyers pay no platform fees. You only pay the standard conveyancing fees to your lawyer (same as traditional property purchases). Propzuri's platform fee is paid by the seller only."
         }
       ]
     },
@@ -104,12 +113,12 @@ export default async function FAQPage() {
         {
           q: "What fees do sellers pay?",
           a: freeLaunch
-            ? "During our launch, nobody pays Propzuri anything: listing is free, and there is no platform fee when your property sells. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
-            : "Sellers pay a tiered platform fee based on property value: R4,500 (under R500K), R7,500 (R500K-R1M), R9,500 (R1M-R1.5M), R12,500 (R1.5M-R2.5M), R18,000 (R2.5M-R5M), R30,000 (R5M-R10M), or R45,000 (R10M+). This is paid ONLY when the transaction successfully completes."
+            ? "Listing is always free. During our launch there is also no platform fee when your property sells, so nobody pays Propzuri anything. Deals started during the launch stay free. Once Propzuri is established, new deals will pay a one-off tiered fee (R4,500-R45,000 based on property value), and we will announce this in advance."
+            : "Sellers pay a tiered platform fee based on property value: R4,500 (under R500K), R7,500 (R500K-R1M), R9,500 (R1M-R1.5M), R12,500 (R1.5M-R2.5M), R18,000 (R2.5M-R5M), R30,000 (R5M-R10M), or R45,000 (R10M+). This is paid only when the transaction completes."
         },
         {
           q: "Do buyers pay any platform fees?",
-          a: "No! Buyers pay ZERO platform fees to Propzuri. You only pay standard conveyancing fees to your lawyer (same as traditional purchases)."
+          a: "No. Buyers pay no platform fees to Propzuri. You only pay standard conveyancing fees to your lawyer (same as traditional purchases)."
         },
         {
           q: "Are there any other fees?",
@@ -129,7 +138,7 @@ export default async function FAQPage() {
           q: "How much do I save compared to traditional agents?",
           a: freeLaunch
             ? "You keep the whole agent commission. Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property), and during our launch Propzuri charges nothing."
-            : "Massive savings! Traditional agent commissions are 5-7% (R50,000-R70,000 on a R1M property). With Propzuri's tiered fee of R7,500, you save R42,500-R62,500 - that's 85-90% less!"
+            : "Traditional agent commissions are usually around 5-7% (R50,000-R70,000 on a R1M property). Propzuri's tiered fee on a R1M property is R7,500."
         }
       ]
     }
@@ -138,71 +147,78 @@ export default async function FAQPage() {
   const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
   return (
-    <div className="min-h-screen flex flex-col bg-page">
+    <div className="min-h-screen bg-white text-charcoal">
       <AuthHeaderServer />
 
-      <PageIntro
-        title="Frequently asked questions"
-        text="Everything you need to know about buying and selling on Propzuri."
-      >
-        {faqs.map((category) => (
-          <a
-            key={category.category}
-            href={`#${slug(category.category)}`}
-            className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 hover:border-brand-600 hover:text-brand-700 transition-colors"
-          >
-            {category.category}
-          </a>
-        ))}
-      </PageIntro>
+      <main>
+        <PageIntro
+          eyebrow="Questions"
+          title={
+            <>
+              Frequently asked <Accent>questions.</Accent>
+            </>
+          }
+          text="Everything you need to know about buying and selling on Propzuri."
+        >
+          <nav aria-label="Question topics" className="flex flex-wrap gap-x-6">
+            {faqs.map((category) => (
+              <a
+                key={category.category}
+                href={`#${slug(category.category)}`}
+                className={`inline-flex min-h-[44px] items-center text-[16px] ${textLink}`}
+              >
+                {category.category}
+              </a>
+            ))}
+          </nav>
+        </PageIntro>
 
-      <section className="py-12 sm:py-16 flex-1">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {faqs.map((category) => (
-            <div key={category.category} id={slug(category.category)} className="scroll-mt-24">
-              <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{category.category}</h2>
-              <div className="mt-5 divide-y divide-stone-200 border-y border-stone-200">
+        {faqs.map((category) => (
+          <section key={category.category} id={slug(category.category)} className={`${section} scroll-mt-20 md:scroll-mt-24`}>
+            <div className={`${sectionInner} grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-700 lg:pt-6">
+                {category.category}
+              </h2>
+              <div className="border-t-2 border-navy">
                 {category.questions.map((item) => (
-                  <details key={item.q} className="group py-5">
-                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-ink">
-                      {item.q}
-                      <span className="text-brand-600 text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+                  <details key={item.q} className="group border-b border-hairline">
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-6 py-5 text-[18px] font-semibold leading-snug text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                      <span>{item.q}</span>
+                      <span aria-hidden="true" className="mt-0.5 text-[22px] font-normal leading-none text-brand-700 transition-transform group-open:rotate-45">
+                        +
+                      </span>
                     </summary>
-                    <p className="mt-3 text-stone-600">{item.a}</p>
+                    <p className={`-mt-1 pb-6 pr-10 ${bodyClass}`}>{item.a}</p>
                   </details>
                 ))}
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        ))}
 
-      {/* Still have questions */}
-      <section className="bg-brand-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white">Still have questions?</h2>
-          <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
-            Can&apos;t find the answer you&apos;re looking for? Get in touch and we&apos;ll help.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
-            >
-              Contact us <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 hover:bg-white/10 text-white font-semibold px-6 py-3.5"
-            >
-              How it works
-            </Link>
+        {/* Still have questions */}
+        <section className={section}>
+          <div className={sectionInner}>
+            <Eyebrow>Still unsure?</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              Still have <Accent>questions?</Accent>
+            </h2>
+            <p className={`mt-5 max-w-[520px] ${bodyClass}`}>
+              Can&apos;t find the answer you&apos;re looking for? Get in touch and we&apos;ll help.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/contact" className={primaryButton}>
+                Contact us
+              </Link>
+              <Link href="/how-it-works" className={secondaryButton}>
+                How it works
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <PageFooter />
-      <ScrollToTop />
     </div>
   )
 }

@@ -12,8 +12,28 @@ const tabs: { type: string | null; label: string; icon: LucideIcon; desktopOnly?
   { type: 'commercial', label: 'Commercial', icon: Store, desktopOnly: true },
 ]
 
-/** Property-type tabs under the header. Each one filters the homepage listings. */
-export function CategoryTabs({ active }: { active?: string }) {
+/**
+ * Property-type tabs under the header. Each one filters the listings on the
+ * page it sits on (the homepage by default, or /browse). Other filters on
+ * /browse are kept through `keep`.
+ */
+export function CategoryTabs({
+  active,
+  basePath = '/',
+  keep = {},
+}: {
+  active?: string
+  basePath?: string
+  keep?: Record<string, string | undefined>
+}) {
+  const hrefFor = (type: string | null) => {
+    const params = new URLSearchParams()
+    for (const [k, v] of Object.entries(keep)) if (v && k !== 'type') params.set(k, v)
+    if (type) params.set('type', type)
+    const qs = params.toString()
+    return qs ? `${basePath}?${qs}` : basePath
+  }
+
   return (
     <nav aria-label="Property types" className="border-b border-hairline">
       <ul className="no-scrollbar mx-auto flex max-w-[1360px] gap-6 overflow-x-auto px-4 md:justify-center md:gap-8 md:px-6 lg:gap-10 lg:px-10">
@@ -22,7 +42,7 @@ export function CategoryTabs({ active }: { active?: string }) {
           return (
             <li key={label} className={cn('shrink-0', desktopOnly && 'hidden lg:block')}>
               <Link
-                href={type ? `/?type=${type}` : '/'}
+                href={hrefFor(type)}
                 scroll={false}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(

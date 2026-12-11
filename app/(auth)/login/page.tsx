@@ -2,15 +2,23 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Accent, Eyebrow, primaryButton } from '@/components/site/brand'
+import {
+  AuthShell,
+  AuthSidePanel,
+  AuthTopBar,
+  authErrorBox,
+  authH1,
+  authInlineLink,
+  authInput,
+  authLabel,
+  authSubtitle,
+} from '@/components/auth/auth-shell'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -58,85 +66,70 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-page p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <Link href="/" className="inline-block">
-            <Image
-              src="/propzuri-logo.png"
-              alt="Propzuri"
-              width={180}
-              height={50}
-              className="h-10 w-auto mx-auto"
-            />
-          </Link>
+    <AuthShell
+      topBar={<AuthTopBar prompt="New to Propzuri?" linkText="Sign up" href="/register" />}
+      aside={<AuthSidePanel />}
+    >
+      <Eyebrow>Log in</Eyebrow>
+      <h1 className={`mt-3 ${authH1}`}>
+        Welcome <Accent>back.</Accent>
+      </h1>
+      <p className={authSubtitle}>Log in to your Propzuri account.</p>
+
+      <form onSubmit={handleLogin} className="mt-8 space-y-5">
+        {error && (
+          <p role="alert" className={authErrorBox}>
+            {error}
+          </p>
+        )}
+        <div className="space-y-2">
+          <Label htmlFor="email" className={authLabel}>
+            Email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={loading}
+            className={authInput}
+          />
         </div>
-        <Card className="border border-stone-200 shadow-none">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl text-center">Welcome back</CardTitle>
-          <CardDescription className="text-center">
-            Sign in to your Propzuri account
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleLogin}>
-          <CardContent className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link 
-                  href="/reset-password" 
-                  className="text-sm text-primary hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4">
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={loading}
-            >
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign In
-            </Button>
-            <p className="text-sm text-center text-muted-foreground">
-              Don't have an account?{' '}
-              <Link href="/register" className="text-primary hover:underline">
-                Sign up
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
-      </div>
-    </div>
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <Label htmlFor="password" className={authLabel}>
+              Password
+            </Label>
+            <Link href="/reset-password" className="text-[14px] font-medium text-brand-700 underline-offset-4 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={loading}
+            className={authInput}
+          />
+        </div>
+        <button type="submit" disabled={loading} className={`${primaryButton} w-full disabled:opacity-70`}>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          Log in
+        </button>
+      </form>
+
+      <p className="mt-8 border-t border-hairline pt-6 text-[15px] text-graphite">
+        Don&apos;t have an account?{' '}
+        <Link href="/register" className={authInlineLink}>
+          Sign up free
+        </Link>
+      </p>
+    </AuthShell>
   )
 }

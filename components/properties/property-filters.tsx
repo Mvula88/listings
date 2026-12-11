@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { propertyTypes } from '@/lib/property-types'
 
 interface PropertyFiltersProps {
   countries: any[]
@@ -58,37 +59,27 @@ export function PropertyFilters({ countries, currentFilters }: PropertyFiltersPr
 
         {/* Property Type */}
         <div className="space-y-2 mb-4">
-          <Label>Property Type</Label>
+          <Label>Property type</Label>
           <RadioGroup 
             value={currentFilters.type || 'all'}
             onValueChange={(value) => updateFilter('type', value === 'all' ? '' : value)}
           >
             <div className="flex items-center space-x-2">
-              <RadioGroupItem value="all" id="all" />
-              <Label htmlFor="all" className="font-normal cursor-pointer">All types</Label>
+              <RadioGroupItem value="all" id="type-all" />
+              <Label htmlFor="type-all" className="font-normal cursor-pointer">All types</Label>
             </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="house" id="house" />
-              <Label htmlFor="house" className="font-normal cursor-pointer">House</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="apartment" id="apartment" />
-              <Label htmlFor="apartment" className="font-normal cursor-pointer">Apartment</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="land" id="land" />
-              <Label htmlFor="land" className="font-normal cursor-pointer">Land</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="commercial" id="commercial" />
-              <Label htmlFor="commercial" className="font-normal cursor-pointer">Commercial</Label>
-            </div>
+            {propertyTypes.map((t) => (
+              <div key={t.value} className="flex items-center space-x-2">
+                <RadioGroupItem value={t.value} id={`type-${t.value}`} />
+                <Label htmlFor={`type-${t.value}`} className="font-normal cursor-pointer">{t.label}</Label>
+              </div>
+            ))}
           </RadioGroup>
         </div>
 
         {/* Price Range */}
         <div className="space-y-2 mb-4">
-          <Label>Price Range</Label>
+          <Label>Price range</Label>
           <div className="grid grid-cols-2 gap-2">
             <Input
               type="number"
@@ -132,7 +123,7 @@ export function PropertyFilters({ countries, currentFilters }: PropertyFiltersPr
           className="w-full"
           onClick={clearFilters}
         >
-          Clear Filters
+          Clear filters
         </Button>
       </div>
     </div>

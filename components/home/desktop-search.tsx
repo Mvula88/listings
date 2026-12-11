@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { SearchPicker } from '@/components/home/search-picker'
 import { propertyTypes } from '@/lib/property-types'
 
 const maxPrices = [500_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000]
@@ -13,11 +14,19 @@ const priceLabel = (n: number) => (n >= 1_000_000 ? `N$ ${n / 1_000_000}M` : `N$
  * The header search on tablet and desktop: Where / Type / Max price, then a
  * round green search button. Sends people to /browse with those filters.
  */
-export function DesktopSearch({ initialType = '' }: { initialType?: string }) {
+export function DesktopSearch({
+  initialType = '',
+  initialWhere = '',
+  initialMaxPrice = '',
+}: {
+  initialType?: string
+  initialWhere?: string
+  initialMaxPrice?: string
+}) {
   const router = useRouter()
-  const [where, setWhere] = useState('')
+  const [where, setWhere] = useState(initialWhere)
   const [type, setType] = useState(initialType)
-  const [maxPrice, setMaxPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState(initialMaxPrice)
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -49,31 +58,29 @@ export function DesktopSearch({ initialType = '' }: { initialType?: string }) {
         />
       </label>
       <span aria-hidden className="h-8 w-px shrink-0 bg-hairline" />
-      <label className={`${segment} flex-1`}>
-        <span className={label}>Type</span>
-        <select value={type} onChange={(e) => setType(e.target.value)} className={`${field} appearance-none pr-5 cursor-pointer`}>
-          <option value="">Any</option>
-          {propertyTypes.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-5 bottom-3 h-3.5 w-3.5 text-graphite" />
-      </label>
+      <SearchPicker
+        label="Type"
+        value={type}
+        onChange={setType}
+        className="flex-1"
+        options={[{ value: '', label: 'Any type' }, ...propertyTypes.map((t) => ({ value: t.value, label: t.label }))]}
+      />
       <span aria-hidden className="h-8 w-px shrink-0 bg-hairline" />
-      <label className={`${segment} flex-1`}>
-        <span className={label}>Max price</span>
-        <select value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} className={`${field} appearance-none pr-5 cursor-pointer`}>
-          <option value="">Any</option>
-          {maxPrices.map((p) => (
-            <option key={p} value={p}>
-              {priceLabel(p)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-5 bottom-3 h-3.5 w-3.5 text-graphite" />
-      </label>
+      <SearchPicker
+        label="Max price"
+        value={maxPrice}
+        onChange={setMaxPrice}
+        className="flex-1"
+        menuWidth="w-[180px]"
+        options={[
+          { value: '', label: 'Any price' },
+          ...maxPrices.map((p) => ({ value: String(p), label: priceLabel(p) })),
+          // A price typed in the filters that isn't one of the steps
+          ...(maxPrice && !maxPrices.includes(Number(maxPrice)) && Number(maxPrice) > 0
+            ? [{ value: maxPrice, label: `N$ ${Number(maxPrice).toLocaleString('en-US')}` }]
+            : []),
+        ]}
+      />
       <button
         type="submit"
         aria-label="Search properties"

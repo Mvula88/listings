@@ -3,14 +3,26 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top"
 import { AnimatedStepsSection } from "@/components/how-it-works/animated-steps"
 import { isFreeLaunch } from "@/lib/settings"
 import { getPlatformFee } from "@/lib/utils/savings-calculator"
+import { formatPrice } from "@/lib/utils/format"
 import { AuthHeaderServer } from "@/components/layout/auth-header-server"
 import { PageFooter } from "@/components/layout/page-footer"
-import { PageIntro, greenButtonClass, outlineButtonClass } from "@/components/layout/page-intro"
-import { ArrowRight, CheckCircle, FileCheck, MessageSquare, Search, Shield, UserPlus } from "lucide-react"
+import { PageIntro } from "@/components/layout/page-intro"
+import {
+  Accent,
+  Eyebrow,
+  bodyClass,
+  container,
+  h2Class,
+  h3Class,
+  panel,
+  primaryButton,
+  secondaryButton,
+  section,
+  sectionInner,
+} from "@/components/site/brand"
 
 const detailedSteps = [
   {
-    icon: UserPlus,
     title: "Create your free account",
     text: "Sign up as a buyer, seller or lawyer. It's free to join and browse properties.",
     points: [
@@ -20,7 +32,6 @@ const detailedSteps = [
     ],
   },
   {
-    icon: Search,
     title: "List or search properties",
     text: "Sellers list properties with photos and details. Buyers search and filter to find the right property.",
     points: [
@@ -30,7 +41,6 @@ const detailedSteps = [
     ],
   },
   {
-    icon: MessageSquare,
     title: "Connect directly",
     text: "Buyers and sellers talk through Propzuri's messages. No agents means no delays.",
     points: [
@@ -39,7 +49,6 @@ const detailedSteps = [
     ],
   },
   {
-    icon: Shield,
     title: "Choose a conveyancer",
     text: "Select one of our verified lawyers to handle the legal work.",
     points: [
@@ -50,6 +59,8 @@ const detailedSteps = [
   },
 ]
 
+const reasons = ["Free to list", "Talk to buyers and sellers directly", "Verified lawyers handle the transfer"]
+
 export default async function HowItWorksPage() {
   const freeLaunch = await isFreeLaunch()
   // Worked example on a R2M property with a 6% agent commission
@@ -59,18 +70,22 @@ export default async function HowItWorksPage() {
   const exampleSavingsPct = Math.round((exampleSavings / exampleAgentFee) * 100)
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen bg-white text-charcoal">
       <AuthHeaderServer />
 
       <PageIntro
-        title="How Propzuri works"
+        eyebrow="How it works"
+        title={
+          <>
+            Buy or sell property. <Accent>No agent.</Accent>
+          </>
+        }
         text="Sell or buy property directly, without an estate agent. A verified lawyer handles the legal side."
-        eyebrow={freeLaunch ? "Launch offer: 100% free" : undefined}
       >
-        <Link href="/register?type=seller" className={greenButtonClass}>
-          List your property <ArrowRight className="w-4 h-4" />
+        <Link href="/register?type=seller" className={primaryButton}>
+          List your property free
         </Link>
-        <Link href="/browse" className={outlineButtonClass}>
+        <Link href="/browse" className={secondaryButton}>
           Browse properties
         </Link>
       </PageIntro>
@@ -78,37 +93,39 @@ export default async function HowItWorksPage() {
       <AnimatedStepsSection freeLaunch={freeLaunch} />
 
       {/* Detailed process */}
-      <section className="py-14 sm:py-16 bg-white border-y border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Step by step</h2>
-          <p className="mt-2 text-stone-600">Everything you need to know about using Propzuri.</p>
+      <section className={section}>
+        <div className={sectionInner}>
+          <Eyebrow>Step by step</Eyebrow>
+          <h2 className={`mt-4 ${h2Class}`}>
+            Everything you <Accent>need to know.</Accent>
+          </h2>
 
-          <ol className="mt-8 space-y-5">
+          <ol className="mt-10 border-t-2 border-navy">
             {detailedSteps.map((step, i) => (
-              <li key={step.title} className="rounded-xl border border-stone-200 bg-white p-6 md:flex md:gap-6">
-                <div className="flex items-center gap-3 md:block md:w-40 md:shrink-0">
-                  <span className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
-                    <step.icon className="w-5 h-5 text-brand-600" />
-                  </span>
-                  <span className="font-display text-3xl font-bold text-brand-600 md:mt-3 md:block">
+              <li
+                key={step.title}
+                className="grid gap-5 border-b border-hairline py-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
+              >
+                <div className="flex gap-5">
+                  <span className="w-10 shrink-0 text-[20px] font-bold leading-[1.4] text-brand-700">
                     {String(i + 1).padStart(2, "0")}
                   </span>
+                  <div>
+                    <h3 className={h3Class}>{step.title}</h3>
+                    <p className={`mt-2 ${bodyClass}`}>{step.text}</p>
+                  </div>
                 </div>
-                <div className="mt-4 md:mt-0 flex-1">
-                  <h3 className="text-xl font-bold text-ink">{step.title}</h3>
-                  <p className="mt-2 text-stone-600 leading-relaxed">{step.text}</p>
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {step.points.map((p) => (
-                      <li key={p.title} className="flex items-start gap-2">
-                        <CheckCircle className="h-5 w-5 text-brand-600 mt-0.5 shrink-0" />
-                        <div>
-                          <p className="font-semibold text-ink">{p.title}</p>
-                          <p className="text-sm text-stone-600">{p.text}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <dl className="pl-[60px] lg:pl-0">
+                  {step.points.map((p) => (
+                    <div
+                      key={p.title}
+                      className="flex flex-col gap-0.5 border-t border-hairline py-3 first:border-t-0 first:pt-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                    >
+                      <dt className="text-[16px] font-semibold text-navy">{p.title}</dt>
+                      <dd className="text-[15px] text-graphite sm:text-right">{p.text}</dd>
+                    </div>
+                  ))}
+                </dl>
               </li>
             ))}
           </ol>
@@ -116,81 +133,74 @@ export default async function HowItWorksPage() {
       </section>
 
       {/* Cost comparison */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">See how much you save</h2>
-          <p className="mt-2 text-stone-600">Propzuri fees compared with a traditional agent&apos;s commission.</p>
-
-          <div className="mt-8 rounded-xl border border-stone-200 bg-white p-6">
-            <h3 className="text-lg font-bold text-ink">Example: R2,000,000 property</h3>
-            <div className="mt-4 divide-y divide-stone-200">
-              <div className="flex justify-between items-center py-4">
-                <div>
-                  <p className="font-medium text-ink">Traditional agent commission</p>
-                  <p className="text-sm text-stone-600">6% of R2,000,000</p>
-                </div>
-                <span className="font-display text-2xl font-bold text-red-600 tabular-nums">R120,000</span>
-              </div>
-              <div className="flex justify-between items-center py-4">
-                <div>
-                  <p className="font-medium text-ink">Propzuri platform fee</p>
-                  <p className="text-sm text-stone-600">
-                    {freeLaunch ? "Free during our launch" : "Tiered fee, seller only"}
-                  </p>
-                </div>
-                <span className="font-display text-2xl font-bold text-brand-600 tabular-nums">
-                  {freeLaunch ? "FREE" : `R${exampleFee.toLocaleString("en-US")}`}
-                </span>
-              </div>
-              <div className="flex justify-between items-center pt-4">
-                <div>
-                  <p className="font-bold text-ink">You save</p>
-                  <p className="text-sm text-stone-600">That&apos;s {exampleSavingsPct}% less in fees</p>
-                </div>
-                <span className="font-display text-3xl font-bold text-brand-700 tabular-nums">
-                  R{exampleSavings.toLocaleString("en-US")}
-                </span>
+      <section className={section}>
+        <div className={`${sectionInner} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <Eyebrow>The maths</Eyebrow>
+            <h2 className={`mt-4 ${h2Class}`}>
+              See how much <Accent>you save.</Accent>
+            </h2>
+            <p className={`mt-5 max-w-[460px] ${bodyClass} md:text-[17px]`}>
+              Propzuri fees compared with a traditional agent&apos;s commission.
+            </p>
+          </div>
+          <div className={panel} style={{ fontVariantNumeric: "tabular-nums" }}>
+            <p className="text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-graphite">
+              Example: {formatPrice(2000000, "ZAR")} property
+            </p>
+            <div className="mt-6 border-t border-dashed border-[#d9d5cc] pt-5">
+              <p className="text-[14px] text-graphite">6% of {formatPrice(2000000, "ZAR")}</p>
+              <div className="mt-1 flex justify-between gap-4 text-[17px] text-navy">
+                <span>Traditional agent commission</span>
+                <span className="shrink-0 font-semibold">{formatPrice(exampleAgentFee, "ZAR")}</span>
               </div>
             </div>
+            <div className="mt-5 border-t border-dashed border-[#d9d5cc] pt-5">
+              <p className="text-[14px] text-graphite">
+                {freeLaunch ? "Not charged at the moment" : "Tiered fee, seller only"}
+              </p>
+              <div className="mt-1 flex justify-between gap-4 text-[17px] text-navy">
+                <span>Propzuri platform fee</span>
+                <span className="shrink-0 font-semibold">{formatPrice(exampleFee, "ZAR")}</span>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-between gap-4 border-t-[3px] border-double border-navy pt-4 text-[20px] font-bold">
+              <span className="text-navy">You save</span>
+              <span className="text-brand-700">{formatPrice(exampleSavings, "ZAR")}</span>
+            </div>
+            <p className="mt-5 text-center text-[13px] text-graphite">
+              That&apos;s {exampleSavingsPct}% less in fees. Example only.
+            </p>
           </div>
         </div>
       </section>
 
       {/* Call to action */}
-      <section className="bg-brand-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-white">Ready to get started?</h2>
-            <p className="mt-3 max-w-xl text-[17px] sm:text-lg text-white/85 leading-relaxed">
-              Create a free account to list your property or contact sellers directly.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold px-6 py-3.5"
-              >
-                Create free account <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/browse"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/40 hover:bg-white/10 text-white font-semibold px-6 py-3.5"
-              >
-                Browse properties
-              </Link>
-            </div>
-          </div>
-          <ul className="space-y-4">
-            {[
-              { icon: FileCheck, text: "Free to list" },
-              { icon: MessageSquare, text: "Talk to buyers and sellers directly" },
-              { icon: Shield, text: "Verified lawyers handle the transfer" },
-            ].map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-[17px] font-medium">
-                <Icon className="w-[18px] h-[18px] shrink-0 text-fresh-300" strokeWidth={2} aria-hidden />
-                {text}
+      <section className={section}>
+        <div className={`${container} py-16 text-center md:py-24`}>
+          <Eyebrow>Free to list</Eyebrow>
+          <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
+            Ready to <Accent>get started?</Accent>
+          </h2>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
+            Create a free account to list your property or contact sellers directly.
+          </p>
+          <ul className="mx-auto mt-8 max-w-[420px] border-t border-hairline text-left">
+            {reasons.map((text, i) => (
+              <li key={text} className="flex items-baseline gap-4 border-b border-hairline py-3">
+                <span className="w-6 text-[14px] font-medium text-brand-700">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[16px] font-medium text-navy">{text}</span>
               </li>
             ))}
           </ul>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/register" className={primaryButton}>
+              Create free account
+            </Link>
+            <Link href="/browse" className={secondaryButton}>
+              Browse properties
+            </Link>
+          </div>
         </div>
       </section>
 

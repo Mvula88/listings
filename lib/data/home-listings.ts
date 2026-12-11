@@ -16,6 +16,25 @@ export interface HomeListing {
   photoUrl: string | null
 }
 
+/** Turns a properties row (with property_images and country) into a card. */
+export function toHomeListing(p: any): HomeListing {
+  const photos = [...(p.property_images || [])].sort(
+    (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
+  )
+  return {
+    id: p.id,
+    title: p.title,
+    propertyType: p.property_type,
+    price: p.price,
+    currency: p.currency || p.country?.currency || 'NAD',
+    city: (p.city || '').trim(),
+    bedrooms: p.bedrooms,
+    bathrooms: p.bathrooms,
+    squareMeters: p.square_meters,
+    photoUrl: photos[0]?.url ?? null,
+  }
+}
+
 export interface HomeSection {
   key: string
   title: string
@@ -71,23 +90,7 @@ export async function getHomeSections(type?: string): Promise<HomeSection[]> {
     if (!isDev) return []
   }
 
-  const listings: HomeListing[] = (data || []).map((p: any) => {
-    const photos = [...(p.property_images || [])].sort(
-      (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
-    )
-    return {
-      id: p.id,
-      title: p.title,
-      propertyType: p.property_type,
-      price: p.price,
-      currency: p.currency || p.country?.currency || 'NAD',
-      city: (p.city || '').trim(),
-      bedrooms: p.bedrooms,
-      bathrooms: p.bathrooms,
-      squareMeters: p.square_meters,
-      photoUrl: photos[0]?.url ?? null,
-    }
-  })
+  const listings: HomeListing[] = (data || []).map(toHomeListing)
 
   // Local development only: sample listings while the database has none,
   // so the layout can be checked. Never used on the live site.
