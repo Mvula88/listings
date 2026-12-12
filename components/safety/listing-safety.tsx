@@ -30,7 +30,7 @@ export function ListingSafety({
         </div>
       )}
       <div className="flex gap-3">
-        <ShieldAlert className="h-6 w-6 shrink-0 text-charcoal" aria-hidden />
+        <ShieldAlert className="h-6 w-6 shrink-0 text-red-600" aria-hidden />
         <div>
           <p className="text-[15px] font-semibold text-charcoal">Never pay the seller directly</p>
           <ul className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-graphite">
