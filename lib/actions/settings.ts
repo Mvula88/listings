@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
+import { deleteAccountCompletely } from '@/lib/account/delete-account'
 
 interface ActionResult {
   success: boolean
@@ -209,7 +210,7 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
 }
 
 /**
- * Request account deletion
+ * Delete the signed-in user's account straight away
  */
 export async function requestAccountDeletion(): Promise<ActionResult> {
   try {
@@ -221,28 +222,17 @@ export async function requestAccountDeletion(): Promise<ActionResult> {
       return { success: false, error: 'Not authenticated' }
     }
 
-    // Mark account for deletion (soft delete)
-    const { error: updateError } = await (supabase.from('profiles') as any)
-      .update({
-        deletion_requested_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', user.id)
-
-    if (updateError) {
-      console.error('Account deletion request error:', updateError)
-      return { success: false, error: 'Failed to request account deletion' }
+    const result = await deleteAccountCompletely(user.id)
+    if (!result.success) {
+      return { success: false, error: result.error }
     }
 
-    // Sign out the user
-    await supabase.auth.signOut()
+    // The login no longer exists; clear this browser's session cookies
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
 
-    return {
-      success: true,
-      message: 'Account deletion requested. Your account will be deleted within 30 days.'
-    }
+    return { success: true, message: 'Your account has been deleted.' }
   } catch (error) {
-    console.error('Request account deletion error:', error)
+    console.error('Delete account error:', error)
     return { success: false, error: 'An unexpected error occurred' }
   }
 }

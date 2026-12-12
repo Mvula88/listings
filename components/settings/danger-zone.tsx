@@ -35,11 +35,11 @@ export function DangerZone() {
       const result = await requestAccountDeletion()
 
       if (result.success) {
-        toast.success(result.message || 'Account deletion requested')
-        // Redirect to homepage after deletion request
+        toast.success(result.message || 'Your account has been deleted')
+        // Back to the homepage, signed out
         window.location.href = '/'
       } else {
-        toast.error(result.error || 'Failed to request account deletion')
+        toast.error(result.error || 'We could not delete your account')
       }
     } catch (error) {
       toast.error('An unexpected error occurred')
@@ -64,7 +64,7 @@ export function DangerZone() {
           <div>
             <p className="font-medium text-charcoal">Delete Account</p>
             <p className="text-sm text-graphite">
-              Permanently delete your account and all data
+              Permanently delete your account, your listings and your saved items
             </p>
           </div>
           <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -78,16 +78,18 @@ export function DangerZone() {
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                 <AlertDialogDescription className="space-y-3">
                   <p>
-                    This action cannot be undone. This will permanently delete your
-                    account and remove all your data from our servers including:
+                    This can&apos;t be undone. Your account is deleted straight away, with:
                   </p>
                   <ul className="list-disc list-inside space-y-1 text-sm">
-                    <li>Your profile information</li>
-                    <li>All your property listings</li>
-                    <li>Your saved properties and searches</li>
-                    <li>Your transaction history</li>
-                    <li>Your referral rewards</li>
+                    <li>Your profile and login</li>
+                    <li>Your listings and their photos</li>
+                    <li>Your saved properties, searches, viewings and offers</li>
+                    <li>Your notifications and rewards</li>
                   </ul>
+                  <p className="text-sm">
+                    Messages you already sent stay with the person you sent them to, and records of
+                    completed deals and payments are kept without your name, as the law requires.
+                  </p>
                   <div className="pt-4">
                     <Label htmlFor="confirmDelete" className="text-sm font-medium">
                       Type <span className="font-bold">DELETE</span> to confirm
