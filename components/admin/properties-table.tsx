@@ -46,7 +46,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { MoreHorizontal, Search, CheckCircle, XCircle, Star, Trash, Eye, StarOff, Zap } from 'lucide-react'
+import { ClipboardCheck, MoreHorizontal, Search, CheckCircle, XCircle, Star, Trash, Eye, StarOff, Zap } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -415,9 +415,15 @@ export function PropertiesTable({ properties, pagination }: PropertiesTableProps
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem asChild>
+                          <Link href={`/moderator/listings/${property.id}`}>
+                            <ClipboardCheck className="h-4 w-4 mr-2" />
+                            Review: documents, photos, edit
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
                           <Link href={`/properties/${property.id}`} target="_blank">
                             <Eye className="h-4 w-4 mr-2" />
-                            View Property
+                            View listing page
                           </Link>
                         </DropdownMenuItem>
                         {/* Show Approve option for pending or rejected properties */}

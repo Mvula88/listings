@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, BadgeCheck, CalendarDays, Handshake, MapPin, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { getActiveModerator } from '@/lib/moderation/access'
 import { ListingGallery } from '@/components/listing/listing-gallery'
 import { ShareButton } from '@/components/listing/share-button'
 import { PropertyInquiry } from '@/components/properties/property-inquiry'
@@ -98,25 +99,43 @@ export default async function PropertyDetailPage({
   const supabase = await createClient()
   const { id } = await params
 
-  // Only live listings are shown
-  const { data: property } = await supabase
-    .from('properties')
-    .select(`
+  const listingSelect = `
       *,
       property_images ( id, url, alt_text, order_index ),
       seller:profiles!seller_id ( id, full_name, avatar_url, created_at ),
       country:countries ( id, code, name, currency, currency_symbol )
-    `)
+    `
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // Everyone sees live listings
+  let { data: property } = await supabase
+    .from('properties')
+    .select(listingSelect)
     .eq('id', id)
     .eq('status', 'active')
-    .single<{ id: string; seller_id: string; [key: string]: any }>()
+    .maybeSingle<{ id: string; seller_id: string; [key: string]: any }>()
+
+  // A listing that isn't live yet (waiting for review, rejected, or a draft) is shown only to
+  // its seller, as a preview, and to Propzuri staff reviewing it
+  let isStaff = false
+  if (!property && user) {
+    const { data: hidden } = await createServiceClient()
+      .from('properties')
+      .select(listingSelect)
+      .eq('id', id)
+      .maybeSingle<{ id: string; seller_id: string; [key: string]: any }>()
+    if (hidden) {
+      isStaff = Boolean(await getActiveModerator())
+      if (hidden.seller_id === user.id || isStaff) property = hidden
+    }
+  }
 
   if (!property) {
     notFound()
   }
 
-  const { data: { user } } = await supabase.auth.getUser()
   const isOwner = user?.id === property.seller_id
+  const isPreview = property.status !== 'active'
 
   const [profileRes, inquiryRes, favoriteRes, activeViewing, offerRes, similarRes, freeLaunch] = await Promise.all([
     user ? supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle() : Promise.resolve({ data: null }),
@@ -195,7 +214,7 @@ export default async function PropertyDetailPage({
   ]
 
   const buyerActions =
-    user && !isOwner ? (
+    user && !isOwner && !isPreview ? (
       <div className="mt-3 space-y-3">
         <RequestViewingForm propertyId={property.id} propertyTitle={property.title} hasActiveViewing={Boolean(activeViewing)} />
         <MakeOfferForm
@@ -212,12 +231,37 @@ export default async function PropertyDetailPage({
   return (
     <div className="min-h-screen bg-white pb-[calc(76px+env(safe-area-inset-bottom))] text-charcoal md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PropertyViewTracker propertyId={property.id} />
+      {!isPreview && <PropertyViewTracker propertyId={property.id} />}
 
       {/* Phones get the photos edge to edge instead of the header */}
       <div className="hidden md:block">
         <HomeHeader signedIn={signedIn} name={name} sellHref={sellHref} />
       </div>
+
+      {isPreview && (
+        <div className="border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 md:px-6 lg:px-10">
+            <p className="text-[14px] leading-relaxed text-charcoal">
+              <span className="font-semibold">Preview: not live yet.</span>{' '}
+              {property.status === 'rejected' || property.moderation_status === 'rejected'
+                ? 'This listing was not approved.'
+                : property.status === 'draft'
+                  ? 'This listing is a draft.'
+                  : 'This listing is waiting for review.'}{' '}
+              Only {isOwner ? 'you' : 'the seller'} and the Propzuri team can see this page.
+            </p>
+            {isStaff ? (
+              <Link href={`/moderator/listings/${property.id}`} className="text-[14px] font-semibold underline underline-offset-4">
+                Review this listing
+              </Link>
+            ) : isOwner ? (
+              <Link href="/properties" className="text-[14px] font-semibold underline underline-offset-4">
+                Back to your listings
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      )}
 
       <main className="mx-auto max-w-[1120px] md:px-6 md:pt-6 lg:px-10">
         {/* Desktop title row */}
@@ -326,6 +370,21 @@ export default async function PropertyDetailPage({
           {/* Right: price and contact, sticky on desktop */}
           <aside id="contact" className="scroll-mt-6 pb-8 lg:pt-8">
             <div className="lg:sticky lg:top-28">
+              {isPreview && !isOwner ? (
+                <div className="rounded-[14px] border border-hairline bg-white p-5 md:p-6 md:shadow-[0_6px_16px_rgba(0,0,0,0.12)]">
+                  <p className="text-[26px] font-bold tracking-[-0.02em] tabular-nums">{formatPrice(property.price, currency)}</p>
+                  <p className="text-[14px] text-graphite">Asking price</p>
+                  <Link
+                    href={`/moderator/listings/${property.id}`}
+                    className="mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-brand-600 px-4 text-[16px] font-semibold text-white hover:bg-brand-700"
+                  >
+                    Review this listing
+                  </Link>
+                  <p className="mt-3 text-center text-[13px] text-graphite">
+                    Check the documents, edit details or photos, then approve or reject.
+                  </p>
+                </div>
+              ) : (
               <PropertyInquiry
                 property={property as any}
                 user={user}
@@ -333,6 +392,7 @@ export default async function PropertyDetailPage({
                 freeLaunch={freeLaunch}
                 extraActions={buyerActions}
               />
+              )}
               {!freeLaunch && (
                 <p className="mt-3 text-center text-[13px] text-graphite">
                   Propzuri fee {formatPrice(platformFee, currency)}, only if the sale goes through.
@@ -365,7 +425,7 @@ export default async function PropertyDetailPage({
       <HomeFooter />
 
       {/* Phones: price and a contact button stay at the bottom */}
-      {!isOwner && (
+      {!isOwner && !isPreview && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:hidden">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">

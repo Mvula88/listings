@@ -152,7 +152,7 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
             <CardHeader>
               <CardTitle>Property Images</CardTitle>
               <CardDescription>
-                Review images for inappropriate content. Hover over images to delete them.
+                The first photo is the main one, shown on cards. Make another the main photo, open one full size, or delete it.
               </CardDescription>
             </CardHeader>
             <CardContent>
