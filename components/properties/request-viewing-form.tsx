@@ -1,5 +1,6 @@
 'use client'
 
+import { viewingDay, viewingDateProblem, VIEWING_MAX_DAYS_AHEAD } from '@/lib/viewings/dates'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -49,14 +50,18 @@ export function RequestViewingForm({
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('morning')
   const [message, setMessage] = useState('')
 
-  // Get minimum date (tomorrow)
-  const tomorrow = new Date()
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  const minDate = tomorrow.toISOString().split('T')[0]
+  // From tomorrow up to six months ahead (Namibian time)
+  const minDate = viewingDay(1)
+  const maxDate = viewingDay(VIEWING_MAX_DAYS_AHEAD)
 
   const handleSubmit = async () => {
     if (!requestedDate) {
       toast.error('Please select a date')
+      return
+    }
+    const dateProblem = viewingDateProblem(requestedDate, 1)
+    if (dateProblem) {
+      toast.error(dateProblem)
       return
     }
 
@@ -218,6 +223,7 @@ export function RequestViewingForm({
                 id="date"
                 type="date"
                 min={minDate}
+                max={maxDate}
                 value={requestedDate}
                 onChange={(e) => setRequestedDate(e.target.value)}
               />

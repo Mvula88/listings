@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
+import { viewingDateProblem, isViewingTime, formatViewingDate } from '@/lib/viewings/dates'
 
 // Types
 export type FinancingStatus = 'cash' | 'pre_approved' | 'financing_in_progress' | 'exploring'
@@ -34,6 +35,14 @@ export async function requestViewing(data: RequestViewingData): Promise<ActionRe
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     return { success: false, error: 'You must be logged in to request a viewing' }
+  }
+
+  const dateProblem = viewingDateProblem(data.requestedDate)
+  if (dateProblem) {
+    return { success: false, error: dateProblem }
+  }
+  if (!['morning', 'afternoon', 'evening'].includes(data.requestedTimeSlot)) {
+    return { success: false, error: 'Choose a time of day' }
   }
 
   // Get property details
@@ -148,6 +157,14 @@ export async function confirmViewing(
     return { success: false, error: 'This viewing has already been processed' }
   }
 
+  const dateProblem = viewingDateProblem(confirmedDate)
+  if (dateProblem) {
+    return { success: false, error: dateProblem }
+  }
+  if (!isViewingTime(confirmedTime)) {
+    return { success: false, error: 'Choose a valid time' }
+  }
+
   // Update viewing
   const { error } = await (supabase
     .from('property_viewings') as any)
@@ -169,7 +186,7 @@ export async function confirmViewing(
     userId: viewing.buyer_id,
     type: 'viewing_confirmed',
     title: 'Viewing Confirmed',
-    message: `Your viewing for "${viewing.property?.title}" has been confirmed for ${confirmedDate} at ${confirmedTime}`,
+    message: `Your viewing for "${viewing.property?.title}" has been confirmed for ${formatViewingDate(confirmedDate)} at ${confirmedTime}`,
     data: {
       property_id: viewing.property_id,
       viewing_id: viewingId,
@@ -544,4 +561,64 @@ export async function getViewing(viewingId: string) {
   }
 
   return { viewing }
+}
+
+/**
+ * Open the Propzuri chat between the buyer and seller of a viewing, creating it if needed.
+ * Either side can use it; the viewing itself is what links the two people.
+ */
+export async function openViewingConversation(
+  viewingId: string
+): Promise<ActionResult & { conversationId?: string }> {
+  const supabase = await createClient()
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    return { success: false, error: 'Not authenticated' }
+  }
+
+  const { data: viewing } = await (supabase
+    .from('property_viewings') as any)
+    .select('id, buyer_id, seller_id, property_id')
+    .eq('id', viewingId)
+    .maybeSingle() as { data: { id: string; buyer_id: string; seller_id: string; property_id: string | null } | null }
+
+  if (!viewing || (viewing.buyer_id !== user.id && viewing.seller_id !== user.id)) {
+    return { success: false, error: 'Viewing not found' }
+  }
+  if (!viewing.buyer_id || !viewing.seller_id) {
+    return { success: false, error: 'The other person no longer has an account' }
+  }
+
+  // Reuse the chat these two already have about this listing
+  let query = (supabase.from('conversations') as any)
+    .select('id')
+    .contains('participants', [viewing.buyer_id, viewing.seller_id])
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(1)
+  query = viewing.property_id ? query.eq('property_id', viewing.property_id) : query.is('property_id', null)
+  const { data: existing } = await query
+
+  if (existing?.[0]?.id) {
+    return { success: true, conversationId: existing[0].id }
+  }
+
+  const { data: created, error } = await (supabase
+    .from('conversations') as any)
+    .insert({
+      participants: [viewing.buyer_id, viewing.seller_id],
+      property_id: viewing.property_id,
+      status: 'active',
+    })
+    .select('id')
+    .single()
+
+  if (error || !created) {
+    console.error('Error opening viewing conversation:', error)
+    return { success: false, error: 'Could not open the chat' }
+  }
+
+  revalidatePath('/messages')
+  return { success: true, conversationId: created.id }
 }

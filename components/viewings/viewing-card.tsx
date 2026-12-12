@@ -1,5 +1,6 @@
 'use client'
 
+import { viewingDay, viewingDateProblem, isViewingTime, VIEWING_MAX_DAYS_AHEAD } from '@/lib/viewings/dates'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -28,10 +29,11 @@ import {
   Loader2,
   Banknote,
   Phone,
-  Mail,
+  MessageSquare,
 } from 'lucide-react'
 import {
   confirmViewing,
+  openViewingConversation,
   cancelViewing,
   completeViewing,
   markViewingNoShow,
@@ -90,7 +92,28 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
     }
   }
 
+  const [openingChat, setOpeningChat] = useState(false)
+  const handleOpenChat = async () => {
+    setOpeningChat(true)
+    const result = await openViewingConversation(viewing.id)
+    if (result.success && result.conversationId) {
+      router.push(`/messages?conversation=${result.conversationId}`)
+    } else {
+      toast.error(result.error || 'Could not open the chat')
+      setOpeningChat(false)
+    }
+  }
+
   const handleConfirm = async () => {
+    const dateProblem = viewingDateProblem(confirmedDate)
+    if (dateProblem) {
+      toast.error(dateProblem)
+      return
+    }
+    if (!isViewingTime(confirmedTime)) {
+      toast.error('Choose a time for the viewing')
+      return
+    }
     setLoading(true)
     const result = await confirmViewing(viewing.id, confirmedDate, confirmedTime, response)
     if (result.success) {
@@ -260,13 +283,17 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
                         </a>
                       </Button>
                     )}
-                    {otherParty?.email && (
-                      <Button size="icon" variant="outline" asChild className="h-11 w-11 rounded-full border-hairline">
-                        <a href={`mailto:${otherParty.email}`} aria-label={`Email ${otherParty.full_name}`}>
-                          <Mail className="h-4 w-4" />
-                        </a>
-                      </Button>
-                    )}
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={handleOpenChat}
+                      disabled={openingChat}
+                      aria-label={`Message ${otherParty?.full_name || (role === 'buyer' ? 'the seller' : 'the buyer')} on Propzuri`}
+                      title="Message on Propzuri"
+                      className="h-11 w-11 rounded-full border-hairline"
+                    >
+                      {openingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
+                    </Button>
                   </div>
                 )}
               </div>
@@ -340,6 +367,8 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
               <Input
                 id="date"
                 type="date"
+                min={viewingDay()}
+                max={viewingDay(VIEWING_MAX_DAYS_AHEAD)}
                 value={confirmedDate}
                 onChange={(e) => setConfirmedDate(e.target.value)}
               />
