@@ -19,14 +19,15 @@ export function MessagesView({
 }: MessagesViewProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [isMobile, setIsMobile] = useState(false)
+  // null until measured, so phones never flash the two-column desktop layout
+  const [isMobile, setIsMobile] = useState<boolean | null>(null)
 
-  // Check if we're on mobile
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
+    const query = window.matchMedia('(max-width: 767px)')
+    const update = () => setIsMobile(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
   }, [])
 
   const selectedConversation = selectedConversationId
@@ -46,11 +47,15 @@ export function MessagesView({
     </div>
   )
 
-  // Mobile view: show either the list or the open conversation
+  if (isMobile === null) {
+    return <div className="h-full" aria-busy="true" />
+  }
+
+  // Phone: an open conversation takes the whole screen, like a messaging app
   if (isMobile) {
     if (selectedConversation) {
       return (
-        <div className="flex h-full flex-col overflow-hidden rounded-[14px] border border-hairline bg-white">
+        <div className="fixed inset-0 z-[60] flex h-[100dvh] flex-col bg-white">
           <MessageThread
             conversation={selectedConversation}
             currentUserId={currentUserId}
@@ -62,9 +67,9 @@ export function MessagesView({
     }
 
     return (
-      <div className="flex h-full flex-col overflow-hidden rounded-[14px] border border-hairline bg-white">
+      <div className="flex flex-col overflow-hidden rounded-[14px] border border-hairline bg-white">
         {listHeader}
-        <div className="flex-1 overflow-y-auto">
+        <div>
           <MessageList
             conversations={conversations}
             currentUserId={currentUserId}

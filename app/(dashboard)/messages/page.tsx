@@ -69,8 +69,9 @@ export default async function MessagesPage({
   const selectedConversationId = params.conversation || null
 
   return conversationsWithParticipants.length > 0 ? (
-    // Fits inside the dashboard layout: top bar (72px) and page padding (64px) on desktop
-    <div className="h-[calc(100dvh-240px)] min-h-[420px] md:h-[calc(100vh-136px)]">
+    // Desktop: fits inside the dashboard layout (top bar 72px, page padding 64px). Phones: the list
+    // flows with the page and an open conversation goes full screen (see MessagesView).
+    <div className="md:h-[calc(100vh-136px)] md:min-h-[420px]">
       <MessagesView
         conversations={conversationsWithParticipants}
         currentUserId={user.id}

@@ -76,11 +76,33 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
           filter: `conversation_id=eq.${conversation.id}`
         },
         (payload) => {
-          const newMessage = payload.new as Message
-          setMessages(prev => [...prev, newMessage])
-          if (newMessage.sender_id !== currentUserId) {
+          const incoming = payload.new as Message
+          setMessages(prev => {
+            if (prev.some(m => m.id === incoming.id)) return prev
+            // My own message can arrive here before the send finishes: swap out its placeholder
+            if (incoming.sender_id === currentUserId) {
+              const temp = prev.findIndex(m => m.id.startsWith('temp-') && m.content === incoming.content)
+              if (temp !== -1) return prev.map((m, i) => (i === temp ? incoming : m))
+            }
+            return [...prev, incoming]
+          })
+          if (incoming.sender_id !== currentUserId) {
             markMessagesAsRead()
           }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${conversation.id}`
+        },
+        (payload) => {
+          // The other person read my message: one tick becomes two
+          const updated = payload.new as Message
+          setMessages(prev => prev.map(m => (m.id === updated.id ? { ...m, ...updated } : m)))
         }
       )
       .subscribe()
@@ -140,7 +162,10 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
       } else if (result.message) {
         const realMessage = result.message
         setMessages(prev =>
-          prev.map(m => m.id === optimisticMessage.id ? realMessage : m)
+          // The live update may already have added it
+          prev.some(m => m.id === realMessage.id)
+            ? prev.filter(m => m.id !== optimisticMessage.id)
+            : prev.map(m => (m.id === optimisticMessage.id ? realMessage : m))
         )
       }
     } catch (error) {
@@ -154,7 +179,8 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // On phones Enter makes a new line; the send button sends
+    if (e.key === 'Enter' && !e.shiftKey && !isMobile) {
       e.preventDefault()
       sendMessage()
     }
@@ -187,7 +213,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
   return (
     <div className="flex h-full flex-col bg-white">
       {/* Header */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-hairline px-4 py-3">
+      <div className={cn('flex shrink-0 items-center border-b border-hairline', isMobile ? 'gap-2 px-2 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]' : 'gap-3 px-4 py-3')}>
         {isMobile && onBack && (
           <Button variant="ghost" size="icon" onClick={onBack} className="-ml-2 h-11 w-11 shrink-0 rounded-full" aria-label="Back to conversations">
             <ArrowLeft className="h-5 w-5" aria-hidden />
@@ -237,7 +263,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
             targetId={conversation.participant.id}
             signedIn
             loginNext="/messages"
-            label="Report"
+            label={isMobile ? '' : 'Report'}
             className="shrink-0 rounded-full px-2 py-2 no-underline hover:bg-[#f4f4f4] hover:no-underline"
           />
         )}
@@ -382,7 +408,7 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
       </div>
 
       {/* Input Area */}
-      <div className="shrink-0 border-t border-hairline bg-white p-3">
+      <div className="shrink-0 border-t border-hairline bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex items-end gap-2">
           <Textarea
             ref={textareaRef}

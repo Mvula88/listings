@@ -83,8 +83,13 @@ export function ReportButton({
       }}
     >
       <DialogTrigger asChild>
-        <button type="button" className={trigger}>
-          <Flag className="h-3.5 w-3.5" aria-hidden />
+        <button
+          type="button"
+          className={trigger}
+          aria-label={text ? undefined : target === 'property' ? 'Report this listing' : 'Report this person'}
+          title={text ? undefined : 'Report'}
+        >
+          <Flag className={text ? 'h-3.5 w-3.5' : 'h-[18px] w-[18px]'} aria-hidden />
           {text}
         </button>
       </DialogTrigger>
