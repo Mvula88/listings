@@ -10,10 +10,15 @@ import { compressImage } from '@/lib/client/compress-image'
 
 interface ImageUploadProps {
   maxImages?: number
+  /** Limit for each photo after it is made smaller (Vercel refuses requests over 4.5MB). */
   maxSizeMB?: number
   onImagesChange?: (images: File[]) => void
   existingImages?: string[]
 }
+
+// Largest original we try to open, and the types storage accepts
+const RAW_LIMIT_MB = 60
+const UPLOADABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
 interface ImagePreview {
   file: File
@@ -24,7 +29,7 @@ interface ImagePreview {
 
 export function ImageUpload({
   maxImages = 15,
-  maxSizeMB = 10,
+  maxSizeMB = 4,
   onImagesChange,
   existingImages = []
 }: ImageUploadProps) {
@@ -39,64 +44,54 @@ export function ImageUpload({
     onImagesChange?.(images.map(img => img.file))
   }, [images, onImagesChange])
 
-  const validateFile = (file: File): string | null => {
-    // Check file type
-    if (!file.type.startsWith('image/')) {
-      return `${file.name} is not an image file`
-    }
-
-    // Check file size
-    const sizeMB = file.size / (1024 * 1024)
-    if (sizeMB > maxSizeMB) {
-      return `${file.name} is too large (${sizeMB.toFixed(1)}MB). Max size is ${maxSizeMB}MB`
-    }
-
-    return null
-  }
-
   const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files) return
 
     setError(null)
-    const fileArray = Array.from(files)
-
-    // Check total count
-    if (images.length + fileArray.length > maxImages) {
-      setError(`You can only upload up to ${maxImages} images`)
-      return
+    const room = maxImages - images.length
+    const chosen = Array.from(files)
+    const fileArray = chosen.slice(0, Math.max(room, 0))
+    const problems: string[] = []
+    if (chosen.length > fileArray.length) {
+      problems.push(`Only ${maxImages} photos fit on a listing, so ${chosen.length - fileArray.length} were left out.`)
     }
 
-    // Validate each file
-    const validFiles: File[] = []
+    // Phone photos are often 5-15MB. They are made smaller here first, so only the original is
+    // capped generously (very large files can run a phone out of memory); the limit that counts is
+    // on the smaller copy, which is what gets uploaded.
+    const candidates: File[] = []
     for (const file of fileArray) {
-      const validationError = validateFile(file)
-      if (validationError) {
-        setError(validationError)
-        return
+      if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name)) {
+        problems.push(`${file.name} is not a photo.`)
+      } else if (file.size > RAW_LIMIT_MB * 1024 * 1024) {
+        problems.push(`${file.name} is too large to open (${(file.size / 1048576).toFixed(0)}MB).`)
+      } else {
+        candidates.push(file)
       }
-      validFiles.push(file)
     }
 
-    // Compress images before adding (shows loading state)
     setCompressing(true)
-
     try {
-      // Compress all images in parallel
-      const compressedFiles = await Promise.all(
-        validFiles.map(file => compressImage(file))
-      )
+      const compressed = await Promise.all(candidates.map(file => compressImage(file)))
+      const ready: File[] = []
+      compressed.forEach((file, i) => {
+        const name = candidates[i].name
+        if (!UPLOADABLE.includes(file.type)) {
+          // Usually an iPhone HEIC photo the browser could not convert
+          problems.push(`${name} is in a format we can't read. On iPhone, set Camera > Formats to "Most Compatible", or send a screenshot of the photo.`)
+        } else if (file.size > maxSizeMB * 1024 * 1024) {
+          problems.push(`${name} is still too large after making it smaller.`)
+        } else {
+          ready.push(file)
+        }
+      })
 
-      // Create previews with compressed files
-      const newImages: ImagePreview[] = compressedFiles.map(file => ({
-        file,
-        preview: URL.createObjectURL(file)
-      }))
-
-      setImages(prev => [...prev, ...newImages])
-    } catch (err) {
-      setError('Failed to process images')
+      setImages(prev => [...prev, ...ready.map(file => ({ file, preview: URL.createObjectURL(file) }))])
+    } catch {
+      problems.push('Some photos could not be processed. Try adding them again.')
     } finally {
       setCompressing(false)
+      if (problems.length) setError(problems.join(' '))
     }
   }, [images.length, maxImages, maxSizeMB])
 
@@ -170,16 +165,16 @@ export function ImageUpload({
           <div>
             <p className="text-[16px] font-semibold text-charcoal">
               {compressing
-                ? 'Compressing images...'
+                ? 'Preparing photos...'
                 : images.length >= maxImages
                 ? `Maximum ${maxImages} images reached`
                 : 'Add photos: drop them here or tap to choose'
               }
             </p>
             <p className="mt-1 text-[13px] text-graphite">
-              PNG, JPG or WEBP, up to {maxSizeMB}MB each · {images.length}/{maxImages} photos
+              Photos straight from your phone are fine · {images.length}/{maxImages} photos
               <br />
-              Photos are made smaller automatically so they upload faster.
+              We make them smaller automatically so they upload fast.
             </p>
           </div>
         </div>

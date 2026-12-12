@@ -389,7 +389,6 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
           <CardContent>
             <ImageUpload
               maxImages={15 - existingImages.length}
-              maxSizeMB={10}
               onImagesChange={setNewImages}
             />
           </CardContent>

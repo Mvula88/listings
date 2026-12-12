@@ -321,7 +321,6 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
           <CardContent>
             <ImageUpload
               maxImages={15}
-              maxSizeMB={10}
               onImagesChange={setImages}
             />
           </CardContent>
