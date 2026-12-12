@@ -6,3 +6,4 @@ flat-living.jpg   photo-1502672260266-1c1ef2d93688
 living-room.jpg   photo-1560448204-e02f11c3d0e2
 kitchen.jpg       photo-1556909114-f6e7ad7d3136
 Font: Inter (SIL Open Font License), fonts/Inter.ttf.
+pretoria-home.jpg  Pexels photo 19013522 (https://www.pexels.com/license: free for commercial use, no attribution required)
