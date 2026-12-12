@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyAuthError } from '@/lib/auth/friendly-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -130,7 +131,7 @@ export function LawyerRegistrationForm() {
       router.push('/lawyer/verification-pending')
     } catch (err: any) {
       console.error('Registration error:', err)
-      setError(err.message || 'Failed to register. Please try again.')
+      setError(friendlyAuthError(err, 'signup'))
     } finally {
       setLoading(false)
     }

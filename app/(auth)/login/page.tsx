@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyAuthError } from '@/lib/auth/friendly-error'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -59,7 +60,7 @@ export default function LoginPage() {
       router.push('/dashboard')
       router.refresh()
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'An error occurred')
+      setError(friendlyAuthError(error, 'login'))
     } finally {
       setLoading(false)
     }

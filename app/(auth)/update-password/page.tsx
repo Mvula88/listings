@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyAuthError } from '@/lib/auth/friendly-error'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -47,7 +48,7 @@ export default function UpdatePasswordPage() {
     setLoading(true)
     const { error } = await createClient().auth.updateUser({ password })
     setLoading(false)
-    if (error) return setError(error.message)
+    if (error) return setError(friendlyAuthError(error, 'password'))
     router.push('/dashboard')
     router.refresh()
   }

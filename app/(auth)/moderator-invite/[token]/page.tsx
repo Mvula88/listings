@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyAuthError } from '@/lib/auth/friendly-error'
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -93,7 +94,7 @@ export default function ModeratorInvitePage() {
       })
 
       if (signUpError) {
-        throw signUpError
+        throw new Error(friendlyAuthError(signUpError, 'signup'))
       }
 
       if (!authData.user) {

@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyAuthError } from '@/lib/auth/friendly-error'
 import { trackPixel } from '@/lib/meta-pixel'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -98,7 +99,7 @@ export function RegistrationForm({ userType }: RegistrationFormProps) {
       }
     } catch (err: any) {
       console.error('Registration error:', err)
-      setError(err.message || 'Registration failed. Please try again.')
+      setError(friendlyAuthError(err, 'signup'))
     } finally {
       setLoading(false)
     }

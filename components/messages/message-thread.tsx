@@ -64,51 +64,60 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
     loadMessages()
     markMessagesAsRead()
 
-    // Subscribe to new messages
-    const channel = supabase
-      .channel(`messages:${conversation.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${conversation.id}`
-        },
-        (payload) => {
-          const incoming = payload.new as Message
-          setMessages(prev => {
-            if (prev.some(m => m.id === incoming.id)) return prev
-            // My own message can arrive here before the send finishes: swap out its placeholder
-            if (incoming.sender_id === currentUserId) {
-              const temp = prev.findIndex(m => m.id.startsWith('temp-') && m.content === incoming.content)
-              if (temp !== -1) return prev.map((m, i) => (i === temp ? incoming : m))
+    // Subscribe to new messages and read receipts. The live connection must carry the user's
+    // login first, otherwise the privacy rules hide every message from it and nothing arrives.
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+    ;(async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.access_token) await supabase.realtime.setAuth(session.access_token)
+      if (cancelled) return
+      channel = supabase
+          .channel(`messages:${conversation.id}`)
+          .on(
+            'postgres_changes',
+            {
+              event: 'INSERT',
+              schema: 'public',
+              table: 'messages',
+              filter: `conversation_id=eq.${conversation.id}`
+            },
+            (payload) => {
+              const incoming = payload.new as Message
+              setMessages(prev => {
+                if (prev.some(m => m.id === incoming.id)) return prev
+                // My own message can arrive here before the send finishes: swap out its placeholder
+                if (incoming.sender_id === currentUserId) {
+                  const temp = prev.findIndex(m => m.id.startsWith('temp-') && m.content === incoming.content)
+                  if (temp !== -1) return prev.map((m, i) => (i === temp ? incoming : m))
+                }
+                return [...prev, incoming]
+              })
+              if (incoming.sender_id !== currentUserId) {
+                markMessagesAsRead()
+              }
             }
-            return [...prev, incoming]
-          })
-          if (incoming.sender_id !== currentUserId) {
-            markMessagesAsRead()
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${conversation.id}`
-        },
-        (payload) => {
-          // The other person read my message: one tick becomes two
-          const updated = payload.new as Message
-          setMessages(prev => prev.map(m => (m.id === updated.id ? { ...m, ...updated } : m)))
-        }
-      )
-      .subscribe()
+          )
+          .on(
+            'postgres_changes',
+            {
+              event: 'UPDATE',
+              schema: 'public',
+              table: 'messages',
+              filter: `conversation_id=eq.${conversation.id}`
+            },
+            (payload) => {
+              // The other person read my message: one tick becomes two
+              const updated = payload.new as Message
+              setMessages(prev => prev.map(m => (m.id === updated.id ? { ...m, ...updated } : m)))
+            }
+          )
+          .subscribe()
+    })()
 
     return () => {
-      supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
     }
   }, [conversation.id, currentUserId, supabase])
 
