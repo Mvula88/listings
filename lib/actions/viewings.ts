@@ -245,7 +245,9 @@ export async function cancelViewing(
     data: {
       property_id: viewing.property_id,
       viewing_id: viewingId,
-      reason: reason
+      reason: reason,
+      // The recipient's side, so the link opens the right tab
+      tab: notifyUserId === viewing.seller_id ? 'seller' : 'buyer'
     }
   })
 

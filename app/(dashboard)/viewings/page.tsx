@@ -6,7 +6,12 @@ import { getMyViewings } from '@/lib/actions/viewings'
 import { ViewingCard } from '@/components/viewings/viewing-card'
 import { Calendar, Clock, CheckCircle, Eye } from 'lucide-react'
 
-export default async function ViewingsPage() {
+export default async function ViewingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>
+}) {
+  const { tab: tabParam } = await searchParams
   try {
     const supabase = await createClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -55,6 +60,16 @@ export default async function ViewingsPage() {
     const buyerConfirmed = buyerViewings.filter((v: any) => v.status === 'confirmed').length
     const sellerPending = sellerViewings.filter((v: any) => v.status === 'pending').length
     const sellerConfirmed = sellerViewings.filter((v: any) => v.status === 'confirmed').length
+
+    // Open the tab a notification asked for; otherwise the side with requests waiting, then the role
+    const initialTab =
+      tabParam === 'seller' || tabParam === 'buyer'
+        ? tabParam
+        : sellerPending > 0 && buyerPending === 0
+          ? 'seller'
+          : buyerPending > 0 && sellerPending === 0
+            ? 'buyer'
+            : userType === 'seller' ? 'seller' : 'buyer'
 
     const stats = [
       {
@@ -114,7 +129,7 @@ export default async function ViewingsPage() {
           ))}
         </section>
 
-        <Tabs defaultValue={userType === 'seller' ? 'seller' : 'buyer'}>
+        <Tabs key={initialTab} defaultValue={initialTab}>
           <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">
             <TabsTrigger value="buyer" className={tabTrigger}>
               As a buyer ({buyerViewings.length})

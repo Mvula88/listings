@@ -6,7 +6,12 @@ import { getMyOffers } from '@/lib/actions/offers'
 import { OfferCard } from '@/components/offers/offer-card'
 import { Clock, CheckCircle, TrendingUp, TrendingDown } from 'lucide-react'
 
-export default async function OffersPage() {
+export default async function OffersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>
+}) {
+  const { tab: tabParam } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -32,6 +37,16 @@ export default async function OffersPage() {
   const buyerAccepted = buyerOffers.filter((o: any) => o.status === 'accepted').length
   const sellerPending = sellerOffers.filter((o: any) => o.status === 'pending').length
   const sellerTotal = sellerOffers.length
+
+  // Open the tab a notification asked for; otherwise the side with offers waiting, then the role
+  const initialTab =
+    tabParam === 'received' || tabParam === 'made'
+      ? tabParam
+      : sellerPending > 0 && buyerPending === 0
+        ? 'received'
+        : buyerPending > 0 && sellerPending === 0
+          ? 'made'
+          : userType === 'seller' ? 'received' : 'made'
 
   const stats = [
     {
@@ -87,7 +102,7 @@ export default async function OffersPage() {
       </section>
 
       {/* Offers */}
-      <Tabs defaultValue={userType === 'seller' ? 'received' : 'made'}>
+      <Tabs key={initialTab} defaultValue={initialTab}>
         <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">
           <TabsTrigger value="made" className={tabTrigger}>
             Offers made ({buyerOffers.length})

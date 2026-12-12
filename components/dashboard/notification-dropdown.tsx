@@ -20,6 +20,7 @@ import {
   type Notification
 } from '@/lib/actions/notifications'
 import { cn } from '@/lib/utils'
+import { notificationLink } from '@/lib/notifications/links'
 
 function formatTimeAgo(dateString: string): string {
   const date = new Date(dateString)
@@ -88,63 +89,6 @@ export function NotificationDropdown() {
     setUnreadCount(0)
   }
 
-  // Get the navigation URL based on notification type and data
-  function getNotificationUrl(notification: Notification): string | null {
-    const data = notification.data as Record<string, any> | null
-
-    switch (notification.type) {
-      case 'message':
-        if (data?.conversation_id) {
-          return `/messages?conversation=${data.conversation_id}`
-        }
-        return '/messages'
-
-      case 'inquiry':
-        if (data?.inquiry_id) {
-          return `/messages?inquiry=${data.inquiry_id}`
-        }
-        if (data?.property_id) {
-          return `/properties/${data.property_id}`
-        }
-        return '/messages'
-
-      case 'property_approved':
-      case 'property_rejected':
-      case 'property_flagged':
-        if (data?.property_id) {
-          return `/properties/${data.property_id}`
-        }
-        return '/properties'
-
-      case 'payment':
-      case 'featured_activated':
-      case 'featured_expired':
-        if (data?.property_id) {
-          return `/properties/${data.property_id}`
-        }
-        return '/featured'
-
-      case 'transaction':
-        if (data?.transaction_id) {
-          return `/transactions/${data.transaction_id}`
-        }
-        return '/transactions'
-
-      case 'lawyer_deal_assigned':
-        if (data?.transaction_id) {
-          return `/lawyer-deals/${data.transaction_id}`
-        }
-        return '/lawyer-deals'
-
-      case 'fee_remittance_reminder':
-      case 'remittance_overdue':
-        return '/lawyer-deals/remit-fees'
-
-      default:
-        return null
-    }
-  }
-
   async function handleNotificationClick(notification: Notification) {
     // Mark as read if not already
     if (!notification.read) {
@@ -152,11 +96,8 @@ export function NotificationDropdown() {
     }
 
     // Navigate to the relevant page
-    const url = getNotificationUrl(notification)
-    if (url) {
-      setIsOpen(false)
-      router.push(url)
-    }
+    setIsOpen(false)
+    router.push(notificationLink(notification.type, notification.data as Record<string, any> | null))
   }
 
   return (

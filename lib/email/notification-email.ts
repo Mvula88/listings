@@ -1,4 +1,5 @@
 import { resend, FROM_EMAIL } from '@/lib/email/resend'
+import { NOTIFICATION_TYPES as TYPES, notificationLink, type EmailCategory } from '@/lib/notifications/links'
 
 // Email copy of a bell notification, in the same style as the account emails
 // in supabase/email-templates. Server-only: called from lib/notifications/create.ts.
@@ -7,36 +8,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.propzuri.com')
 const FONT = '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif'
 const P = `margin:0 0 16px;font-family:${FONT};font-size:15px;line-height:24px;color:#3a4656;`
 
-/** Which email setting a notification type falls under ('always' = account and listing status emails). */
-export type EmailCategory = 'inquiries' | 'messages' | 'transactions' | 'always'
-
-const TYPES: Record<string, { category: EmailCategory; button: string; link: (d: Record<string, any>) => string }> = {
-  inquiry: { category: 'inquiries', button: 'Reply to the buyer', link: () => '/messages' },
-  message: {
-    category: 'messages',
-    button: 'Read the message',
-    link: (d) => (d.conversation_id ? `/messages?conversation=${encodeURIComponent(d.conversation_id)}` : '/messages'),
-  },
-  offer_received: { category: 'transactions', button: 'View the offer', link: () => '/offers' },
-  offer_accepted: { category: 'transactions', button: 'Choose your lawyer', link: (d) => (d.transaction_id ? `/transactions/${d.transaction_id}` : '/offers') },
-  offer_rejected: { category: 'transactions', button: 'View your offers', link: () => '/offers' },
-  offer_countered: { category: 'transactions', button: 'View the counter offer', link: () => '/offers' },
-  counter_offer_accepted: { category: 'transactions', button: 'View the deal', link: (d) => (d.transaction_id ? `/transactions/${d.transaction_id}` : '/offers') },
-  viewing_requested: { category: 'transactions', button: 'View the request', link: () => '/viewings' },
-  viewing_confirmed: { category: 'transactions', button: 'View the viewing', link: () => '/viewings' },
-  viewing_cancelled: { category: 'transactions', button: 'View your viewings', link: () => '/viewings' },
-  transaction: { category: 'transactions', button: 'View the deal', link: (d) => (d.transaction_id ? `/transactions/${d.transaction_id}` : '/transactions') },
-  lawyer_deal_assigned: { category: 'transactions', button: 'View the deal', link: (d) => (d.transaction_id ? `/lawyer-deals/${d.transaction_id}` : '/lawyer-deals') },
-  payment: { category: 'transactions', button: 'View your rewards', link: () => '/rewards' },
-  property_approved: { category: 'always', button: 'See your listing', link: (d) => (d.property_id ? `/properties/${d.property_id}` : '/properties') },
-  property_rejected: { category: 'always', button: 'Update your listing', link: (d) => (d.property_id ? `/properties/${d.property_id}/edit` : '/properties') },
-  property_flagged: { category: 'always', button: 'View your listings', link: () => '/properties' },
-  featured_expired: { category: 'always', button: 'View your listings', link: () => '/properties' },
-  fee_remittance_reminder: { category: 'always', button: 'View fees', link: () => '/lawyer-deals/remit-fees' },
-  remittance_overdue: { category: 'always', button: 'View fees', link: () => '/lawyer-deals/remit-fees' },
-  ownership_check: { category: 'always', button: 'Open your listing', link: (d) => (d.property_id ? `/properties/${d.property_id}/ownership` : '/properties') },
-  system: { category: 'always', button: 'Open Propzuri', link: () => '/dashboard' },
-}
+export type { EmailCategory }
 
 export function emailCategory(type: string): EmailCategory {
   return TYPES[type]?.category ?? 'always'
@@ -53,7 +25,7 @@ export function renderNotificationEmail(input: {
   firstName?: string | null
 }) {
   const conf = TYPES[input.type] ?? TYPES.system
-  const url = `${SITE_URL}${conf.link(input.data || {})}`
+  const url = `${SITE_URL}${notificationLink(input.type, input.data)}`
   const title = escapeHtml(input.title)
   const message = escapeHtml(input.message)
   const greeting = input.firstName ? `Hi ${escapeHtml(input.firstName)},` : 'Hi there,'
