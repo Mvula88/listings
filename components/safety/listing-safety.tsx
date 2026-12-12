@@ -32,7 +32,7 @@ export function ListingSafety({
       <div className="flex gap-3">
         <ShieldAlert className="h-6 w-6 shrink-0 text-red-600" aria-hidden />
         <div>
-          <p className="text-[15px] font-semibold text-charcoal">Never pay the seller directly</p>
+          <p className="text-[15px] font-semibold text-red-600">Never pay the seller directly</p>
           <ul className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-graphite">
             <li>Money for a property only goes into the conveyancer&apos;s trust account, after you sign a deed of sale.</li>
             <li>Confirm the account number by phoning the law firm. Never trust bank details sent by email or message.</li>
