@@ -1,6 +1,7 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { toast } from 'sonner'
+import { showAuthError } from '@/lib/auth/auth-toasts'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -12,7 +13,6 @@ import { primaryButton } from '@/components/site/brand'
 import {
   AuthShell,
   AuthTopBar,
-  authErrorBox,
   authH1,
   authInput,
   authLabel,
@@ -30,7 +30,6 @@ export default function UpdatePasswordPage() {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
 
   useEffect(() => {
@@ -41,14 +40,13 @@ export default function UpdatePasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setError(null)
-    if (password.length < MIN_LENGTH) return setError(`Use at least ${MIN_LENGTH} characters.`)
-    if (password !== confirm) return setError('The two passwords do not match.')
+    if (password.length < MIN_LENGTH) return void toast.error(`Use at least ${MIN_LENGTH} characters.`)
+    if (password !== confirm) return void toast.error('The two passwords do not match.')
 
     setLoading(true)
     const { error } = await createClient().auth.updateUser({ password })
     setLoading(false)
-    if (error) return setError(friendlyAuthError(error, 'password'))
+    if (error) return showAuthError(error)
     router.push('/dashboard')
     router.refresh()
   }
@@ -76,11 +74,6 @@ export default function UpdatePasswordPage() {
                 Use at least {MIN_LENGTH} characters. You will stay logged in on this device.
               </p>
 
-              {error && (
-                <p role="alert" className={`mt-6 ${authErrorBox}`}>
-                  {error}
-                </p>
-              )}
 
               <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                 <div className="space-y-2">

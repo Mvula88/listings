@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { PropertyForm } from '@/components/properties/property-form'
-import { Toaster } from 'sonner'
 
 export default async function NewPropertyPage() {
   const supabase = await createClient()
@@ -21,7 +20,6 @@ export default async function NewPropertyPage() {
 
   return (
     <div className="max-w-3xl">
-      <Toaster position="top-center" />
 
       <header className="mb-6 md:mb-8">
         <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">List your property</h1>

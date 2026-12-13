@@ -1,6 +1,7 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { publicErrorMessage } from '@/lib/errors/public-error'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -21,7 +22,6 @@ import { Loader2 } from 'lucide-react'
 import { Eyebrow, primaryButton } from '@/components/site/brand'
 import {
   authCheckbox,
-  authErrorBox,
   authFieldError,
   authHint,
   authInlineLink,
@@ -54,7 +54,6 @@ type LawyerFormData = z.infer<typeof lawyerSchema>
 export function LawyerRegistrationForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const supabase = createClient()
 
   const {
@@ -71,7 +70,6 @@ export function LawyerRegistrationForm() {
 
   async function onSubmit(data: LawyerFormData) {
     setLoading(true)
-    setError(null)
 
     try {
       // 1. Create user account
@@ -131,7 +129,7 @@ export function LawyerRegistrationForm() {
       router.push('/lawyer/verification-pending')
     } catch (err: any) {
       console.error('Registration error:', err)
-      setError(friendlyAuthError(err, 'signup'))
+      toast.error(publicErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -139,11 +137,6 @@ export function LawyerRegistrationForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      {error && (
-        <p role="alert" className={authErrorBox}>
-          {error}
-        </p>
-      )}
 
       {/* Personal Information */}
       <div className="space-y-5">

@@ -1,5 +1,6 @@
 'use server'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Database } from '@/lib/types/database'
@@ -28,7 +29,7 @@ export async function toggleFavorite(propertyId: string) {
       .eq('id', existing.id)
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: publicErrorMessage(error) }
     }
 
     revalidatePath('/browse')
@@ -45,7 +46,7 @@ export async function toggleFavorite(propertyId: string) {
       }])
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: publicErrorMessage(error) }
     }
 
     revalidatePath('/browse')
@@ -79,7 +80,7 @@ export async function getFavorites() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    return { favorites: [], error: error.message }
+    return { favorites: [], error: publicErrorMessage(error) }
   }
 
   return { favorites: data || [], error: null }

@@ -1,6 +1,8 @@
 'use client'
 
+import { toast } from 'sonner'
 import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,9 +11,9 @@ import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { Accent, Eyebrow, primaryButton, secondaryButton } from '@/components/site/brand'
 import {
+  authErrorBox,
   AuthShell,
   AuthTopBar,
-  authErrorBox,
   authH1,
   authInlineLink,
   authInput,
@@ -31,7 +33,6 @@ export default function ModeratorInvitePage() {
 
   const [status, setStatus] = useState<Status>('loading')
   const [inviteEmail, setInviteEmail] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   // Form state for registration
   const [fullName, setFullName] = useState('')
@@ -67,15 +68,14 @@ export default function ModeratorInvitePage() {
 
   const handleRegisterAndAccept = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match')
+      toast.error('Passwords do not match')
       return
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters')
+      toast.error('Password must be at least 6 characters')
       return
     }
 
@@ -94,7 +94,7 @@ export default function ModeratorInvitePage() {
       })
 
       if (signUpError) {
-        throw new Error(friendlyAuthError(signUpError, 'signup'))
+        throw new Error(friendlyAuthError(signUpError))
       }
 
       if (!authData.user) {
@@ -113,7 +113,7 @@ export default function ModeratorInvitePage() {
 
       setStatus('success')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      toast.error(publicErrorMessage(err))
       setStatus('valid')
     }
   }
@@ -138,7 +138,7 @@ export default function ModeratorInvitePage() {
 
       setStatus('success')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      toast.error(publicErrorMessage(err))
       setStatus('valid')
     }
   }
@@ -201,11 +201,6 @@ export default function ModeratorInvitePage() {
       {currentUser ? (
         // Already logged in
         <div className="mt-8 space-y-5">
-          {error && (
-            <p role="alert" className={authErrorBox}>
-              {error}
-            </p>
-          )}
 
           <div className="rounded-[10px] border border-hairline px-4 py-3">
             <p className="text-[14px] text-graphite">Signed in as</p>
@@ -236,11 +231,6 @@ export default function ModeratorInvitePage() {
       ) : (
         // Not logged in - show registration form
         <form onSubmit={handleRegisterAndAccept} className="mt-8 space-y-5">
-          {error && (
-            <p role="alert" className={authErrorBox}>
-              {error}
-            </p>
-          )}
 
           <div className="space-y-2">
             <Label htmlFor="email" className={authLabel}>Email</Label>

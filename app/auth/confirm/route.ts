@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { authErrorCode } from '@/lib/auth/friendly-error'
 
 /**
  * Where the links in Propzuri's account emails land (see supabase/email-templates).
@@ -23,18 +24,23 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient()
 
   let failed = true
+  let reason = 'otp_expired'
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
     failed = Boolean(error)
+    if (error) reason = authErrorCode(error) || reason
   } else if (code) {
     // Links from Supabase's default flow carry a code instead
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     failed = Boolean(error)
+    if (error) reason = authErrorCode(error) || reason
   }
 
   if (failed) {
-    const target = type === 'recovery' ? '/reset-password?link=expired' : '/login?link=expired'
-    return NextResponse.redirect(new URL(target, origin))
+    // Only the error code travels; the page turns it into our own wording (friendlyAuthError)
+    const safeReason = /^[a-z_]+$/.test(reason) ? reason : 'otp_expired'
+    const page = type === 'recovery' ? '/reset-password' : '/login'
+    return NextResponse.redirect(new URL(`${page}?link=expired&reason=${safeReason}`, origin))
   }
 
   return NextResponse.redirect(new URL(next, origin))

@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -116,7 +117,7 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
       router.refresh()
     } catch (error: any) {
       console.error('Error updating property:', error)
-      toast.error(error.message || 'Failed to update property')
+      toast.error(publicErrorMessage(error, 'Failed to update property'))
       setSubmitting(false)
     }
   }

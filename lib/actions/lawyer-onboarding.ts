@@ -1,5 +1,6 @@
 'use server'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 
 export interface DocumentRequirement {
@@ -43,7 +44,7 @@ export async function getActiveCountriesForOnboarding(): Promise<{
 
     if (error) {
       console.error('Error fetching countries:', error)
-      return { countries: [], error: error.message }
+      return { countries: [], error: publicErrorMessage(error) }
     }
 
     return { countries: data || [] }
@@ -73,7 +74,7 @@ export async function getCountryDocumentRequirementsForOnboarding(countryId: str
 
     if (countryError) {
       console.error('Error fetching country:', countryError)
-      return { requirements: [], error: countryError.message }
+      return { requirements: [], error: publicErrorMessage(countryError) }
     }
 
     // Get active document requirements
@@ -86,7 +87,7 @@ export async function getCountryDocumentRequirementsForOnboarding(countryId: str
 
     if (error) {
       console.error('Error fetching requirements:', error)
-      return { requirements: [], error: error.message }
+      return { requirements: [], error: publicErrorMessage(error) }
     }
 
     return {
@@ -149,7 +150,7 @@ export async function submitLawyerOnboarding(data: {
 
     if (lawyerError) {
       console.error('Error creating lawyer:', lawyerError)
-      return { success: false, error: lawyerError.message }
+      return { success: false, error: publicErrorMessage(lawyerError) }
     }
 
     // Insert document records
@@ -180,6 +181,6 @@ export async function submitLawyerOnboarding(data: {
     return { success: true }
   } catch (error: any) {
     console.error('Error in submitLawyerOnboarding:', error)
-    return { success: false, error: error.message || 'Failed to submit onboarding' }
+    return { success: false, error: publicErrorMessage(error, 'Failed to submit onboarding') }
   }
 }

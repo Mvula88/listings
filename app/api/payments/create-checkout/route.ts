@@ -148,7 +148,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Error creating checkout session:', error)
     return NextResponse.json(
-      { error: error.message || 'Internal server error' },
+      { error: 'The payment could not be started. Please try again.' },
       { status: 500 }
     )
   }

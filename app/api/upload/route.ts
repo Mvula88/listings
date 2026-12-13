@@ -156,7 +156,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<UploadRes
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Internal server error',
+        error: 'Something went wrong. Please try again.',
       },
       { status: 500 }
     )

@@ -185,7 +185,6 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: 'Failed to process refund',
-          details: stripeError.message,
         },
         { status: 500 }
       )

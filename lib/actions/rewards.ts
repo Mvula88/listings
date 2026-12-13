@@ -1,5 +1,6 @@
 'use server'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
@@ -61,7 +62,7 @@ export async function getUserRewards() {
     return { success: true, rewards }
   } catch (error: any) {
     console.error('Error getting user rewards:', error)
-    return { success: false, error: error.message, rewards: null }
+    return { success: false, error: publicErrorMessage(error), rewards: null }
   }
 }
 
@@ -90,7 +91,7 @@ export async function getRewardTransactions(limit = 20) {
     return { success: true, transactions: transactions || [] }
   } catch (error: any) {
     console.error('Error getting transactions:', error)
-    return { success: false, error: error.message, transactions: [] }
+    return { success: false, error: publicErrorMessage(error), transactions: [] }
   }
 }
 
@@ -117,7 +118,7 @@ export async function getRewardRedemptions() {
     return { success: true, redemptions: redemptions || [] }
   } catch (error: any) {
     console.error('Error getting redemptions:', error)
-    return { success: false, error: error.message, redemptions: [] }
+    return { success: false, error: publicErrorMessage(error), redemptions: [] }
   }
 }
 
@@ -178,7 +179,7 @@ export async function redeemFeaturedListing(propertyId: string, days: number) {
     }
   } catch (error: any) {
     console.error('Error redeeming featured listing:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 }
 
@@ -202,7 +203,7 @@ export async function getLeaderboard(limit = 10) {
     return { success: true, leaderboard: leaderboard || [] }
   } catch (error: any) {
     console.error('Error getting leaderboard:', error)
-    return { success: false, error: error.message, leaderboard: [] }
+    return { success: false, error: publicErrorMessage(error), leaderboard: [] }
   }
 }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -98,7 +99,7 @@ export default function EditBlogPostPage() {
       toast.success('Post updated!')
       router.push('/admin/blog')
     } catch (error: any) {
-      toast.error('Failed to update post: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setSaving(false)
     }
@@ -117,7 +118,7 @@ export default function EditBlogPostPage() {
       toast.success('Post deleted!')
       router.push('/admin/blog')
     } catch (error: any) {
-      toast.error('Failed to delete post: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setSaving(false)
       setShowDeleteDialog(false)

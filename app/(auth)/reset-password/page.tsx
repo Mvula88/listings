@@ -1,5 +1,8 @@
 'use client'
 
+import { toast } from 'sonner'
+import { showAuthError, linkErrorMessage } from '@/lib/auth/auth-toasts'
+import { authErrorCode, isNetworkError } from '@/lib/auth/friendly-error'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -10,12 +13,10 @@ import { primaryButton, secondaryButton } from '@/components/site/brand'
 import {
   AuthShell,
   AuthTopBar,
-  authErrorBox,
   authH1,
   authInlineLink,
   authInput,
   authLabel,
-  authNoticeBox,
   authSubtitle,
 } from '@/components/auth/auth-shell'
 
@@ -24,26 +25,25 @@ export default function ResetPasswordPage() {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [expired, setExpired] = useState(false)
 
   // Arrived here from an old or already-used reset link
   useEffect(() => {
-    setExpired(new URLSearchParams(window.location.search).get('link') === 'expired')
+    const message = linkErrorMessage(window.location.search)
+    if (message) toast.error(message, { duration: 10000 })
   }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError(null)
     const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/update-password`,
     })
     setLoading(false)
     // Same message whether or not the email has an account, so the page
     // can't be used to find out who is registered
-    if (error && !/rate|limit/i.test(error.message)) setSent(true)
-    else if (error) setError('Too many attempts. Please wait a minute and try again.')
+    const code = authErrorCode(error)
+    if (error && (code?.includes('rate_limit') || error.status === 429)) showAuthError(error)
+    else if (error && isNetworkError(error)) showAuthError(error)
     else setSent(true)
   }
 
@@ -71,16 +71,6 @@ export default function ResetPasswordPage() {
                 Enter the email you signed up with and we will send you a link to choose a new one.
               </p>
 
-              {expired && (
-                <p className={`mt-6 ${authNoticeBox}`}>
-                  That reset link has expired or was already used. Request a new one below.
-                </p>
-              )}
-              {error && (
-                <p role="alert" className={`mt-6 ${authErrorBox}`}>
-                  {error}
-                </p>
-              )}
 
               <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                 <div className="space-y-2">

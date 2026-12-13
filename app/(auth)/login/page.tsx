@@ -1,7 +1,8 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
-import { useState } from 'react'
+import { showAuthError, linkErrorMessage } from '@/lib/auth/auth-toasts'
+import { toast } from 'sonner'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -13,7 +14,6 @@ import {
   AuthShell,
   AuthSidePanel,
   AuthTopBar,
-  authErrorBox,
   authH1,
   authInlineLink,
   authInput,
@@ -25,14 +25,18 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
+
+  // Arrived from an email link that didn't work
+  useEffect(() => {
+    const message = linkErrorMessage(window.location.search)
+    if (message) toast.error(message, { duration: 10000 })
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError(null)
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -60,7 +64,7 @@ export default function LoginPage() {
       router.push('/dashboard')
       router.refresh()
     } catch (error) {
-      setError(friendlyAuthError(error, 'login'))
+      showAuthError(error, email)
     } finally {
       setLoading(false)
     }
@@ -78,11 +82,6 @@ export default function LoginPage() {
       <p className={authSubtitle}>Log in to your Propzuri account.</p>
 
       <form onSubmit={handleLogin} className="mt-8 space-y-5">
-        {error && (
-          <p role="alert" className={authErrorBox}>
-            {error}
-          </p>
-        )}
         <div className="space-y-2">
           <Label htmlFor="email" className={authLabel}>
             Email

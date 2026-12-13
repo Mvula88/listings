@@ -1,5 +1,6 @@
 'use server'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
@@ -74,7 +75,7 @@ export async function getCountries() {
 
   if (error) {
     console.error('Error fetching countries:', error)
-    return { countries: [], error: error.message }
+    return { countries: [], error: publicErrorMessage(error) }
   }
 
   return { countries: countries || [] }
@@ -94,7 +95,7 @@ export async function getActiveCountries() {
 
   if (error) {
     console.error('Error fetching active countries:', error)
-    return { countries: [], error: error.message }
+    return { countries: [], error: publicErrorMessage(error) }
   }
 
   return { countries: countries || [] }
@@ -124,7 +125,7 @@ export async function getCountryWithRequirements(countryId: string): Promise<{
   ])
 
   if (countryResult.error) {
-    return { country: null, requirements: [], error: countryResult.error.message }
+    return { country: null, requirements: [], error: publicErrorMessage(countryResult.error) }
   }
 
   return {
@@ -165,7 +166,7 @@ export async function updateCountry(
 
   if (error) {
     console.error('Error updating country:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 
   revalidatePath('/admin/countries')
@@ -216,7 +217,7 @@ export async function createCountry(data: {
 
   if (error) {
     console.error('Error creating country:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 
   revalidatePath('/admin/countries')
@@ -242,7 +243,7 @@ export async function getCountryDocumentRequirements(countryId: string) {
 
   if (error) {
     console.error('Error fetching requirements:', error)
-    return { requirements: [], error: error.message }
+    return { requirements: [], error: publicErrorMessage(error) }
   }
 
   return { requirements: requirements || [] }
@@ -263,7 +264,7 @@ export async function getActiveDocumentRequirements(countryId: string) {
 
   if (error) {
     console.error('Error fetching active requirements:', error)
-    return { requirements: [], error: error.message }
+    return { requirements: [], error: publicErrorMessage(error) }
   }
 
   return { requirements: requirements || [] }
@@ -322,7 +323,7 @@ export async function addDocumentRequirement(
 
   if (error) {
     console.error('Error adding requirement:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 
   revalidatePath('/admin/countries/' + countryId)
@@ -370,7 +371,7 @@ export async function updateDocumentRequirement(
 
   if (error) {
     console.error('Error updating requirement:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 
   if (requirement?.country_id) {
@@ -406,7 +407,7 @@ export async function deleteDocumentRequirement(requirementId: string) {
 
   if (error) {
     console.error('Error deleting requirement:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 
   if (requirement?.country_id) {

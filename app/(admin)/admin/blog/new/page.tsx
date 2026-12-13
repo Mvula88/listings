@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -59,7 +60,7 @@ export default function NewBlogPostPage() {
       toast.success('Blog post created!')
       router.push('/admin/blog')
     } catch (error: any) {
-      toast.error('Failed to create post: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
     }

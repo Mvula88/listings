@@ -1,5 +1,6 @@
 'use server'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
@@ -62,7 +63,7 @@ export async function submitReview(data: {
     return { success: true }
   } catch (error: any) {
     console.error('Error submitting review:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 }
 
@@ -94,7 +95,7 @@ export async function getPropertyReviews(propertyId: string) {
     if (error.code !== 'PGRST205' && error.code !== 'PGRST204') {
       console.error('Error fetching reviews:', error)
     }
-    return { success: false, error: error.message, reviews: [] }
+    return { success: false, error: publicErrorMessage(error), reviews: [] }
   }
 }
 
@@ -148,7 +149,7 @@ export async function markReviewHelpful(reviewId: string, helpful: boolean) {
     return { success: true }
   } catch (error: any) {
     console.error('Error marking review helpful:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 }
 
@@ -172,6 +173,6 @@ export async function deleteReview(reviewId: string) {
     return { success: true }
   } catch (error: any) {
     console.error('Error deleting review:', error)
-    return { success: false, error: error.message }
+    return { success: false, error: publicErrorMessage(error) }
   }
 }

@@ -3,6 +3,7 @@
 // Server Actions for Refund Processing
 // Used by admin dashboard to manage refunds
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { createClient } from '@/lib/supabase/server'
 import Stripe from 'stripe'
 import { revalidatePath } from 'next/cache'
@@ -252,7 +253,7 @@ export async function processRefund(
     console.error('Refund processing error:', error)
     return {
       success: false,
-      error: error.message || 'Failed to process refund',
+      error: publicErrorMessage(error, 'Failed to process refund'),
     }
   }
 }

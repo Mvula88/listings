@@ -1,6 +1,6 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { showAuthError } from '@/lib/auth/auth-toasts'
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -17,14 +17,12 @@ export default function ModeratorLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError(null)
 
     try {
       // Sign in the user
@@ -61,7 +59,7 @@ export default function ModeratorLoginPage() {
       router.push('/moderator')
       router.refresh()
     } catch (error) {
-      setError(friendlyAuthError(error, 'login'))
+      showAuthError(error, email)
     } finally {
       setLoading(false)
     }
@@ -96,12 +94,6 @@ export default function ModeratorLoginPage() {
           </CardHeader>
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input

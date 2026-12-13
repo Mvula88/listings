@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { Toaster } from 'sonner'
 import { CheckCircle2, Clock, AlertCircle, ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { statusLabel, type OwnershipStatus } from '@/lib/ownership/types'
@@ -31,7 +30,6 @@ export default async function OwnershipPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="max-w-3xl">
-      <Toaster position="top-center" />
       <Link href="/properties" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-graphite hover:text-charcoal">
         <ArrowLeft className="h-4 w-4" aria-hidden /> My listings
       </Link>

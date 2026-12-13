@@ -1,6 +1,5 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Toaster } from 'sonner'
 import { AdminSidebar } from '@/components/admin/admin-sidebar'
 import { AdminHeader } from '@/components/admin/admin-header'
 
@@ -67,7 +66,6 @@ export default async function AdminLayout({
         <main className="flex-1 overflow-y-auto p-6">
           <div className="container mx-auto max-w-7xl">
             {children}
-            <Toaster position="top-center" richColors />
           </div>
         </main>
       </div>

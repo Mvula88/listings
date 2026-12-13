@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -286,7 +287,7 @@ export default function LawyerOnboardingPage() {
       // Redirect to verification pending page
       router.push('/lawyer/verification-pending')
     } catch (err: any) {
-      setError(err.message)
+      setError(publicErrorMessage(err))
     } finally {
       setLoading(false)
       setUploadingDoc(null)

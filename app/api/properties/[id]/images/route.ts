@@ -92,7 +92,8 @@ export async function POST(
         return { success: true, data: imageRecord }
       } catch (error: any) {
         console.error(`Error uploading image ${i}:`, error)
-        return { success: false, index: i, filename: file.name, error: error.message }
+        console.error('Photo upload failed:', error)
+        return { success: false, index: i, filename: file.name, error: 'This photo could not be uploaded' }
       }
     })
 
@@ -119,7 +120,7 @@ export async function POST(
   } catch (error: any) {
     console.error('Error in image upload:', error)
     return NextResponse.json(
-      { error: 'Internal server error', details: error.message },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     )
   }
@@ -222,7 +223,7 @@ export async function DELETE(
   } catch (error: any) {
     console.error('Error deleting image:', error)
     return NextResponse.json(
-      { error: 'Internal server error', details: error.message },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     )
   }

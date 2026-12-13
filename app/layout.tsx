@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
+import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import MetaPixel from "@/components/analytics/meta-pixel";
 import "./globals.css";
@@ -53,6 +54,7 @@ export default function RootLayout({
           {children}
         </ToastProvider>
         <CookieConsent />
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

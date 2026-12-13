@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -48,7 +49,7 @@ export function LawyerVerificationActions({
         .eq('id', lawyerId)
 
       if (error) {
-        toast.error('Failed to verify lawyer: ' + error.message)
+        toast.error(publicErrorMessage(error))
       } else {
         toast.success('Lawyer verified successfully!')
         router.refresh()
@@ -69,7 +70,7 @@ export function LawyerVerificationActions({
         .eq('id', lawyerId)
 
       if (error) {
-        toast.error('Failed to unverify lawyer: ' + error.message)
+        toast.error(publicErrorMessage(error))
       } else {
         toast.success('Lawyer verification removed')
         router.refresh()
@@ -101,7 +102,7 @@ export function LawyerVerificationActions({
         .eq('id', lawyerId)
 
       if (error) {
-        toast.error('Failed to reject application: ' + error.message)
+        toast.error(publicErrorMessage(error))
       } else {
         toast.success('Application rejected')
         setRejectDialogOpen(false)

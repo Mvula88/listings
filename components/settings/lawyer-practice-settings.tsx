@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -59,7 +60,7 @@ export function LawyerPracticeSettings({ lawyer }: LawyerPracticeSettingsProps) 
         .eq('id', lawyer?.id)
 
       if (error) {
-        toast.error('Failed to update practice settings: ' + error.message)
+        toast.error(publicErrorMessage(error))
       } else {
         setSuccess(true)
         toast.success('Practice settings updated successfully')

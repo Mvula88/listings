@@ -1,6 +1,7 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { publicErrorMessage } from '@/lib/errors/public-error'
+import { toast } from 'sonner'
 import { trackPixel } from '@/lib/meta-pixel'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -40,7 +41,6 @@ interface RegistrationFormProps {
 export function RegistrationForm({ userType }: RegistrationFormProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const supabase = createClient()
 
   const {
@@ -61,7 +61,6 @@ export function RegistrationForm({ userType }: RegistrationFormProps) {
 
   async function onSubmit(data: RegistrationFormData) {
     setLoading(true)
-    setError(null)
 
     try {
       // 1. Create user account
@@ -99,7 +98,7 @@ export function RegistrationForm({ userType }: RegistrationFormProps) {
       }
     } catch (err: any) {
       console.error('Registration error:', err)
-      setError(friendlyAuthError(err, 'signup'))
+      toast.error(publicErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -107,12 +106,6 @@ export function RegistrationForm({ userType }: RegistrationFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
 
       {/* Full Name */}
       <div className="space-y-2">

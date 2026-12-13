@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { PropertyEditForm } from '@/components/properties/property-edit-form'
-import { Toaster } from 'sonner'
 
 interface EditPropertyPageProps {
   params: Promise<{ id: string }>
@@ -51,7 +50,6 @@ export default async function EditPropertyPage({ params }: EditPropertyPageProps
 
   return (
     <div className="max-w-3xl">
-      <Toaster position="top-center" />
 
       <header className="mb-6 md:mb-8">
         <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Edit listing</h1>

@@ -3,6 +3,7 @@
 // Lawyer Review Form Component
 // Form for submitting lawyer reviews after transaction completion
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -108,7 +109,7 @@ export function LawyerReviewForm({
       }
 
       if (error) {
-        toast.error(`Failed to submit review: ${error.message}`)
+        toast.error(publicErrorMessage(error))
         return
       }
 

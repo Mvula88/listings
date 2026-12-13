@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -52,7 +53,7 @@ export function PropertyModerationActions({
       toast.success(result.facebook ? `Property approved. ${result.facebook}` : 'Property approved and published')
       router.refresh()
     } catch (error: any) {
-      toast.error('Failed: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
       setShowApproveDialog(false)
@@ -66,7 +67,7 @@ export function PropertyModerationActions({
       toast.success('Property rejected')
       router.refresh()
     } catch (error: any) {
-      toast.error('Failed: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
       setShowRejectDialog(false)
@@ -93,7 +94,7 @@ export function PropertyModerationActions({
       toast.success(property?.is_featured ? 'Removed from featured' : 'Added to featured')
       router.refresh()
     } catch (error: any) {
-      toast.error('Failed: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
     }

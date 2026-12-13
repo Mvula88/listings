@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -64,7 +65,7 @@ export function PropertyVerificationForm({
       router.refresh()
     } catch (error: any) {
       console.error('Verification error:', error)
-      toast.error(error.message || 'Failed to update property status')
+      toast.error(publicErrorMessage(error, 'Failed to update property status'))
     } finally {
       setLoading(false)
       setAction(null)

@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { trackPixel } from '@/lib/meta-pixel'
@@ -89,7 +90,7 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
       router.refresh()
     } catch (error: any) {
       console.error('Error creating property:', error)
-      toast.error(error.message || 'Failed to create property')
+      toast.error(publicErrorMessage(error, 'Failed to create property'))
       setSubmitting(false)
     }
   }

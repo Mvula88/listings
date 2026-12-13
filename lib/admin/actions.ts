@@ -220,7 +220,8 @@ export async function suspendUser(
 
   if (updateError) {
     console.error('Failed to suspend user:', updateError)
-    throw new Error(`Failed to suspend user: ${updateError.message}`)
+    console.error('Suspend user failed:', updateError)
+    throw new Error('Could not suspend this user. Please try again.')
   }
 
   // Log action (optional)
@@ -288,7 +289,8 @@ export async function unsuspendUser(userId: string) {
 
   if (error) {
     console.error('Failed to unsuspend user:', error)
-    throw new Error(`Failed to unsuspend user: ${error.message}`)
+    console.error('Unsuspend user failed:', error)
+    throw new Error('Could not unsuspend this user. Please try again.')
   }
 
   // Log action (optional)
@@ -352,7 +354,8 @@ export async function deleteUser(userId: string) {
 
   if (error) {
     console.error('Failed to delete user:', error)
-    throw new Error(`Failed to delete user: ${error.message}`)
+    console.error('Delete user failed:', error)
+    throw new Error('Could not delete this user. Please try again.')
   }
 
   // Log action (optional)
@@ -513,7 +516,8 @@ export async function restoreUser(userId: string): Promise<{ success?: boolean; 
 
   if (error) {
     console.error('Failed to restore user:', error)
-    return { error: `Failed to restore user: ${error.message}` }
+    console.error('Restore user failed:', error)
+    return { error: 'Could not restore this user. Please try again.' }
   }
 
   // Log action (optional)

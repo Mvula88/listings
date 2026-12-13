@@ -1,6 +1,7 @@
 'use client'
 
-import { friendlyAuthError } from '@/lib/auth/friendly-error'
+import { toast } from 'sonner'
+import { showAuthError } from '@/lib/auth/auth-toasts'
 import { useState, useEffect } from 'react'
 import { trackPixel } from '@/lib/meta-pixel'
 import Link from 'next/link'
@@ -17,7 +18,6 @@ import {
   AuthShell,
   AuthSidePanel,
   AuthTopBar,
-  authErrorBox,
   authH1,
   authInlineLink,
   authInput,
@@ -38,7 +38,6 @@ export default function RegisterPage() {
   })
   const [loading, setLoading] = useState(false)
   const freeLaunch = useFreeLaunch()
-  const [error, setError] = useState<string | null>(null)
   const [countries, setCountries] = useState<any[]>([])
   const router = useRouter()
   const supabase = createClient()
@@ -76,16 +75,15 @@ export default function RegisterPage() {
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError(null)
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
+      toast.error('The two passwords do not match.')
       setLoading(false)
       return
     }
 
     if (!formData.country) {
-      setError('Please select your country')
+      toast.error('Please select your country.')
       setLoading(false)
       return
     }
@@ -121,7 +119,7 @@ export default function RegisterPage() {
         router.refresh()
       }
     } catch (error) {
-      setError(friendlyAuthError(error, 'signup'))
+      showAuthError(error, formData.email)
     } finally {
       setLoading(false)
     }
@@ -149,11 +147,6 @@ export default function RegisterPage() {
       <p className={authSubtitle}>Buy or sell property directly, with a verified conveyancer for the transfer.</p>
 
       <form onSubmit={handleRegister} className="mt-8 space-y-5">
-        {error && (
-          <p role="alert" className={authErrorBox}>
-            {error}
-          </p>
-        )}
 
         <div className="space-y-2">
           <Label className={authLabel}>I am a</Label>

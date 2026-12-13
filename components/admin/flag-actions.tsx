@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -63,7 +64,7 @@ export function FlagActions({ flagId, currentStatus, contentType, contentId }: F
       toast.success(`Flag ${newStatus}`)
       router.refresh()
     } catch (error: any) {
-      toast.error('Failed: ' + error.message)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
       setShowResolveDialog(false)

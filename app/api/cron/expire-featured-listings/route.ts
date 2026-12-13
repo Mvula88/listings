@@ -116,7 +116,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error('Error expiring featured listings:', error)
     return NextResponse.json(
-      { error: 'Internal server error', details: (error as Error).message },
+      { error: 'Internal server error' },
       { status: 500 }
     )
   }

@@ -1,5 +1,6 @@
 'use client'
 
+import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -53,7 +54,7 @@ export function UserActions({ userId, user }: UserActionsProps) {
       router.refresh()
     } catch (error: any) {
       console.error('Suspend error:', error)
-      toast.error('Failed: ' + (error.message || 'Unknown error'))
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
       setShowSuspendDialog(false)
@@ -68,7 +69,7 @@ export function UserActions({ userId, user }: UserActionsProps) {
       router.push('/admin/users')
     } catch (error: any) {
       console.error('Delete error:', error)
-      toast.error('Failed: ' + (error.message || 'Unknown error'))
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
       setShowDeleteDialog(false)
