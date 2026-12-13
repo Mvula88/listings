@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { CountryPicker } from '@/components/country/country-picker'
 import { AccountMenu } from '@/components/home/account-menu'
 import { DesktopSearch } from '@/components/home/desktop-search'
 
@@ -33,10 +35,13 @@ export function HomeHeader({ signedIn, name, sellHref, activeType, searchWhere, 
             <DesktopSearch initialType={activeType} initialWhere={searchWhere} initialMaxPrice={searchMaxPrice} />
           </div>
 
-          <div className="flex shrink-0 items-center justify-self-end gap-2 md:gap-3">
+          <div className="flex shrink-0 items-center justify-self-end gap-1 md:gap-3">
+            <Suspense fallback={null}>
+              <CountryPicker />
+            </Suspense>
             <Link
               href={sellHref}
-              className="flex min-h-[44px] items-center rounded-full px-1 md:px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4]"
+              className="flex min-h-[44px] items-center whitespace-nowrap rounded-full px-1 md:px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4]"
             >
               Sell your property
             </Link>

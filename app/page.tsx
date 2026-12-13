@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { getHomeSections } from "@/lib/data/home-listings"
+import { getChosenCountry, countryIdFor } from "@/lib/country/server"
+import { SITE_COUNTRIES } from "@/lib/country/preference"
 import { propertyTypes } from "@/lib/property-types"
 import { HomeHeader } from "@/components/home/home-header"
 import { MobileSearch } from "@/components/home/mobile-search"
@@ -27,11 +29,16 @@ export default async function HomePage({
     data: { user },
   } = await supabase.auth.getUser()
 
-  const [sections, profileResult, favoritesResult, countriesResult] = await Promise.all([
-    getHomeSections(activeType),
+  // Countries first: the visitor's chosen country (header switch) filters the rows
+  const [countriesResult, chosenCountry] = await Promise.all([
+    supabase.from("countries").select("*").eq("is_active", true).order("name"),
+    getChosenCountry(),
+  ])
+  const chosenId = countryIdFor(chosenCountry, countriesResult.data as any)
+  const [sections, profileResult, favoritesResult] = await Promise.all([
+    getHomeSections(activeType, chosenId && chosenCountry ? { id: chosenId, name: SITE_COUNTRIES[chosenCountry] } : null),
     user ? supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle() : null,
     user ? supabase.from("property_favorites").select("property_id").eq("user_id", user.id) : null,
-    supabase.from("countries").select("*").eq("is_active", true).order("name"),
   ])
 
   const signedIn = Boolean(user)
@@ -63,7 +70,7 @@ export default async function HomePage({
         ) : (
           <section className="mt-6 md:mt-9 rounded-[16px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
             <h2 className="text-[18px] font-bold text-charcoal">
-              {activeLabel ? `No ${activeLabel} listed yet` : "No listings in this area yet"}
+              {`${activeLabel ? `No ${activeLabel} listed` : "No listings"}${chosenId && chosenCountry ? ` in ${SITE_COUNTRIES[chosenCountry]}` : ""} yet`}
             </h2>
             <p className="mt-1 text-[14px] text-graphite">Be the first to list free. It only takes a few minutes.</p>
             <Link

@@ -12,6 +12,8 @@ import { ListingCard } from '@/components/home/listing-card'
 import { HomeFooter } from '@/components/home/home-footer'
 import { BottomNav } from '@/components/home/bottom-nav'
 import Link from 'next/link'
+import { getChosenCountry, countryIdFor } from '@/lib/country/server'
+import { SITE_COUNTRIES } from '@/lib/country/preference'
 
 interface SearchParams {
   q?: string
@@ -142,8 +144,17 @@ export default async function BrowsePropertiesPage({
     query = query.eq('property_type', params.type)
   }
 
-  if (params.country) {
-    query = query.eq('country_id', params.country)
+  // A country picked in the filters wins; otherwise the visitor's chosen country (header switch)
+  const { data: countries } = await supabase
+    .from('countries')
+    .select('*')
+    .eq('is_active', true)
+    .order('name')
+  const chosenCountry = params.country ? null : await getChosenCountry()
+  const chosenId = countryIdFor(chosenCountry, countries as any)
+  const countryFilter = params.country || chosenId
+  if (countryFilter) {
+    query = query.eq('country_id', countryFilter)
   }
 
   const { data: realProperties } = await query
@@ -154,17 +165,12 @@ export default async function BrowsePropertiesPage({
     ? sample.listings.filter((p: any) => p.property_type === params.type)
     : sample.listings
 
-  // Get countries for filter
-  const { data: countries } = await supabase
-    .from('countries')
-    .select('*')
-    .eq('is_active', true)
-    .order('name')
 
   const activeType = propertyTypes.some((t) => t.value === params.type) ? params.type : undefined
   const typeLabel = propertyTypes.find((t) => t.value === activeType)?.label
   const place = params.city?.trim()
-  const heading = `${typeLabel ?? 'Property'} for sale${place ? ` in ${place}` : ''}`
+  const countryName = chosenId && chosenCountry ? SITE_COUNTRIES[chosenCountry] : null
+  const heading = `${typeLabel ?? 'Property'} for sale${place ? ` in ${place}` : countryName ? ` in ${countryName}` : ''}`
   const listings = (properties || []).map(toHomeListing)
   const favoriteIds = new Set(userFavorites)
   const signedIn = Boolean(user)
@@ -224,6 +230,7 @@ export default async function BrowsePropertiesPage({
                 <h2 className="text-[18px] font-bold text-charcoal">Nothing matches your search yet</h2>
                 <p className="mt-1 text-[14px] text-graphite">
                   New listings come in every week. Try fewer filters, or list your own property free.
+                  {countryName && ` You're seeing ${countryName} only: change the country at the top of the page to see more.`}
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {hasFilters && (

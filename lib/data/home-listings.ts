@@ -66,7 +66,10 @@ const pluralType: Record<string, string> = {
  * "Newest" row and one row per town with the most listings.
  * Pass a property type to show only that type (the category tabs).
  */
-export async function getHomeSections(type?: string): Promise<HomeSection[]> {
+export async function getHomeSections(
+  type?: string,
+  country?: { id: string; name: string } | null
+): Promise<HomeSection[]> {
   const supabase = await createClient()
 
   let query = supabase
@@ -81,6 +84,7 @@ export async function getHomeSections(type?: string): Promise<HomeSection[]> {
     .limit(FETCH_LIMIT)
 
   if (type) query = query.eq('property_type', type)
+  if (country) query = query.eq('country_id', country.id)
 
   const isDev = process.env.NODE_ENV === 'development'
   const { data, error } = await query
@@ -108,7 +112,7 @@ export async function getHomeSections(type?: string): Promise<HomeSection[]> {
   const sections: HomeSection[] = [
     {
       key: 'newest',
-      title: `Newest ${typeWord}`,
+      title: `Newest ${typeWord}${country ? ` in ${country.name}` : ''}`,
       href: `/browse?${typeQuery ? `${typeQuery}&` : ''}sort=newest`,
       listings: listings.slice(0, PER_ROW),
       sample,
