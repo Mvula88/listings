@@ -1,5 +1,6 @@
 'use client'
 
+import { resendConfirmation } from '@/lib/auth/auth-toasts'
 import { publicErrorMessage } from '@/lib/errors/public-error'
 import { toast } from 'sonner'
 import { useState } from 'react'
@@ -67,6 +68,7 @@ export function LawyerRegistrationForm() {
   })
 
   const agreeToTerms = watch('agreeToTerms')
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
   async function onSubmit(data: LawyerFormData) {
     setLoading(true)
@@ -87,6 +89,29 @@ export function LawyerRegistrationForm() {
 
       if (authError) throw authError
       if (!authData.user) throw new Error('Failed to create account')
+
+      if (!authData.session) {
+        // The email must be confirmed before anything can be saved. Keep the answers on this
+        // device so the profile form (/lawyers/onboarding) opens already filled in after confirming.
+        const split = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean)
+        localStorage.setItem(
+          'pz_lawyer_onboarding',
+          JSON.stringify({
+            step: 1,
+            formData: {
+              firmName: data.firmName,
+              registrationNumber: data.registrationNumber,
+              country: data.countryId,
+              city: split(data.citiesServed)[0] || '',
+              yearsExperience: data.yearsExperience,
+              bio: data.bio || '',
+              specializations: split(data.specializations),
+            },
+          })
+        )
+        setSentTo(data.email)
+        return
+      }
 
       // 2. Create profile
       const { error: profileError } = await (supabase.from('profiles') as any).upsert({
@@ -133,6 +158,26 @@ export function LawyerRegistrationForm() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (sentTo) {
+    return (
+      <div role="status" className="rounded-[14px] border border-hairline bg-mint px-6 py-6">
+        <p className="text-[17px] font-semibold text-navy">Check your email</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-graphite">
+          We&apos;ve sent a confirmation link to <span className="font-semibold text-charcoal">{sentTo}</span>. Open it on
+          this device to activate your account. Your details are saved here, so you&apos;ll only need to check them and
+          then upload your verification documents.
+        </p>
+        <button
+          type="button"
+          onClick={() => resendConfirmation(sentTo)}
+          className="mt-3 text-[14px] font-semibold text-navy underline underline-offset-4 hover:text-brand-700"
+        >
+          Send the link again
+        </button>
+      </div>
+    )
   }
 
   return (

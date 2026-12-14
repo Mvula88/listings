@@ -1,47 +1,42 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Clock, CheckCircle, Mail, ArrowRight, RefreshCw, LogOut } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { Clock, LogOut, RefreshCw } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { Accent, Eyebrow, primaryButton, secondaryButton } from '@/components/site/brand'
+import { VerificationDocuments } from '@/components/lawyers/verification-documents'
 
 export default function VerificationPendingPage() {
   const [checking, setChecking] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
   async function checkVerificationStatus() {
     setChecking(true)
-    setMessage(null)
-
     try {
       const { data: { user } } = await supabase.auth.getUser()
-
       if (!user) {
-        router.push('/login')
+        router.push('/login?next=/lawyer/verification-pending')
         return
       }
-
       const { data: lawyer } = await (supabase as any)
         .from('lawyers')
         .select('verified')
         .eq('profile_id', user.id)
-        .single()
-
-      if (lawyer?.verified) {
-        setMessage('Your account has been verified! Redirecting to dashboard...')
-        setTimeout(() => {
-          router.push('/dashboard')
-        }, 1500)
+        .maybeSingle()
+      if (!lawyer) {
+        router.push('/lawyers/onboarding')
+      } else if (lawyer.verified) {
+        toast.success('Your account is verified. Taking you to your dashboard...')
+        setTimeout(() => router.push('/dashboard'), 1200)
       } else {
-        setMessage('Your account is still pending verification. Please check back later.')
+        toast('Still being reviewed. We email you as soon as you are verified.')
       }
-    } catch (error) {
-      setMessage('Error checking status. Please try again.')
+    } catch {
+      toast.error('Something went wrong. Please try again.')
     } finally {
       setChecking(false)
     }
@@ -53,119 +48,59 @@ export default function VerificationPendingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-page flex items-center justify-center p-4">
-      <Card className="max-w-2xl w-full">
-        <CardHeader className="text-center pb-8">
-          <div className="mx-auto mb-6 w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center">
-            <Clock className="h-10 w-10 text-blue-600" />
-          </div>
-          <CardTitle className="text-3xl mb-2">Application Submitted!</CardTitle>
-          <CardDescription className="text-lg">
-            Your lawyer registration is pending verification
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          <div className="space-y-6">
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                <CheckCircle className="h-6 w-6 text-green-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Registration Complete</h3>
-                <p className="text-sm text-muted-foreground">
-                  We've received your application and all your information has been securely saved.
-                </p>
-              </div>
-            </div>
+    <div className="min-h-screen bg-white">
+      <header className="border-b border-hairline">
+        <div className="mx-auto flex h-14 max-w-[760px] items-center justify-between px-4 md:h-[72px]">
+          <Link href="/" aria-label="Propzuri home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/propzuri-logo.svg" alt="Propzuri" className="h-8 w-auto" />
+          </Link>
+          <button type="button" onClick={handleLogout} className="flex items-center gap-1.5 text-[14px] font-medium text-graphite hover:text-charcoal">
+            <LogOut className="h-4 w-4" aria-hidden /> Sign out
+          </button>
+        </div>
+      </header>
 
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                <Mail className="h-6 w-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Verification in Progress</h3>
-                <p className="text-sm text-muted-foreground">
-                  Our team is reviewing your credentials and will verify your registration number with the relevant Law Society.
-                </p>
-              </div>
-            </div>
+      <main className="mx-auto max-w-[760px] px-4 py-8 md:py-12">
+        <Eyebrow>For conveyancers</Eyebrow>
+        <h1 className="mt-3 text-[26px] font-extrabold leading-[1.15] tracking-[-0.015em] text-navy md:text-[32px]">
+          Almost there: <Accent>verification.</Accent>
+        </h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-graphite md:text-[16px]">
+          Your profile is saved. Upload your documents below, then we check your registration with the Law Society.
+          This usually takes 1 to 2 working days, and we email you when you&apos;re verified.
+        </p>
 
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                <CheckCircle className="h-6 w-6 text-purple-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">You'll Hear From Us Soon</h3>
-                <p className="text-sm text-muted-foreground">
-                  Verification typically takes 24-48 hours. You'll receive an email once your account is approved.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="mt-6 rounded-[14px] border border-hairline p-5 md:p-6">
+          <VerificationDocuments />
+        </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-            <h4 className="font-semibold text-blue-900 mb-2">What Happens Next?</h4>
-            <ol className="text-sm text-blue-800 space-y-2">
-              <li>1. We verify your registration with the Law Society</li>
-              <li>2. We review your professional credentials</li>
-              <li>3. You receive email confirmation once approved</li>
-              <li>4. You can start accepting clients immediately after approval</li>
-            </ol>
-          </div>
+        <div className="mt-6 flex items-start gap-3 rounded-[14px] bg-[#faf9f6] p-5">
+          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+          <ol className="space-y-1 text-[14px] text-graphite">
+            <li>1. Upload your documents</li>
+            <li>2. We verify your registration and documents</li>
+            <li>3. You get an email once you&apos;re approved, and clients can choose you</li>
+          </ol>
+        </div>
 
-          {message && (
-            <div className={`text-center p-4 rounded-lg ${
-              message.includes('verified!')
-                ? 'bg-green-50 text-green-700 border border-green-200'
-                : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
-            }`}>
-              {message}
-            </div>
-          )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={checkVerificationStatus} disabled={checking} className={`${primaryButton} disabled:opacity-70`}>
+            <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} aria-hidden />
+            {checking ? 'Checking...' : 'Check my status'}
+          </button>
+          <Link href="/" className={secondaryButton}>
+            Back to the homepage
+          </Link>
+        </div>
 
-          <div className="pt-4 space-y-3">
-            <Button
-              onClick={checkVerificationStatus}
-              className="w-full"
-              size="lg"
-              disabled={checking}
-            >
-              {checking ? (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                  Checking...
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                  Check Verification Status
-                </>
-              )}
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/">
-                Return to Homepage
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full text-muted-foreground"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign Out
-            </Button>
-          </div>
-
-          <p className="text-xs text-center text-muted-foreground">
-            Questions? Contact us at{' '}
-            <a href="mailto:info@propzuri.com" className="text-primary hover:underline">
-              info@propzuri.com
-            </a>
-          </p>
-        </CardContent>
-      </Card>
+        <p className="mt-8 text-[13px] text-graphite">
+          Questions? Email{' '}
+          <a href="mailto:info@propzuri.com" className="font-semibold text-navy underline underline-offset-4">
+            info@propzuri.com
+          </a>
+        </p>
+      </main>
     </div>
   )
 }

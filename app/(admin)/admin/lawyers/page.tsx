@@ -50,6 +50,8 @@ interface LawyerWithSignedUrls extends Lawyer {
   practicing_certificate_signed_url?: string | null
   id_document_signed_url?: string | null
   insurance_certificate_signed_url?: string | null
+  /** Uploaded on the verification page (lawyer_documents), newest first */
+  uploaded_documents?: { id: string; name: string; status: string; url: string | null; notes: string | null }[]
 }
 
 export default async function AdminLawyersPage({
@@ -148,6 +150,18 @@ export default async function AdminLawyersPage({
     return data?.signedUrl || null
   }
 
+  // Documents lawyers uploaded on their verification page
+  const lawyerIds = (filteredLawyers || []).map((l: any) => l.id)
+  const { data: uploadedDocs } = lawyerIds.length
+    ? await (supabase as any)
+        .from('lawyer_documents')
+        .select('id, lawyer_id, document_key, file_path, status, review_notes, uploaded_at')
+        .in('lawyer_id', lawyerIds)
+        .order('uploaded_at', { ascending: false })
+    : { data: [] }
+  const docsByLawyer = new Map<string, any[]>()
+  for (const d of uploadedDocs || []) docsByLawyer.set(d.lawyer_id, [...(docsByLawyer.get(d.lawyer_id) || []), d])
+
   // Add signed URLs to lawyers
   let lawyersWithSignedUrls: LawyerWithSignedUrls[] = []
   if (filteredLawyers) {
@@ -157,6 +171,15 @@ export default async function AdminLawyersPage({
         practicing_certificate_signed_url: await getSignedUrl(lawyer.practicing_certificate_url),
         id_document_signed_url: await getSignedUrl(lawyer.id_document_url),
         insurance_certificate_signed_url: await getSignedUrl(lawyer.insurance_certificate_url),
+        uploaded_documents: await Promise.all(
+          (docsByLawyer.get(lawyer.id) || []).map(async (d) => ({
+            id: d.id,
+            name: d.document_key.replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()),
+            status: d.status || 'pending',
+            url: await getSignedUrl(d.file_path),
+            notes: d.review_notes,
+          }))
+        ),
       }))
     )
   }
@@ -428,8 +451,34 @@ export default async function AdminLawyersPage({
                           </div>
                         )}
 
+                        {/* Documents uploaded on the verification page */}
+                        {lawyer.uploaded_documents && lawyer.uploaded_documents.length > 0 && (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium flex items-center gap-2">
+                              <FileText className="h-4 w-4" />
+                              Uploaded documents
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {lawyer.uploaded_documents.map((d) => (
+                                <a
+                                  key={d.id}
+                                  href={d.url || '#'}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
+                                >
+                                  <FileText className="h-3 w-3" />
+                                  {d.name}
+                                  <span className="text-[10px] uppercase opacity-70">{d.status}</span>
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         {/* No Documents Warning */}
-                        {!lawyer.verified && !lawyer.practicing_certificate_url && !lawyer.id_document_url && (
+                        {!lawyer.verified && !lawyer.practicing_certificate_url && !lawyer.id_document_url && !(lawyer.uploaded_documents && lawyer.uploaded_documents.length) && (
                           <div className="text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded inline-block">
                             No verification documents uploaded
                           </div>

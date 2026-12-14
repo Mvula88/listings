@@ -38,11 +38,12 @@ interface Country {
   flag_emoji: string | null
 }
 
+const DRAFT_KEY = 'pz_lawyer_onboarding'
+
 const stepTitles = [
   { short: 'Basics', title: 'Basic Information' },
   { short: 'Pricing', title: 'Pricing Structure' },
   { short: 'Profile', title: 'Professional Details' },
-  { short: 'Documents', title: 'Verification Documents' },
   { short: 'Terms', title: 'Payment & Terms' },
 ]
 
@@ -74,6 +75,24 @@ export default function LawyerOnboardingPage() {
   // Dynamic file input refs
   const fileInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({})
 
+  // Must be signed in (email confirmed) to set up a profile; a lawyer who already has one goes on
+  const [checkingAccount, setCheckingAccount] = useState(true)
+  useEffect(() => {
+    ;(async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.replace('/login?next=/lawyers/onboarding')
+        return
+      }
+      const { data: existing } = await supabase.from('lawyers').select('id').eq('profile_id', user.id).maybeSingle()
+      if (existing) {
+        router.replace('/lawyer/verification-pending')
+        return
+      }
+      setCheckingAccount(false)
+    })()
+  }, [router, supabase])
+
   // Fetch countries on mount
   useEffect(() => {
     async function fetchCountries() {
@@ -98,10 +117,26 @@ export default function LawyerOnboardingPage() {
     agreedToTerms: false
   })
 
+  // Keep answers on this device so a refresh or a detour doesn't lose them
+  const [draftLoaded, setDraftLoaded] = useState(false)
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
+      if (saved?.formData) setFormData((f) => ({ ...f, ...saved.formData, agreedToTerms: false }))
+      if (saved?.step >= 1 && saved?.step <= 4) setStep(saved.step)
+      if (saved?.formData?.country) fetchDocumentRequirements(saved.formData.country)
+    } catch {}
+    setDraftLoaded(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (draftLoaded) localStorage.setItem(DRAFT_KEY, JSON.stringify({ formData, step }))
+  }, [formData, step, draftLoaded])
+
   // Dynamic document uploads state - keyed by requirement ID
   const [documents, setDocuments] = useState<{ [key: string]: UploadedFile | null }>({})
 
-  const totalSteps = 5
+  const totalSteps = 4
 
   // Fetch document requirements when country changes
   const fetchDocumentRequirements = useCallback(async (countryId: string) => {
@@ -206,33 +241,7 @@ export default function LawyerOnboardingPage() {
         return
       }
 
-      // Validate required documents
-      if (!areRequiredDocsUploaded()) {
-        setError('Please upload all required documents')
-        setLoading(false)
-        return
-      }
-
-      // Upload all documents
-      const uploadedDocs: { requirementId: string; filePath: string }[] = []
-
-      for (const requirement of documentRequirements) {
-        const doc = documents[requirement.id]
-        if (doc?.file) {
-          setUploadingDoc(requirement.document_name)
-          const filePath = await uploadDocument(doc.file, user.id, requirement.document_key)
-          if (!filePath && requirement.is_required) {
-            throw new Error(`Failed to upload ${requirement.document_name}`)
-          }
-          if (filePath) {
-            uploadedDocs.push({ requirementId: requirement.id, filePath })
-          }
-        }
-      }
-
-      setUploadingDoc(null)
-
-      // Create lawyer profile with document records
+      // Create the lawyer profile; documents are uploaded afterwards on the verification page
       const { error: lawyerError } = await supabase
         .from('lawyers')
         .insert({
@@ -255,42 +264,19 @@ export default function LawyerOnboardingPage() {
 
       if (lawyerError) throw lawyerError
 
-      // Get the created lawyer ID
-      const { data: lawyer } = await supabase
-        .from('lawyers')
-        .select('id')
-        .eq('profile_id', user.id)
-        .single()
-
-      // Insert document records if we have the lawyer_documents table
-      if (lawyer && uploadedDocs.length > 0) {
-        const documentRecords = uploadedDocs.map(doc => ({
-          lawyer_id: lawyer.id,
-          requirement_id: doc.requirementId,
-          file_path: doc.filePath,
-          status: 'pending'
-        }))
-
-        // Try to insert, but don't fail if table doesn't exist yet
-        await supabase
-          .from('lawyer_documents')
-          .insert(documentRecords)
-          .catch((err: any) => console.log('Document records insert skipped:', err.message))
-      }
-
       // Update user profile type
       await supabase
         .from('profiles')
         .update({ user_type: 'lawyer' })
         .eq('id', user.id)
 
-      // Redirect to verification pending page
+      localStorage.removeItem(DRAFT_KEY)
+      // Next: upload verification documents on the verification page
       router.push('/lawyer/verification-pending')
     } catch (err: any) {
       setError(publicErrorMessage(err))
     } finally {
       setLoading(false)
-      setUploadingDoc(null)
     }
   }
 
@@ -491,95 +477,6 @@ export default function LawyerOnboardingPage() {
 
       case 4:
         return (
-          <div className="space-y-5">
-            <p className={authNoticeBox}>
-              To verify your credentials, please upload the following documents.
-              These will be reviewed by our team before your account is activated.
-            </p>
-
-            {loadingRequirements ? (
-              <div className="flex items-center gap-3 py-8 text-[15px] text-graphite">
-                <Loader2 className="h-5 w-5 animate-spin text-brand-700" aria-hidden />
-                Loading requirements...
-              </div>
-            ) : documentRequirements.length === 0 ? (
-              <p className="rounded-[10px] border border-hairline px-4 py-3 text-[14px] leading-relaxed text-charcoal">
-                {formData.country
-                  ? 'No document requirements configured for this country yet. Please contact support.'
-                  : 'Please select a country in step 1 to see required documents.'
-                }
-              </p>
-            ) : (
-              documentRequirements.map((requirement) => (
-                <div key={requirement.id} className="space-y-2 border-t border-hairline pt-5">
-                  <Label className={`${authLabel} flex items-baseline gap-2`}>
-                    {requirement.document_name}
-                    {requirement.is_required ? (
-                      <span className="text-red-700">*</span>
-                    ) : (
-                      <span className="text-[13px] font-normal text-graphite">(Optional)</span>
-                    )}
-                  </Label>
-                  {(requirement.description || requirement.help_text) && (
-                    <p className={authHint}>
-                      {requirement.help_text || requirement.description}
-                    </p>
-                  )}
-                  {documents[requirement.id] ? (
-                    <div className="flex items-center gap-3 rounded-[10px] border border-brand-600 bg-brand-50 py-2 pl-4 pr-2">
-                      <FileText className="h-5 w-5 shrink-0 text-brand-700" aria-hidden />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-medium text-navy">
-                          {documents[requirement.id]!.file.name}
-                        </p>
-                        <p className="text-[13px] text-graphite">
-                          {(documents[requirement.id]!.file.size / 1024).toFixed(1)} KB
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(requirement.id)}
-                        aria-label={`Remove ${requirement.document_name}`}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-graphite transition-colors hover:bg-white hover:text-navy"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div
-                      className="cursor-pointer rounded-[10px] border border-dashed border-[#cfcfcf] px-4 py-6 text-center transition-colors hover:border-brand-600 hover:bg-[#faf9f6]"
-                      onClick={() => fileInputRefs.current[requirement.id]?.click()}
-                    >
-                      <Upload className="mx-auto mb-2 h-5 w-5 text-graphite" aria-hidden />
-                      <p className="text-[15px] font-medium text-navy">
-                        Click to upload or drag and drop
-                      </p>
-                      <p className="mt-1 text-[13px] text-graphite">
-                        Max {requirement.max_file_size_mb}MB
-                      </p>
-                    </div>
-                  )}
-                  <input
-                    ref={(el) => { fileInputRefs.current[requirement.id] = el }}
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    className="hidden"
-                    onChange={(e) => handleFileSelect(requirement.id, e.target.files?.[0] || null, requirement)}
-                  />
-                </div>
-              ))
-            )}
-
-            {error && (
-              <p role="alert" className={authErrorBox}>
-                {error}
-              </p>
-            )}
-          </div>
-        )
-
-      case 5:
-        return (
           <div className="space-y-6">
             <div className="space-y-3">
               <p className={authLabel}>Commission Payment Method</p>
@@ -660,13 +557,12 @@ export default function LawyerOnboardingPage() {
     }
   }
 
-  // Check if can proceed to next step
-  const canProceedFromStep4 = () => {
-    if (documentRequirements.length === 0 && formData.country) {
-      // No requirements configured, allow to proceed
-      return true
-    }
-    return areRequiredDocsUploaded()
+  if (checkingAccount) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="h-6 w-6 animate-spin text-brand-600" aria-label="Loading" />
+      </div>
+    )
   }
 
   return (
@@ -736,7 +632,6 @@ export default function LawyerOnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                disabled={step === 4 && !canProceedFromStep4()}
                 className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 Next
@@ -746,11 +641,11 @@ export default function LawyerOnboardingPage() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!formData.agreedToTerms || loading || !canProceedFromStep4()}
+                disabled={!formData.agreedToTerms || loading}
                 className={`${primaryButton} min-w-0 disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />}
-                <span className="truncate">{uploadingDoc ? `Uploading ${uploadingDoc}...` : 'Complete Registration'}</span>
+                <span className="truncate">Complete registration</span>
               </button>
             )}
           </div>

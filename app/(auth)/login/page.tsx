@@ -61,7 +61,9 @@ export default function LoginPage() {
         }
       }
 
-      router.push('/dashboard')
+      // Back to where they were sent from (same-site paths only)
+      const next = new URLSearchParams(window.location.search).get('next')
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard')
       router.refresh()
     } catch (error) {
       showAuthError(error, email)

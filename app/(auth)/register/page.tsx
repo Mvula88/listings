@@ -1,7 +1,8 @@
 'use client'
 
 import { toast } from 'sonner'
-import { showAuthError } from '@/lib/auth/auth-toasts'
+import { showAuthError, resendConfirmation } from '@/lib/auth/auth-toasts'
+import { MailCheck } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { trackPixel } from '@/lib/meta-pixel'
 import Link from 'next/link'
@@ -45,10 +46,12 @@ export default function RegisterPage() {
   // Links like /register?type=seller&next=/properties/new (the /sell page and "List your property")
   // pre-select the account type and continue to that page after sign-up.
   const [nextPath, setNextPath] = useState<string | null>(null)
+  // Set once sign-up worked but the email still needs confirming
+  const [sentTo, setSentTo] = useState<string | null>(null)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const type = params.get('type')
-    if (type === 'seller' || type === 'buyer') {
+    if (type === 'seller' || type === 'buyer' || type === 'lawyer') {
       setFormData((f) => ({ ...f, userType: type }))
     }
     const next = params.get('next')
@@ -105,6 +108,14 @@ export default function RegisterPage() {
 
       if (authError) throw authError
 
+      if (authData.user && !authData.session) {
+        // Email confirmation is on: nothing else can be saved until they confirm, so say so.
+        // Lawyers set up their profile after confirming (the dashboard sends them there).
+        trackPixel('CompleteRegistration')
+        setSentTo(formData.email)
+        return
+      }
+
       if (authData.user) {
         trackPixel('CompleteRegistration')
         // Profile will be created automatically by database trigger
@@ -130,6 +141,39 @@ export default function RegisterPage() {
     { value: 'seller', label: 'Seller', hint: 'Selling property' },
     { value: 'lawyer', label: 'Lawyer', hint: 'Conveyancer' },
   ]
+
+  if (sentTo) {
+    return (
+      <AuthShell
+        topBar={<AuthTopBar prompt="Have an account?" linkText="Log in" href="/login" />}
+        aside={<AuthSidePanel />}
+      >
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mint">
+          <MailCheck className="h-6 w-6 text-brand-600" aria-hidden />
+        </span>
+        <h1 className={`mt-5 ${authH1}`}>
+          Check your <Accent>email.</Accent>
+        </h1>
+        <p className={authSubtitle}>
+          We&apos;ve sent a confirmation link to <span className="font-semibold text-charcoal">{sentTo}</span>. Open it
+          to activate your account.
+          {formData.userType === 'lawyer' &&
+            " Then you'll set up your conveyancer profile and upload your verification documents."}
+        </p>
+        <p className="mt-4 text-[14px] text-graphite">
+          Can&apos;t find it? Check your spam folder, or{' '}
+          <button
+            type="button"
+            onClick={() => resendConfirmation(sentTo)}
+            className="font-semibold text-navy underline underline-offset-4 hover:text-brand-700"
+          >
+            send it again
+          </button>
+          .
+        </p>
+      </AuthShell>
+    )
+  }
 
   return (
     <AuthShell
