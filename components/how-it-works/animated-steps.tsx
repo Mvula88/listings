@@ -35,10 +35,10 @@ export function AnimatedStepsSection({ freeLaunch = false }: { freeLaunch?: bool
         <ol className="mt-10 grid md:grid-cols-2 md:gap-x-10 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title} className="border-t border-hairline py-6 md:border-t-2 md:border-navy">
-              <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">
+              <span className="text-[26px] font-bold leading-none tracking-[-0.02em] text-brand-700">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-4 text-[20px] font-semibold text-navy">{step.title}</h3>
+              <h3 className="mt-4 text-[18px] font-semibold text-navy">{step.title}</h3>
               <p className="mt-2 text-[16px] leading-relaxed text-graphite">{step.text}</p>
             </li>
           ))}

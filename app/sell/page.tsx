@@ -76,15 +76,15 @@ export default async function SellPage() {
 
       <main>
         {/* Hero */}
-        <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-10 md:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-10 lg:pt-20">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-6 md:px-6 md:pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-10 lg:pt-12">
           <div>
             <Label>For sellers</Label>
-            <h1 className="mt-4 text-[40px] font-bold leading-[1.05] tracking-[-0.035em] text-navy md:text-[56px] lg:text-[64px]">
+            <h1 className="mt-4 text-[26px] font-bold leading-[1.05] tracking-[-0.02em] text-navy md:text-[32px]">
               Sell your property.
               <br />
               <span className="text-brand-700">Keep the commission.</span>
             </h1>
-            <p className="mt-6 max-w-[520px] text-[18px] leading-relaxed text-graphite md:text-[19px]">
+            <p className="mt-6 max-w-[520px] text-[16px] leading-relaxed text-graphite md:text-[17px]">
               List free, talk to buyers yourself, and let a verified conveyancer handle the transfer. No estate agent
               in between.
             </p>
@@ -114,12 +114,12 @@ export default async function SellPage() {
         <section className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-2 lg:gap-16 lg:px-10">
           <div>
             <Label>The maths</Label>
-            <h2 className="mt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[44px]">
+            <h2 className="mt-4 text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-navy md:text-[26px]">
               The best agent
               <br />
               is <span className="text-brand-700">no agent.</span>
             </h2>
-            <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-graphite">
+            <p className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-graphite">
               Estate agents usually take around 5% of the price. On Propzuri you sell directly, so that money stays with
               you.
             </p>
@@ -128,23 +128,23 @@ export default async function SellPage() {
             <p className="text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-graphite">Sale of a N$ 1,000,000 home</p>
             <div className="mt-6 border-t border-dashed border-[#d9d5cc] pt-5">
               <p className="text-[14px] text-graphite">Through an estate agent</p>
-              <div className="mt-1 flex justify-between text-[17px] text-navy">
+              <div className="mt-1 flex justify-between text-[16px] text-navy">
                 <span>Commission, about 5%</span>
                 <span className="font-semibold">N$ 50,000</span>
               </div>
             </div>
             <div className="mt-5 border-t border-dashed border-[#d9d5cc] pt-5">
               <p className="text-[14px] text-graphite">On Propzuri</p>
-              <div className="mt-1 flex justify-between text-[17px] text-navy">
+              <div className="mt-1 flex justify-between text-[16px] text-navy">
                 <span>Listing fee</span>
                 <span className="font-semibold">N$ 0</span>
               </div>
-              <div className="mt-1 flex justify-between text-[17px] text-navy">
+              <div className="mt-1 flex justify-between text-[16px] text-navy">
                 <span>Agent commission</span>
                 <span className="font-semibold">None</span>
               </div>
             </div>
-            <div className="mt-5 flex justify-between border-t-[3px] border-double border-navy pt-4 text-[20px] font-bold">
+            <div className="mt-5 flex justify-between border-t-[3px] border-double border-navy pt-4 text-[18px] font-bold">
               <span className="text-navy">You keep</span>
               <span className="text-brand-700">N$ 50,000</span>
             </div>
@@ -156,14 +156,14 @@ export default async function SellPage() {
         <section className="border-t border-hairline">
           <div className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20 lg:px-10">
             <Label>Selling, simplified</Label>
-            <h2 className="mt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[44px]">
+            <h2 className="mt-4 text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-navy md:text-[26px]">
               Three steps. <span className="text-brand-700">No agent.</span>
             </h2>
             <ol className="mt-10 grid gap-0 md:grid-cols-3 md:gap-10">
               {steps.map((s) => (
                 <li key={s.n} className="border-t border-hairline py-6 md:border-t-2 md:border-navy md:pt-6">
-                  <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">{s.n}</span>
-                  <h3 className="mt-4 text-[20px] font-semibold text-navy">{s.title}</h3>
+                  <span className="text-[26px] font-bold leading-none tracking-[-0.02em] text-brand-700">{s.n}</span>
+                  <h3 className="mt-4 text-[18px] font-semibold text-navy">{s.title}</h3>
                   <p className="mt-2 text-[16px] leading-relaxed text-graphite">{s.text}</p>
                 </li>
               ))}
@@ -176,7 +176,7 @@ export default async function SellPage() {
           <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10">
             <div>
               <Label>What you can list</Label>
-              <h2 className="mt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[44px]">
+              <h2 className="mt-4 text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-navy md:text-[26px]">
                 Every kind of <span className="text-brand-700">property.</span>
               </h2>
               <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden rounded-[14px] bg-photo-empty lg:block">
@@ -188,7 +188,7 @@ export default async function SellPage() {
                 <li key={name} className="flex items-baseline justify-between gap-4 border-b border-hairline py-4">
                   <span className="flex items-baseline gap-4">
                     <span className="w-6 text-[14px] font-medium text-brand-700">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="text-[22px] font-semibold tracking-[-0.01em] text-navy">{name}</span>
+                    <span className="text-[19px] font-semibold tracking-[-0.01em] text-navy">{name}</span>
                   </span>
                   <span className="text-right text-[15px] text-graphite">{note}</span>
                 </li>
@@ -201,11 +201,11 @@ export default async function SellPage() {
         <section className="border-t border-hairline bg-[#faf9f6]">
           <div className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20 lg:px-10">
             <Label>Good to know</Label>
-            <h2 className="mt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[44px]">Questions sellers ask</h2>
+            <h2 className="mt-4 text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-navy md:text-[26px]">Questions sellers ask</h2>
             <dl className="mt-10 grid gap-x-16 md:grid-cols-2">
               {questions.map((item) => (
                 <div key={item.q} className="border-t border-[#e6e3dd] py-6">
-                  <dt className="text-[18px] font-semibold text-navy">{item.q}</dt>
+                  <dt className="text-[16px] font-semibold text-navy">{item.q}</dt>
                   <dd className="mt-2 text-[16px] leading-relaxed text-graphite">{item.a}</dd>
                 </div>
               ))}
@@ -214,9 +214,9 @@ export default async function SellPage() {
         </section>
 
         {/* Final call */}
-        <section className="mx-auto max-w-[1200px] px-4 pt-16 text-center md:px-6 md:pt-24 lg:px-10">
+        <section className="mx-auto max-w-[1200px] px-4 pt-10 text-center md:px-6 md:pt-14 lg:px-10">
           <Label>Free to list. Forever.</Label>
-          <h2 className="mx-auto mt-4 max-w-[760px] text-[34px] font-bold leading-[1.08] tracking-[-0.035em] text-navy md:text-[52px]">
+          <h2 className="mx-auto mt-4 max-w-[760px] text-[34px] font-bold leading-[1.08] tracking-[-0.02em] text-navy md:text-[52px]">
             Your price. Your buyer. <span className="text-brand-700">Your sale.</span>
           </h2>
           <Link

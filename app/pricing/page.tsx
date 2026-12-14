@@ -148,7 +148,7 @@ export default async function PricingPage() {
                 <h3 className={h3Class}>{plan.title}</h3>
                 <p className="mt-1 text-[15px] text-graphite">{plan.text}</p>
                 <p className="mt-5 flex items-baseline gap-2">
-                  <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">
+                  <span className="text-[26px] font-bold leading-none tracking-[-0.02em] text-brand-700">
                     {plan.price}
                   </span>
                   <span className="text-[16px] text-graphite">{plan.unit}</span>
@@ -188,7 +188,7 @@ export default async function PricingPage() {
                 </>
               )}
             </h2>
-            <p className={`mt-5 max-w-[460px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[460px] ${bodyClass} md:text-[16px]`}>
               {freeLaunch
                 ? "Right now you pay none of these. Once Propzuri is established, new deals will pay this one-off fee, collected by the lawyer at closing."
                 : "Our platform fee is based on property value, collected by your lawyer at closing."}
@@ -271,7 +271,7 @@ export default async function PricingPage() {
           <dl className="mt-10 grid gap-x-16 md:grid-cols-2">
             {faqs.map((f) => (
               <div key={f.q} className="border-t border-hairline py-6">
-                <dt className="text-[18px] font-semibold text-navy">{f.q}</dt>
+                <dt className="text-[16px] font-semibold text-navy">{f.q}</dt>
                 <dd className={`mt-2 ${bodyClass}`}>{f.a}</dd>
               </div>
             ))}
@@ -286,12 +286,12 @@ export default async function PricingPage() {
 
       {/* Call to action */}
       <section className={section}>
-        <div className={`${container} py-16 text-center md:py-24`}>
+        <div className={`${container} py-10 text-center md:py-14`}>
           <Eyebrow>Free to list</Eyebrow>
           <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
             Ready to <Accent>get started?</Accent>
           </h2>
-          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[16px]`}>
             Create a free account to list your property or contact sellers directly.
           </p>
           <Link href="/register" className={`mt-8 ${primaryButton}`}>

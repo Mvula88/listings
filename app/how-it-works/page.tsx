@@ -107,7 +107,7 @@ export default async function HowItWorksPage() {
                 className="grid gap-5 border-b border-hairline py-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
               >
                 <div className="flex gap-5">
-                  <span className="w-10 shrink-0 text-[20px] font-bold leading-[1.4] text-brand-700">
+                  <span className="w-10 shrink-0 text-[18px] font-bold leading-[1.4] text-brand-700">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
@@ -140,7 +140,7 @@ export default async function HowItWorksPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               See how much <Accent>you save.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[460px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[460px] ${bodyClass} md:text-[16px]`}>
               Propzuri fees compared with a traditional agent&apos;s commission.
             </p>
           </div>
@@ -150,7 +150,7 @@ export default async function HowItWorksPage() {
             </p>
             <div className="mt-6 border-t border-dashed border-[#d9d5cc] pt-5">
               <p className="text-[14px] text-graphite">6% of {formatPrice(2000000, "ZAR")}</p>
-              <div className="mt-1 flex justify-between gap-4 text-[17px] text-navy">
+              <div className="mt-1 flex justify-between gap-4 text-[16px] text-navy">
                 <span>Traditional agent commission</span>
                 <span className="shrink-0 font-semibold">{formatPrice(exampleAgentFee, "ZAR")}</span>
               </div>
@@ -159,12 +159,12 @@ export default async function HowItWorksPage() {
               <p className="text-[14px] text-graphite">
                 {freeLaunch ? "Not charged at the moment" : "Tiered fee, seller only"}
               </p>
-              <div className="mt-1 flex justify-between gap-4 text-[17px] text-navy">
+              <div className="mt-1 flex justify-between gap-4 text-[16px] text-navy">
                 <span>Propzuri platform fee</span>
                 <span className="shrink-0 font-semibold">{formatPrice(exampleFee, "ZAR")}</span>
               </div>
             </div>
-            <div className="mt-5 flex justify-between gap-4 border-t-[3px] border-double border-navy pt-4 text-[20px] font-bold">
+            <div className="mt-5 flex justify-between gap-4 border-t-[3px] border-double border-navy pt-4 text-[18px] font-bold">
               <span className="text-navy">You save</span>
               <span className="text-brand-700">{formatPrice(exampleSavings, "ZAR")}</span>
             </div>
@@ -177,12 +177,12 @@ export default async function HowItWorksPage() {
 
       {/* Call to action */}
       <section className={section}>
-        <div className={`${container} py-16 text-center md:py-24`}>
+        <div className={`${container} py-10 text-center md:py-14`}>
           <Eyebrow>Free to list</Eyebrow>
           <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
             Ready to <Accent>get started?</Accent>
           </h2>
-          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[16px]`}>
             Create a free account to list your property or contact sellers directly.
           </p>
           <ul className="mx-auto mt-8 max-w-[420px] border-t border-hairline text-left">

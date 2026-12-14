@@ -86,7 +86,7 @@ export default async function LawyersPage() {
             <ol className="mt-10 grid gap-0 md:grid-cols-3 md:gap-10">
               {reasons.map((r) => (
                 <li key={r.n} className="border-t border-hairline py-6 md:border-t-2 md:border-navy md:pt-6">
-                  <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">{r.n}</span>
+                  <span className="text-[26px] font-bold leading-none tracking-[-0.02em] text-brand-700">{r.n}</span>
                   <h3 className={`mt-4 ${h3Class}`}>{r.title}</h3>
                   <p className={`mt-2 ${bodyClass}`}>{r.text}</p>
                 </li>
@@ -120,7 +120,7 @@ export default async function LawyersPage() {
                         className="grid gap-4 border-b border-hairline py-6 md:grid-cols-[1fr_auto] md:items-end md:gap-10"
                       >
                         <div className="min-w-0">
-                          <h3 className="text-[22px] font-semibold tracking-[-0.01em] text-navy">
+                          <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-navy">
                             {lawyer.profile?.full_name || 'Unknown'}
                           </h3>
                           <p className="mt-1 text-[16px] text-charcoal">
@@ -141,7 +141,7 @@ export default async function LawyersPage() {
                         <div className="md:text-right">
                           <p className="text-[13px] text-graphite">Buyer fee</p>
                           <p
-                            className="text-[24px] font-bold tracking-[-0.02em] text-navy"
+                            className="text-[20px] font-bold tracking-[-0.02em] text-navy"
                             style={{ fontVariantNumeric: 'tabular-nums' }}
                           >
                             {formatPrice(lawyer.flat_fee_buyer, currency)}

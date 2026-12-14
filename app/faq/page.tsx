@@ -190,9 +190,9 @@ export default async function FAQPage() {
               <div className="border-t-2 border-navy">
                 {category.questions.map((item) => (
                   <details key={item.q} className="group border-b border-hairline">
-                    <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-6 py-5 text-[18px] font-semibold leading-snug text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-6 py-5 text-[16px] font-semibold leading-snug text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
                       <span>{item.q}</span>
-                      <span aria-hidden="true" className="mt-0.5 text-[22px] font-normal leading-none text-brand-700 transition-transform group-open:rotate-45">
+                      <span aria-hidden="true" className="mt-0.5 text-[19px] font-normal leading-none text-brand-700 transition-transform group-open:rotate-45">
                         +
                       </span>
                     </summary>

@@ -19,11 +19,11 @@ export function PageIntro({
 }) {
   return (
     <section className="bg-white">
-      <div className={`${container} pt-12 pb-12 md:pt-20 md:pb-16`}>
+      <div className={`${container} pt-8 pb-8 md:pt-12 md:pb-10`}>
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
         <h1 className={`max-w-[860px] ${h1Class}`}>{title}</h1>
-        {text && <p className={`mt-5 max-w-[640px] ${leadClass}`}>{text}</p>}
-        {children && <div className="mt-8 flex flex-wrap items-center gap-3">{children}</div>}
+        {text && <p className={`mt-3 max-w-[640px] ${leadClass}`}>{text}</p>}
+        {children && <div className="mt-6 flex flex-wrap items-center gap-3">{children}</div>}
       </div>
     </section>
   )

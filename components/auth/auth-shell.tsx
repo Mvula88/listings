@@ -20,8 +20,8 @@ export const authHint = 'text-[13px] leading-relaxed text-graphite'
 export const authFieldError = 'text-[14px] text-red-700'
 export const authErrorBox = 'rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[14px] leading-relaxed text-red-800'
 export const authNoticeBox = 'rounded-[10px] bg-[#faf9f6] px-4 py-3 text-[14px] leading-relaxed text-charcoal'
-export const authH1 = 'text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[40px]'
-export const authSubtitle = 'mt-3 text-[16px] leading-relaxed text-graphite'
+export const authH1 = 'text-[26px] font-extrabold leading-[1.15] tracking-[-0.015em] text-navy md:text-[32px]'
+export const authSubtitle = 'mt-2 text-[15px] leading-relaxed text-graphite'
 export const authInlineLink = 'font-semibold text-brand-700 underline-offset-4 hover:underline'
 
 /** Slim top bar: logo home on the left, one quiet link on the right. */
@@ -61,7 +61,7 @@ export function AuthSidePanel({ firstPointText }: { firstPointText?: string }) {
       </div>
       <div className="mt-6 rounded-[14px] bg-[#faf9f6] p-8">
         <Eyebrow>Why Propzuri</Eyebrow>
-        <h2 className="mt-3 text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-navy">
+        <h2 className="mt-3 text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-navy">
           Buy and sell property <Accent>directly.</Accent>
         </h2>
         <ul className="mt-6">

@@ -48,7 +48,7 @@ function NumberedList({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li key={item} className="flex items-baseline gap-4 border-b border-hairline py-4">
           <span className="w-6 shrink-0 text-[14px] font-medium text-brand-700">{String(i + 1).padStart(2, "0")}</span>
-          <span className="text-[18px] font-semibold tracking-[-0.01em] text-navy md:text-[20px]">{item}</span>
+          <span className="text-[16px] font-semibold tracking-[-0.01em] text-navy md:text-[18px]">{item}</span>
         </li>
       ))}
     </ul>
@@ -85,7 +85,7 @@ export default function AboutPage() {
               homes, losing control, transparency and a large part of their equity to commissions they didn&apos;t
               choose.
             </p>
-            <p className="mt-5 text-[18px] font-semibold text-navy">
+            <p className="mt-5 text-[16px] font-semibold text-navy">
               We built Propzuri so owners could sell directly, safely and legally.
             </p>
           </div>
@@ -100,7 +100,7 @@ export default function AboutPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               Three pieces. <Accent>One place.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[16px]`}>
               Our mission is simple: give property owners full control of their sale while making the legal process
               smooth and trustworthy. We bring three pieces of the property puzzle together in one place.
             </p>
@@ -127,7 +127,7 @@ export default function AboutPage() {
               <dl className="mt-4 border-t-2 border-navy">
                 {problems.map((p) => (
                   <div key={p.who} className="border-b border-hairline py-4">
-                    <dt className="text-[18px] font-semibold text-navy">{p.who}</dt>
+                    <dt className="text-[16px] font-semibold text-navy">{p.who}</dt>
                     <dd className={`mt-1 ${bodyClass}`}>{p.text}</dd>
                   </div>
                 ))}
@@ -153,7 +153,7 @@ export default function AboutPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               Not an <Accent>estate agency.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[16px]`}>
               We don&apos;t take control of your property. We don&apos;t lock you into contracts. We are a legal-first
               property technology platform.
             </p>
@@ -179,10 +179,10 @@ export default function AboutPage() {
           <ol className="mt-10 grid md:grid-cols-3 md:gap-10">
             {values.map((v, i) => (
               <li key={v.title} className="border-t border-hairline py-6 md:border-t-2 md:border-navy">
-                <span className="text-[44px] font-bold leading-none tracking-[-0.04em] text-brand-700">
+                <span className="text-[26px] font-bold leading-none tracking-[-0.02em] text-brand-700">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 text-[20px] font-semibold text-navy">{v.title}</h3>
+                <h3 className="mt-4 text-[18px] font-semibold text-navy">{v.title}</h3>
                 <p className={`mt-2 ${bodyClass}`}>{v.text}</p>
               </li>
             ))}
@@ -198,7 +198,7 @@ export default function AboutPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               Real deals, <Accent>no chasing.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[560px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[560px] ${bodyClass} md:text-[16px]`}>
               Rather than chasing clients, you receive real, ready property transactions through a clean,
               professional platform. You can focus on what you do best: protecting people and closing deals.
             </p>
@@ -219,7 +219,7 @@ export default function AboutPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               Property that <Accent>empowers people.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[480px] ${bodyClass} md:text-[16px]`}>
               Propzuri is not just about selling houses. We are building the infrastructure for trust-based property
               ownership in Africa and beyond. Our vision is a future where:
             </p>
@@ -236,12 +236,12 @@ export default function AboutPage() {
 
       {/* Call to action */}
       <section className={section}>
-        <div className={`${container} py-16 text-center md:py-24`}>
+        <div className={`${container} py-10 text-center md:py-14`}>
           <Eyebrow>Free to list</Eyebrow>
           <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
             Ready to <Accent>take control?</Accent>
           </h2>
-          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[16px]`}>
             If you believe property ownership should be simpler, safer and fairer, you belong here.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

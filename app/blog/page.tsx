@@ -120,7 +120,7 @@ export default async function BlogPage({
                               {category.name}
                             </p>
                           )}
-                          <h2 className="mt-2 text-[22px] font-semibold leading-snug tracking-[-0.015em] text-navy underline-offset-4 group-hover:underline md:text-[26px]">
+                          <h2 className="mt-2 text-[19px] font-semibold leading-snug tracking-[-0.015em] text-navy underline-offset-4 group-hover:underline md:text-[22px]">
                             {post.title}
                           </h2>
                           {post.excerpt && <p className={`mt-3 line-clamp-2 ${bodyClass}`}>{post.excerpt}</p>}

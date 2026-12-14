@@ -17,7 +17,7 @@ export function ContactForm() {
   if (state?.ok) {
     return (
       <div role="status" className="py-6">
-        <p className="text-[20px] font-semibold text-navy">Thank you. Your message is on its way.</p>
+        <p className="text-[18px] font-semibold text-navy">Thank you. Your message is on its way.</p>
         <p className="mt-2 text-[16px] leading-relaxed text-graphite">We&apos;ll reply to the email address you gave us.</p>
       </div>
     )

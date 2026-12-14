@@ -7,9 +7,9 @@ import { container } from '@/components/site/brand'
 
 /** Typography for the text column. Styles plain h2/h3/p/ul/ol/table/strong/a inside it. */
 export const legalProse = [
-  'text-[16px] leading-[1.75] text-graphite md:text-[17px]',
-  '[&_h2]:text-[24px] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.02em] [&_h2]:text-navy md:[&_h2]:text-[28px]',
-  '[&_h3]:mt-8 [&_h3]:text-[18px] [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-navy md:[&_h3]:text-[19px]',
+  'text-[16px] leading-[1.75] text-graphite md:text-[16px]',
+  '[&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.02em] [&_h2]:text-navy md:[&_h2]:text-[22px]',
+  '[&_h3]:mt-8 [&_h3]:text-[16px] [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-navy md:[&_h3]:text-[17px]',
   '[&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5',
   '[&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-navy',
   '[&_a]:font-semibold [&_a]:text-navy [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-brand-700',

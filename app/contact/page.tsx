@@ -40,7 +40,7 @@ export default function ContactPage() {
             <h2 className={`mt-4 ${h2Class}`}>
               Send us <Accent>a message.</Accent>
             </h2>
-            <p className={`mt-5 max-w-[440px] ${bodyClass} md:text-[17px]`}>
+            <p className={`mt-5 max-w-[440px] ${bodyClass} md:text-[16px]`}>
               Fill out the form and we&apos;ll get back to you as soon as possible. Or write to us directly.
             </p>
             <dl className="mt-8 max-w-[440px] border-t-2 border-navy">
@@ -49,7 +49,7 @@ export default function ContactPage() {
                 <dd className="mt-1">
                   <a
                     href="mailto:info@propzuri.com"
-                    className="inline-flex min-h-[44px] items-center text-[20px] font-semibold text-brand-700 underline-offset-4 hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-[18px] font-semibold text-brand-700 underline-offset-4 hover:underline"
                   >
                     info@propzuri.com
                   </a>
@@ -66,12 +66,12 @@ export default function ContactPage() {
 
       {/* Quick answers */}
       <section className={section}>
-        <div className={`${container} py-16 text-center md:py-24`}>
+        <div className={`${container} py-10 text-center md:py-14`}>
           <Eyebrow>Good to know</Eyebrow>
           <h2 className={`mx-auto mt-4 max-w-[760px] ${h2Class}`}>
             Looking for <Accent>quick answers?</Accent>
           </h2>
-          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[17px]`}>
+          <p className={`mx-auto mt-5 max-w-[520px] ${bodyClass} md:text-[16px]`}>
             Check our frequently asked questions for instant help.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

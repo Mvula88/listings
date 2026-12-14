@@ -36,16 +36,16 @@ export const container = 'mx-auto max-w-[1200px] px-4 md:px-6 lg:px-10'
 
 /** Section rhythm: hairline on top, generous space. */
 export const section = 'border-t border-hairline'
-export const sectionInner = `${container} py-14 md:py-20`
+export const sectionInner = `${container} py-10 md:py-14`
 
 /** Headings */
-export const h1Class = 'text-[40px] font-bold leading-[1.05] tracking-[-0.035em] text-navy md:text-[56px]'
-export const h2Class = 'text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-navy md:text-[44px]'
-export const h3Class = 'text-[20px] font-semibold tracking-[-0.01em] text-navy'
+export const h1Class = 'text-[26px] font-extrabold leading-[1.15] tracking-[-0.015em] text-navy md:text-[32px]'
+export const h2Class = 'text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-navy md:text-[26px]'
+export const h3Class = 'text-[17px] font-semibold tracking-[-0.01em] text-navy'
 
 /** Body text */
-export const leadClass = 'text-[18px] leading-relaxed text-graphite md:text-[19px]'
-export const bodyClass = 'text-[16px] leading-relaxed text-graphite'
+export const leadClass = 'text-[15px] leading-relaxed text-graphite md:text-[16px]'
+export const bodyClass = 'text-[15px] leading-relaxed text-graphite'
 
 /** Buttons */
 export const primaryButton =
