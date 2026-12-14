@@ -69,6 +69,9 @@ export default function RegisterPage() {
 
     if (data) {
       setCountries(data)
+      // Start on Namibia unless a country was already picked
+      const namibia = (data as { id: string; code: string }[]).find((c) => c.code === 'NA')
+      if (namibia) setFormData((f) => (f.country ? f : { ...f, country: namibia.id }))
     }
     }
     fetchCountries()

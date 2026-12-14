@@ -37,8 +37,8 @@ export const NOTIFICATION_TYPES: Record<string, { category: EmailCategory; butto
   property_rejected: { category: 'always', button: 'Update your listing', link: (d) => (d.property_id ? `/properties/${d.property_id}/edit` : '/properties') },
   property_flagged: { category: 'always', button: 'View your listings', link: () => '/properties' },
   featured_expired: { category: 'always', button: 'View your listings', link: () => '/properties' },
-  fee_remittance_reminder: { category: 'always', button: 'View fees', link: () => '/lawyer-deals/remit-fees' },
-  remittance_overdue: { category: 'always', button: 'View fees', link: () => '/lawyer-deals/remit-fees' },
+  fee_remittance_reminder: { category: 'always', button: 'View deals', link: () => '/lawyer-deals' },
+  remittance_overdue: { category: 'always', button: 'View deals', link: () => '/lawyer-deals' },
   ownership_check: { category: 'always', button: 'Open your listing', link: (d) => (d.property_id ? `/properties/${d.property_id}/ownership` : '/properties') },
   system: { category: 'always', button: 'Open Propzuri', link: () => '/dashboard' },
 }

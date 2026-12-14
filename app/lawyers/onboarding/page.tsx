@@ -4,7 +4,6 @@ import { publicErrorMessage } from '@/lib/errors/public-error'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { useFreeLaunch } from '@/lib/hooks/use-free-launch'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -44,7 +43,7 @@ const stepTitles = [
   { short: 'Basics', title: 'Basic Information' },
   { short: 'Pricing', title: 'Pricing Structure' },
   { short: 'Profile', title: 'Professional Details' },
-  { short: 'Terms', title: 'Payment & Terms' },
+  { short: 'Terms', title: 'Terms' },
 ]
 
 /** A bordered option (checkbox or radio) that turns green when chosen. */
@@ -61,7 +60,6 @@ interface UploadedFile {
 
 export default function LawyerOnboardingPage() {
   const [step, setStep] = useState(1)
-  const freeLaunch = useFreeLaunch()
   const [loading, setLoading] = useState(false)
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -137,6 +135,17 @@ export default function LawyerOnboardingPage() {
   const [documents, setDocuments] = useState<{ [key: string]: UploadedFile | null }>({})
 
   const totalSteps = 4
+
+  // Namibia is the default country unless a real one was already chosen
+  useEffect(() => {
+    if (!draftLoaded || countries.length === 0) return
+    if (countries.some((c) => c.id === formData.country)) return
+    const namibia = countries.find((c) => c.code === 'NA')
+    if (!namibia) return
+    setFormData((f) => ({ ...f, country: namibia.id }))
+    fetchDocumentRequirements(namibia.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftLoaded, countries])
 
   // Fetch document requirements when country changes
   const fetchDocumentRequirements = useCallback(async (countryId: string) => {
@@ -478,64 +487,7 @@ export default function LawyerOnboardingPage() {
       case 4:
         return (
           <div className="space-y-6">
-            <div className="space-y-3">
-              <p className={authLabel}>Commission Payment Method</p>
-              <p className="text-[15px] leading-relaxed text-graphite">
-                Propzuri pays you a 10% commission on every platform fee collected. Choose how you&apos;d like to receive your commission:
-              </p>
-              {freeLaunch && (
-                <p className="rounded-[10px] border border-brand-200 bg-brand-50 px-4 py-3 text-[14px] leading-relaxed text-brand-900">
-                  Propzuri currently charges no platform fee, so there is nothing to collect or remit and no
-                  commission yet. You still get client leads for free. Commission starts once fees are introduced,
-                  which we will announce in advance.
-                </p>
-              )}
-              <div className="rounded-[10px] bg-[#faf9f6] px-5 py-4">
-                <p className="text-[14px] font-semibold text-navy">How It Works:</p>
-                <ul className="mt-2 text-[14px] leading-relaxed text-graphite">
-                  <li className="border-t border-[#e6e3dd] py-2">You collect the full platform fee from the seller at closing</li>
-                  <li className="border-t border-[#e6e3dd] py-2">You keep 10% as your commission (e.g., {currencySymbol}750 from {currencySymbol}7,500 fee)</li>
-                  <li className="border-t border-[#e6e3dd] pt-2">You remit the remaining 90% to Propzuri within 30 days</li>
-                </ul>
-              </div>
-              <div className="space-y-2 pt-1">
-                <label className={`${optionClass(formData.paymentMethod === 'deduct')} p-4`}>
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="deduct"
-                    checked={formData.paymentMethod === 'deduct'}
-                    onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                    className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
-                  />
-                  <div>
-                    <p className="text-[15px] font-semibold text-navy">Deduct from Remittance (Recommended)</p>
-                    <p className="mt-0.5 text-[14px] leading-relaxed text-graphite">
-                      Keep your 10% commission and remit only the net 90% to Propzuri
-                    </p>
-                  </div>
-                </label>
-
-                <label className={`${optionClass(formData.paymentMethod === 'invoice')} p-4`}>
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="invoice"
-                    checked={formData.paymentMethod === 'invoice'}
-                    onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                    className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
-                  />
-                  <div>
-                    <p className="text-[15px] font-semibold text-navy">Monthly Commission Invoice</p>
-                    <p className="mt-0.5 text-[14px] leading-relaxed text-graphite">
-                      Remit full amount, receive monthly invoice for accumulated commission
-                    </p>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 border-t border-hairline pt-6">
+            <div className="flex items-start gap-3">
               <Checkbox
                 id="terms"
                 className={authCheckbox}
@@ -543,7 +495,7 @@ export default function LawyerOnboardingPage() {
                 onCheckedChange={(checked) => setFormData({...formData, agreedToTerms: checked as boolean})}
               />
               <Label htmlFor="terms" className="cursor-pointer text-[15px] font-normal leading-relaxed text-charcoal">
-                I agree to Propzuri&apos;s terms of service for conveyancers, including earning a 10% commission on platform fees and remitting the net 90% within 30 days of closing
+                I agree to Propzuri&apos;s terms of service for conveyancers
               </Label>
             </div>
 

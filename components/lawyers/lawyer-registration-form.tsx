@@ -3,7 +3,7 @@
 import { resendConfirmation } from '@/lib/auth/auth-toasts'
 import { publicErrorMessage } from '@/lib/errors/public-error'
 import { toast } from 'sonner'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -32,6 +32,7 @@ import {
   authTextarea,
 } from '@/components/auth/auth-shell'
 import { createClient } from '@/lib/supabase/client'
+import { getActiveCountriesForOnboarding } from '@/lib/actions/lawyer-onboarding'
 
 const lawyerSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
@@ -68,7 +69,18 @@ export function LawyerRegistrationForm() {
   })
 
   const agreeToTerms = watch('agreeToTerms')
+  const countryId = watch('countryId')
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const [countries, setCountries] = useState<{ id: string; name: string; code: string }[]>([])
+
+  // Load the real countries and start on Namibia
+  useEffect(() => {
+    getActiveCountriesForOnboarding().then(({ countries: data }) => {
+      setCountries(data)
+      const namibia = data.find((c) => c.code === 'NA')
+      if (namibia) setValue('countryId', namibia.id, { shouldValidate: false })
+    })
+  }, [setValue])
 
   async function onSubmit(data: LawyerFormData) {
     setLoading(true)
@@ -294,13 +306,14 @@ export function LawyerRegistrationForm() {
 
         <div className="space-y-2">
           <Label htmlFor="countryId" className={authLabel}>Country *</Label>
-          <Select onValueChange={(value) => setValue('countryId', value)}>
+          <Select value={countryId || ''} onValueChange={(value) => setValue('countryId', value, { shouldValidate: true })}>
             <SelectTrigger id="countryId" className={authSelectTrigger}>
               <SelectValue placeholder="Select country" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1">South Africa</SelectItem>
-              <SelectItem value="2">Namibia</SelectItem>
+              {countries.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           {errors.countryId && (

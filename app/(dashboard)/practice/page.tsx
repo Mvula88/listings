@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation'
 import {
   Briefcase,
   Star,
-  DollarSign,
   Award,
   MapPin,
   Phone,
@@ -48,7 +47,7 @@ export default async function PracticePage() {
   // Get all transactions stats
   const { data: transactions } = await supabase
     .from('transactions')
-    .select('id, status, platform_fee_amount, lawyer_commission_amount, fee_collected, fee_remitted, created_at')
+    .select('id, status, created_at')
     .or(`buyer_lawyer_id.eq.${lawyer.id},seller_lawyer_id.eq.${lawyer.id}`)
 
   // Get reviews for this lawyer
@@ -62,10 +61,6 @@ export default async function PracticePage() {
   const totalTransactions = transactions?.length || 0
   const completedTransactions = transactions?.filter((t: any) => t.status === 'completed').length || 0
   const activeTransactions = transactions?.filter((t: any) => t.status === 'in_progress' || t.status === 'pending').length || 0
-
-  const totalEarnings = transactions
-    ?.filter((t: any) => t.fee_collected)
-    .reduce((sum: number, t: any) => sum + (parseFloat(String(t.lawyer_commission_amount)) || 0), 0) || 0
 
   const avgRating = reviews?.length
     ? reviews.reduce((sum: number, r: any) => sum + r.rating, 0) / reviews.length
@@ -82,13 +77,6 @@ export default async function PracticePage() {
       icon: CheckCircle,
     },
     { label: 'Active deals', value: String(activeTransactions), note: 'In progress', icon: Clock },
-    {
-      label: 'Commission earned',
-      value: `R${totalEarnings.toLocaleString()}`,
-      // New deals carry no platform fee during the launch, so there is no commission on them yet
-      note: totalEarnings > 0 ? '10% of platform fees collected' : 'No commission during our launch',
-      icon: DollarSign,
-    },
   ]
 
   const details = [
@@ -189,7 +177,7 @@ export default async function PracticePage() {
       </section>
 
       {/* Numbers */}
-      <section aria-label="Your deals" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <section aria-label="Your deals" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
         {stats.map(({ label, value, note, icon: Icon }) => (
           <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
             <div className="flex items-center justify-between gap-2">

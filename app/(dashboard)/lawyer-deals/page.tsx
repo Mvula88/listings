@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { formatPrice } from '@/lib/utils/format'
-import { CheckCircle, Clock, DollarSign, FileText } from 'lucide-react'
+import { CheckCircle, Clock } from 'lucide-react'
 import Link from 'next/link'
 
 export default async function LawyerDealsPage() {
@@ -79,29 +79,6 @@ export default async function LawyerDealsPage() {
   // Separate active and closed deals
   const activeDeals = transactions?.filter((t: any) => t.status === 'in_progress' || t.status === 'pending') || []
   const closedDeals = transactions?.filter((t: any) => t.status === 'completed') || []
-  const pendingFeeRemittance = closedDeals.filter((t: any) => t.fee_collected && !t.fee_remitted) || []
-
-  // Calculate totals
-  const totalPlatformFeesCollected = closedDeals
-    .filter((t: any) => t.fee_collected)
-    .reduce((sum: number, t: any) => sum + (parseFloat(String(t.platform_fee_amount)) || 0), 0)
-
-  const totalCommissionEarned = closedDeals
-    .filter((t: any) => t.fee_collected)
-    .reduce((sum: number, t: any) => sum + (parseFloat(String(t.lawyer_commission_amount)) || 0), 0)
-
-  const totalFeesRemitted = closedDeals
-    .filter((t: any) => t.fee_remitted)
-    .reduce((sum: number, t: any) => sum + (parseFloat(String(t.platform_fee_amount)) - parseFloat(String(t.lawyer_commission_amount || 0))), 0)
-
-  const netAmountDue = totalPlatformFeesCollected - totalCommissionEarned
-  const outstandingBalance = netAmountDue - totalFeesRemitted
-
-  // Deals started during the free launch carry no platform fee
-  const feeText = (amount: unknown) => {
-    const n = parseFloat(String(amount || 0)) || 0
-    return n > 0 ? `R${n.toLocaleString()}` : 'Free (launch offer)'
-  }
   const statusText = (status: string) => {
     const s = (status || '').replace(/_/g, ' ')
     return s.charAt(0).toUpperCase() + s.slice(1)
@@ -110,24 +87,6 @@ export default async function LawyerDealsPage() {
   const stats = [
     { label: 'Active deals', value: String(activeDeals.length), note: 'In progress', icon: Clock },
     { label: 'Closed deals', value: String(closedDeals.length), note: 'Completed', icon: CheckCircle },
-    {
-      label: 'Fees collected',
-      value: `R${totalPlatformFeesCollected.toLocaleString()}`,
-      note: totalPlatformFeesCollected > 0 ? 'Platform fees collected' : 'No fees during our launch',
-      icon: DollarSign,
-    },
-    {
-      label: 'Your commission',
-      value: `R${totalCommissionEarned.toLocaleString()}`,
-      note: totalCommissionEarned > 0 ? 'Your 10%, you keep this' : 'No commission during launch',
-      icon: DollarSign,
-    },
-    {
-      label: 'To send to Propzuri',
-      value: `R${outstandingBalance.toLocaleString()}`,
-      note: pendingFeeRemittance.length > 0 ? `${pendingFeeRemittance.length} deals waiting (90%)` : 'Nothing owed',
-      icon: FileText,
-    },
   ]
 
   const sectionTitle = 'mb-3 text-[20px] font-bold text-charcoal md:text-[22px]'
@@ -138,11 +97,11 @@ export default async function LawyerDealsPage() {
     <div className="space-y-8">
       <header>
         <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Your deals</h1>
-        <p className="mt-1 text-[15px] text-graphite">Deals you are handling, closed deals and platform fees.</p>
+        <p className="mt-1 text-[15px] text-graphite">Deals you are handling and deals you have closed.</p>
       </header>
 
       {/* Numbers */}
-      <section aria-label="Deal numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
+      <section aria-label="Deal numbers" className="grid grid-cols-2 gap-3 md:gap-4">
         {stats.map(({ label, value, note, icon: Icon }) => (
           <div key={label} className="rounded-[14px] border border-hairline bg-white p-4">
             <div className="flex items-center justify-between gap-2">
@@ -156,24 +115,6 @@ export default async function LawyerDealsPage() {
           </div>
         ))}
       </section>
-
-      {/* Fees to send */}
-      {pendingFeeRemittance.length > 0 && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-amber-200 bg-amber-50 p-5">
-          <div>
-            <p className="text-[15px] font-semibold text-amber-900">Platform fees to send</p>
-            <p className="mt-0.5 text-[14px] text-amber-900">
-              {pendingFeeRemittance.length} closed {pendingFeeRemittance.length === 1 ? 'deal has' : 'deals have'} fees to send to Propzuri.
-            </p>
-          </div>
-          <Link
-            href="/lawyer-deals/remit-fees"
-            className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
-          >
-            Submit remittance
-          </Link>
-        </section>
-      )}
 
       {/* Active deals */}
       <section aria-labelledby="active-deals">
@@ -199,10 +140,6 @@ export default async function LawyerDealsPage() {
                         <dd className="font-medium text-charcoal">
                           {formatPrice(transaction.property?.price, transaction.property?.country?.currency)}
                         </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[13px] text-graphite">Platform fee</dt>
-                        <dd className="font-medium text-charcoal">{feeText(transaction.platform_fee_amount)}</dd>
                       </div>
                       <div>
                         <dt className="text-[13px] text-graphite">Buyer</dt>
@@ -239,14 +176,8 @@ export default async function LawyerDealsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-[15px] font-semibold text-charcoal">{transaction.property?.title}</h3>
                   <span className={`${pill} bg-mint text-brand-700`}>Completed</span>
-                  {transaction.fee_collected && <span className={`${pill} bg-[#f4f4f4] text-charcoal`}>Fee collected</span>}
-                  {transaction.fee_remitted && <span className={`${pill} bg-[#f4f4f4] text-charcoal`}>Fee sent</span>}
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px] sm:grid-cols-3">
-                  <div>
-                    <dt className="text-[13px] text-graphite">Platform fee</dt>
-                    <dd className="font-medium text-charcoal">{feeText(transaction.platform_fee_amount)}</dd>
-                  </div>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
                   <div>
                     <dt className="text-[13px] text-graphite">Closed</dt>
                     <dd className="font-medium text-charcoal">
