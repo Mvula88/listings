@@ -90,7 +90,7 @@ export function CountryPicker() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex min-h-[44px] items-center gap-1 rounded-full px-2 text-[14px] font-medium text-charcoal hover:bg-[#f4f4f4] md:px-3"
+          className="flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-[14px] font-medium text-charcoal hover:bg-[#f4f4f4] md:px-3"
           aria-label={`Showing properties in ${label}. Change country`}
         >
           <MapPin className="h-4 w-4 text-brand-600" aria-hidden />
