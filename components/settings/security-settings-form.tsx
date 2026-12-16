@@ -64,8 +64,8 @@ export function SecuritySettingsForm() {
   }
 
   return (
-    <Card className="rounded-[14px] border-hairline shadow-none">
-      <CardHeader>
+    <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+      <CardHeader className="max-sm:px-0 max-sm:pb-4">
         <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
           <Shield className="h-5 w-5 text-brand-600" />
           Security
@@ -74,7 +74,7 @@ export function SecuritySettingsForm() {
           Manage your account security
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 max-sm:px-0">
         <div className="flex items-center justify-between">
           <div>
             <p className="font-medium text-charcoal">Password</p>

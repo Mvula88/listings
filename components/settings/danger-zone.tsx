@@ -49,8 +49,8 @@ export function DangerZone() {
   }
 
   return (
-    <Card className="rounded-[14px] border-red-200 shadow-none">
-      <CardHeader>
+    <Card className="rounded-[14px] border-red-200 shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+      <CardHeader className="max-sm:px-0 max-sm:pb-4">
         <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-red-600">
           <AlertTriangle className="h-5 w-5" />
           Danger Zone
@@ -59,7 +59,7 @@ export function DangerZone() {
           Irreversible actions
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="max-sm:px-0">
         <div className="flex items-center justify-between">
           <div>
             <p className="font-medium text-charcoal">Delete Account</p>

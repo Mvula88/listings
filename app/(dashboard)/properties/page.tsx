@@ -8,6 +8,7 @@ import { FeaturePropertyButton } from '@/components/properties/feature-property-
 import { isFreeLaunch } from '@/lib/settings'
 import { DeletePropertyButton } from '@/components/properties/delete-property-button'
 import { cn } from '@/lib/utils/cn'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 const primaryButton =
   'inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700'
@@ -199,15 +200,7 @@ export default async function ManagePropertiesPage() {
       </header>
 
       {/* Numbers */}
-      <section aria-label="Your listings in numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-[14px] border border-hairline bg-white p-4">
-            <p className="text-[14px] font-medium text-charcoal">{s.label}</p>
-            <p className="mt-2 text-[26px] font-bold leading-none text-charcoal tabular-nums">{s.value}</p>
-            <p className="mt-1.5 text-[13px] text-graphite">{s.note}</p>
-          </div>
-        ))}
-      </section>
+      <StatStrip label="Your listings in numbers" stats={stats} />
 
       {/* Not approved: shown first as they need action */}
       {rejectedProperties.length > 0 && (

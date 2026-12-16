@@ -27,7 +27,7 @@ const roleConfig: Record<UserRole, { label: string; icon: typeof User; color: st
   lawyer: { label: 'Lawyer', icon: Scale, color: 'bg-purple-100 text-purple-700' },
 }
 
-export function RoleSwitcher({ roles, activeRole }: RoleSwitcherProps) {
+export function RoleSwitcher({ roles, activeRole, compact = false }: RoleSwitcherProps & { compact?: boolean }) {
   const [loading, setLoading] = useState(false)
   const [addingRole, setAddingRole] = useState<UserRole | null>(null)
   const router = useRouter()
@@ -81,9 +81,18 @@ export function RoleSwitcher({ roles, activeRole }: RoleSwitcherProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="h-10 w-full justify-between rounded-[10px] border-hairline text-[14px] font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]" disabled={loading}>
+        <Button
+          variant="outline"
+          className={
+            compact
+              ? 'h-8 shrink-0 gap-1.5 rounded-full border-hairline px-3 text-[13px] font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]'
+              : 'h-10 w-full justify-between rounded-[10px] border-hairline text-[14px] font-medium text-charcoal shadow-none hover:bg-[#f4f4f4]'
+          }
+          disabled={loading}
+          aria-label={`Viewing as ${roleConfig[currentRole]?.label || 'User'}. Switch role`}
+        >
           <div className="flex items-center gap-2">
-            <CurrentIcon className="h-4 w-4" />
+            <CurrentIcon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
             <span>{roleConfig[currentRole]?.label || 'User'}</span>
           </div>
           {loading ? (

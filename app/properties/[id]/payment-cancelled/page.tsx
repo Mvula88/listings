@@ -47,9 +47,9 @@ export default async function PaymentCancelledPage({
               </p>
             </div>
 
-            <div className="rounded-lg border border-hairline bg-[#faf9f6] p-4">
-              <h4 className="mb-2 font-semibold text-navy">Want to feature your property?</h4>
-              <p className="text-sm text-graphite">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-semibold text-blue-900 mb-2">Want to feature your property?</h4>
+              <p className="text-sm text-blue-800">
                 Featured properties get 3-10x more views and sell 50% faster.
                 You can feature your property anytime from your dashboard.
               </p>

@@ -243,12 +243,13 @@ export default async function DashboardPage() {
         <h2 id="quick-links" className="mb-3 text-[20px] font-bold text-charcoal md:text-[22px]">
           Quick links
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Phones: one list with dividers. Wider screens: a grid of link boxes */}
+        <ul className="divide-y divide-hairline overflow-hidden rounded-[12px] border border-hairline bg-white sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent lg:grid-cols-3">
           {actions.map(({ href, label: text }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-[48px] items-center gap-3 rounded-[10px] border border-hairline bg-white px-4 py-2.5 text-[15px] font-medium text-charcoal transition-colors hover:bg-[#fafafa]"
+                className="flex min-h-[48px] items-center gap-3 bg-white px-4 py-2.5 text-[15px] font-medium text-charcoal transition-colors hover:bg-[#fafafa] sm:rounded-[10px] sm:border sm:border-hairline"
               >
                 <span className="flex-1">{text}</span>
                 <ChevronRight className="h-4 w-4 text-graphite" aria-hidden />

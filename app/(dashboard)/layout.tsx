@@ -93,11 +93,11 @@ export default async function DashboardLayout({
       </header>
 
       {/* Phones and small tablets: role switcher and menu tabs under the top bar */}
-      <div className="border-b border-hairline md:hidden">
-        <div className="px-4 pt-3">
-          <RoleSwitcher roles={roles} activeRole={activeRole} />
+      <div className="flex items-center gap-1 border-b border-hairline pl-4 md:hidden">
+        <RoleSwitcher roles={roles} activeRole={activeRole} compact />
+        <div className="min-w-0 flex-1">
+          <DashboardNav userType={profile?.user_type} variant="tabs" />
         </div>
-        <DashboardNav userType={profile?.user_type} variant="tabs" />
       </div>
 
       <div className="flex flex-1 md:overflow-hidden">

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils/cn'
 import { createClient } from '@/lib/supabase/client'
@@ -192,11 +192,30 @@ export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: str
     return item.userTypes.includes(effectiveUserType)
   })
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  // The most specific matching item is the active one, so /properties/new lights up
+  // "List Property" and not "My Properties"
+  const matches = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  const activeHref = filteredItems
+    .map((item) => item.href)
+    .filter(matches)
+    .sort((a, b) => b.length - a.length)[0]
+  const isActive = (href: string) => href === activeHref
+
+  // Phones: keep the current tab in view in the sideways-scrolling row
+  const tabsRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (variant !== 'tabs') return
+    const el = tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    el?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [pathname, variant])
 
   if (variant === 'tabs') {
     return (
-      <nav aria-label="Dashboard" className="no-scrollbar flex gap-5 overflow-x-auto px-4">
+      <nav
+        ref={tabsRef}
+        aria-label="Dashboard"
+        className="no-scrollbar flex gap-5 overflow-x-auto pl-3 pr-8 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]"
+      >
         {filteredItems.map((item) => {
           const active = isActive(item.href)
           return (

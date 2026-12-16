@@ -78,8 +78,8 @@ export function LawyerPracticeSettings({ lawyer }: LawyerPracticeSettingsProps) 
   }
 
   return (
-    <Card className="rounded-[14px] border-hairline shadow-none">
-      <CardHeader>
+    <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+      <CardHeader className="max-sm:px-0 max-sm:pb-4">
         <CardTitle className="flex items-center gap-2.5 text-[18px] font-bold text-charcoal">
           <Briefcase className="h-5 w-5 text-brand-600" />
           Practice Settings
@@ -88,7 +88,7 @@ export function LawyerPracticeSettings({ lawyer }: LawyerPracticeSettingsProps) 
           Update your legal practice information
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="max-sm:px-0">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">

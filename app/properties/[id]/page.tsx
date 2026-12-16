@@ -239,7 +239,7 @@ export default async function PropertyDetailPage({
       </div>
 
       {isPreview && (
-        <div className="border-b border-hairline bg-[#faf9f6]">
+        <div className="border-b border-amber-200 bg-amber-50">
           <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 md:px-6 lg:px-10">
             <p className="text-[14px] leading-relaxed text-charcoal">
               <span className="font-semibold">Preview: not live yet.</span>{' '}

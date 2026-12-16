@@ -128,15 +128,15 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic Information */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <Home className="h-5 w-5 text-primary" />
               Basic Information
             </CardTitle>
             <CardDescription className="text-[14px] text-graphite">Update your property details</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div>
               <Label htmlFor="title">Property Title *</Label>
               <Input
@@ -205,15 +205,15 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
 
       {/* Location */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <MapPin className="h-5 w-5 text-primary" />
               Location
             </CardTitle>
             <CardDescription className="text-[14px] text-graphite">Where is your property located?</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div>
               <Label htmlFor="country_id">Country *</Label>
               <Select name="country_id" defaultValue={property.country_id} required disabled={isLoading}>
@@ -275,12 +275,12 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
 
       {/* Property Details */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="text-[17px] font-semibold text-charcoal">Property Details</CardTitle>
             <CardDescription className="text-[14px] text-graphite">Specifications and features</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div className="grid md:grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="bedrooms">Bedrooms</Label>
@@ -332,8 +332,8 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
       {/* Existing Images */}
       {existingImages.length > 0 && (
         <div>
-          <Card className="rounded-[14px] border-hairline shadow-none">
-            <CardHeader>
+          <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+            <CardHeader className="max-sm:px-0 max-sm:pb-4">
               <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
                 <ImageIcon className="h-5 w-5 text-primary" />
                 Current Images
@@ -342,7 +342,7 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
                 Click the X to remove an image
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="max-sm:px-0">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {existingImages.map((image, index) => (
                   <div key={image.id} className="relative group">
@@ -377,8 +377,8 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
 
       {/* Add New Images */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <ImageIcon className="h-5 w-5 text-primary" />
               Add New Images
@@ -387,7 +387,7 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
               Upload additional photos for your property
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-0">
             <ImageUpload
               maxImages={15 - existingImages.length}
               onImagesChange={setNewImages}

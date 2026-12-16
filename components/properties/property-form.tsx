@@ -101,15 +101,15 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic Information */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <Home className="h-5 w-5 text-primary" />
               Basic Information
             </CardTitle>
             <CardDescription className="text-[14px] text-graphite">Tell us about your property</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div>
               <Label htmlFor="title">Property Title *</Label>
               <Input
@@ -175,15 +175,15 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
 
       {/* Location */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <MapPin className="h-5 w-5 text-primary" />
               Location
             </CardTitle>
             <CardDescription className="text-[14px] text-graphite">Where is your property located?</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div>
               <Label htmlFor="country_id">Country *</Label>
               <Select name="country_id" required disabled={isLoading}>
@@ -256,12 +256,12 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
 
       {/* Property Details */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="text-[17px] font-semibold text-charcoal">Property Details</CardTitle>
             <CardDescription className="text-[14px] text-graphite">Specifications and features</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 max-sm:px-0">
             <div className="grid md:grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="bedrooms">Bedrooms</Label>
@@ -309,8 +309,8 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
 
       {/* Images */}
       <div>
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <ImageIcon className="h-5 w-5 text-primary" />
               Property Images
@@ -319,7 +319,7 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
               Upload high-quality photos to attract more buyers
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-0">
             <ImageUpload
               maxImages={15}
               onImagesChange={setImages}
@@ -330,8 +330,8 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
 
       {/* Proof of ownership */}
       <div id="proof-of-ownership" className="scroll-mt-24">
-        <Card className="rounded-[14px] border-hairline shadow-none">
-          <CardHeader>
+        <Card className="rounded-[14px] border-hairline shadow-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent">
+          <CardHeader className="max-sm:px-0 max-sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-charcoal">
               <ShieldCheck className="h-5 w-5 text-primary" />
               Proof of ownership
@@ -340,7 +340,7 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
               Required for every listing. It keeps Propzuri free of scams.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-0">
             <OwnershipFields value={ownership} onChange={setOwnership} disabled={isLoading} />
           </CardContent>
         </Card>
