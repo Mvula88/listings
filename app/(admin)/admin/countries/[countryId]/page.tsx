@@ -46,7 +46,7 @@ export default async function CountryDetailPage({ params }: Props) {
           <div className="flex items-center gap-3">
             <span className="text-4xl">{country.flag_emoji || '🏳️'}</span>
             <div>
-              <h1 className="text-3xl font-bold flex items-center gap-2">
+              <h1 className="text-[24px] font-bold md:text-3xl flex items-center gap-2">
                 {country.name}
                 <Badge variant="outline" className="font-mono text-lg">
                   {country.code}
@@ -72,7 +72,7 @@ export default async function CountryDetailPage({ params }: Props) {
           <CardTitle>Country Settings</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
               <p className="font-medium flex items-center gap-2 mt-1">

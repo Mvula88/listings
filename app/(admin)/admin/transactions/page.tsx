@@ -21,14 +21,14 @@ async function TransactionsPageContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Transaction Monitoring</h1>
+        <h1 className="text-[24px] font-bold md:text-3xl tracking-tight">Transaction Monitoring</h1>
         <p className="text-muted-foreground mt-1">
           Monitor and manage all property transactions on the platform
         </p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Transactions</CardTitle>

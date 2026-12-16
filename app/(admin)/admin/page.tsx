@@ -120,9 +120,9 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <FadeIn>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-4xl font-bold">Admin Dashboard</h1>
+            <h1 className="text-[26px] font-bold md:text-4xl">Admin Dashboard</h1>
             <p className="text-muted-foreground text-lg mt-1">
               Platform overview and management
             </p>
@@ -297,7 +297,7 @@ export default async function AdminDashboard() {
       </FadeIn>
 
       {/* Key Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <FadeIn delay={0.2}>
           <Card className="hover:shadow-lg transition-all">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -540,7 +540,7 @@ export default async function AdminDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Button variant="outline" className="h-auto py-4" asChild>
                 <Link href="/admin/users">
                   <div className="flex flex-col items-center gap-2">

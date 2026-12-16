@@ -86,7 +86,7 @@ export default function NewUserPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-3xl font-bold">Add New User</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Add New User</h1>
           <p className="text-muted-foreground">Create a new user account</p>
         </div>
       </div>

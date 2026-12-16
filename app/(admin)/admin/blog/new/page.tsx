@@ -76,7 +76,7 @@ export default function NewBlogPostPage() {
           </Button>
         </Link>
         <div className="flex-1">
-          <h1 className="text-3xl font-bold">Create Blog Post</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Create Blog Post</h1>
           <p className="text-muted-foreground">Write a new article for the blog</p>
         </div>
       </div>

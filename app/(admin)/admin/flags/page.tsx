@@ -91,7 +91,7 @@ export default async function AdminFlagsPage({
       {/* Header */}
       <FadeIn>
         <div>
-          <h1 className="text-3xl font-bold">Content Flags</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Content Flags</h1>
           <p className="text-muted-foreground mt-1">
             Review and resolve reported content
           </p>

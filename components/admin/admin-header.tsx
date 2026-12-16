@@ -40,17 +40,20 @@ export function AdminHeader({ admin }: AdminHeaderProps) {
   const unreadCount = notifications.filter((n) => !n.is_read).length
 
   return (
-    <header className="h-16 border-b bg-card flex items-center justify-between px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-card px-4 md:h-16 md:px-6">
       {/* Left side - breadcrumbs or title could go here */}
-      <div>
-        <h2 className="text-lg font-semibold">Admin Dashboard</h2>
-        <p className="text-sm text-muted-foreground">
+      <div className="min-w-0">
+        <h2 className="truncate text-[16px] font-semibold md:text-lg">
+          <span className="md:hidden">Admin</span>
+          <span className="hidden md:inline">Admin Dashboard</span>
+        </h2>
+        <p className="hidden text-sm text-muted-foreground md:block">
           Manage your platform from one place
         </p>
       </div>
 
       {/* Right side - actions */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1 md:gap-2">
         {/* Refresh Button */}
         <Button
           variant="ghost"
@@ -66,9 +69,9 @@ export function AdminHeader({ admin }: AdminHeaderProps) {
 
         {/* View Site */}
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/" target="_blank">
-            <ExternalLink className="h-4 w-4 mr-2" />
-            View Site
+          <Link href="/" target="_blank" aria-label="View site">
+            <ExternalLink className="h-4 w-4 md:mr-2" />
+            <span className="hidden md:inline">View Site</span>
           </Link>
         </Button>
 

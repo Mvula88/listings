@@ -143,7 +143,7 @@ export default function EditBlogPostPage() {
           </Button>
         </Link>
         <div className="flex-1">
-          <h1 className="text-3xl font-bold">Edit Blog Post</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Edit Blog Post</h1>
           <p className="text-muted-foreground">Update your article</p>
         </div>
         <Button

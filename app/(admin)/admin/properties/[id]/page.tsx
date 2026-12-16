@@ -110,7 +110,7 @@ export default async function AdminPropertyDetailPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold">{property.title}</h1>
+            <h1 className="text-[24px] font-bold md:text-3xl">{property.title}</h1>
             <p className="text-muted-foreground flex items-center gap-1">
               <MapPin className="h-4 w-4" />
               {[property.address_line1, property.city, property.country?.name].filter(Boolean).join(', ')}

@@ -55,9 +55,9 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Property Management</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Property Management</h1>
           <p className="text-muted-foreground mt-1">
             Review, approve, and manage property listings
           </p>
@@ -71,7 +71,7 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">

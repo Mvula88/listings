@@ -87,7 +87,7 @@ export default async function AdminModeratorDetailPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-[24px] font-bold md:text-3xl">
               {moderator.profile?.full_name || moderator.profile?.email || 'Moderator'}
             </h1>
             <p className="text-muted-foreground">{moderator.profile?.email}</p>

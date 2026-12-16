@@ -90,9 +90,9 @@ export default async function PropertyVerificationPage({ params }: PageProps) {
   return (
     <div className="container max-w-7xl py-8 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Property Verification</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Property Verification</h1>
           <p className="text-muted-foreground">
             Review and verify property listing details
           </p>

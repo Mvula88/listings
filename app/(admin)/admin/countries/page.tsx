@@ -23,9 +23,9 @@ export default async function AdminCountriesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
+          <h1 className="text-[24px] font-bold md:text-3xl flex items-center gap-3">
             <Globe className="h-8 w-8" />
             Country Management
           </h1>

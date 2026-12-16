@@ -29,7 +29,7 @@ async function SettingsPageContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Platform Settings</h1>
+        <h1 className="text-[24px] font-bold md:text-3xl tracking-tight">Platform Settings</h1>
         <p className="text-muted-foreground mt-1">
           Manage platform configuration and feature flags. Changes take effect immediately.
         </p>
@@ -51,7 +51,7 @@ async function SettingsPageContent() {
       )}
 
       {/* Settings Overview Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">General</CardTitle>
@@ -150,7 +150,7 @@ function SettingsPageSkeleton() {
         <Skeleton className="h-5 w-96 mt-1" />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {[...Array(6)].map((_, i) => (
           <Card key={i}>
             <CardHeader className="pb-2">

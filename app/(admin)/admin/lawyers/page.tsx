@@ -188,9 +188,9 @@ export default async function AdminLawyersPage({
     <div className="space-y-6">
       {/* Header */}
       <FadeIn>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold">Lawyer Management</h1>
+            <h1 className="text-[24px] font-bold md:text-3xl">Lawyer Management</h1>
             <p className="text-muted-foreground mt-1">
               Review and verify lawyer registrations
             </p>

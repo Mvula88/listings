@@ -102,7 +102,7 @@ export default function EditCountryPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
+          <h1 className="text-[24px] font-bold md:text-3xl flex items-center gap-3">
             <Globe className="h-8 w-8" />
             Edit Country
           </h1>

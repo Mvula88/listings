@@ -80,7 +80,7 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
             </Button>
           </Link>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold">{user.full_name || 'Unknown User'}</h1>
+            <h1 className="text-[24px] font-bold md:text-3xl">{user.full_name || 'Unknown User'}</h1>
             <p className="text-muted-foreground">{user.email}</p>
           </div>
           <UserActions userId={id} user={user} />

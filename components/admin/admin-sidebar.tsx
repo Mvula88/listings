@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
@@ -103,7 +104,7 @@ const navigation: NavigationItem[] = [
   },
 ]
 
-export function AdminSidebar({ admin }: AdminSidebarProps) {
+function useAdminNav(admin: any) {
   const pathname = usePathname()
 
   const hasPermission = (permission: string | null) => {
@@ -116,8 +117,52 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
     hasPermission(item.permission)
   )
 
+  // A section stays highlighted on its inner pages (e.g. /admin/users/123)
+  const isActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(href + '/')
+
+  return { pathname, filteredNavigation, isActive }
+}
+
+/** Phones: the admin menu as a sideways-scrolling row of tabs under the header. */
+export function AdminNavTabs({ admin }: AdminSidebarProps) {
+  const { pathname, filteredNavigation, isActive } = useAdminNav(admin)
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [pathname])
+
   return (
-    <aside className="w-64 bg-card border-r flex flex-col">
+    <nav
+      ref={ref}
+      aria-label="Admin"
+      className="no-scrollbar flex gap-5 overflow-x-auto border-b bg-card pl-4 pr-8 md:hidden [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]"
+    >
+      {filteredNavigation.map((item) => {
+        const active = isActive(item.href)
+        return (
+          <Link
+            key={item.name}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex min-h-[44px] shrink-0 items-center border-b-2 pb-2 pt-3 text-[14px] font-medium transition-colors',
+              active ? 'border-charcoal text-charcoal' : 'border-transparent text-graphite hover:text-charcoal'
+            )}
+          >
+            {item.name}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+export function AdminSidebar({ admin }: AdminSidebarProps) {
+  const { filteredNavigation, isActive: isActiveHref } = useAdminNav(admin)
+
+  return (
+    <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:flex">
       {/* Logo */}
       <div className="h-16 flex items-center gap-3 px-6 border-b">
         <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
@@ -135,7 +180,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
       <nav className="flex-1 overflow-y-auto p-4 space-y-1">
         {filteredNavigation.map((item) => {
           const Icon = item.icon
-          const isActive = pathname === item.href
+          const isActive = isActiveHref(item.href)
 
           return (
             <Link

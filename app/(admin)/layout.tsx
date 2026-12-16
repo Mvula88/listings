@@ -1,6 +1,6 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { AdminSidebar } from '@/components/admin/admin-sidebar'
+import { AdminNavTabs, AdminSidebar } from '@/components/admin/admin-sidebar'
 import { AdminHeader } from '@/components/admin/admin-header'
 
 export default async function AdminLayout({
@@ -61,10 +61,11 @@ export default async function AdminLayout({
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Header */}
         <AdminHeader admin={adminWithProfile} />
+        <AdminNavTabs admin={adminWithProfile} />
 
-        {/* Content */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="container mx-auto max-w-7xl">
+        {/* Content. On phones, cards get tighter padding so tables and numbers have room */}
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 max-sm:[&_[data-slot=card-content]]:px-4 max-sm:[&_[data-slot=card-content]]:pb-4 max-sm:[&_[data-slot=card-header]]:p-4">
+          <div className="mx-auto w-full max-w-7xl">
             {children}
           </div>
         </main>

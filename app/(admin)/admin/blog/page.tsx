@@ -35,9 +35,9 @@ export default async function AdminBlogPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Blog Management</h1>
+          <h1 className="text-[24px] font-bold md:text-3xl">Blog Management</h1>
           <p className="text-muted-foreground mt-2">
             Create and manage blog posts for SEO and content marketing
           </p>
@@ -51,7 +51,7 @@ export default async function AdminBlogPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
