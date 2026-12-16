@@ -914,36 +914,44 @@ export async function getLawyers(params: {
   }
 }
 
+// Verification fields can only be changed by staff (guard_lawyer_fields), so these run on the
+// server with the service client after checking the caller is an active admin.
+async function notifyLawyer(profileId: string | null, title: string, message: string) {
+  if (!profileId) return
+  try {
+    const { createNotification } = await import('@/lib/notifications/create')
+    await createNotification({ userId: profileId, type: 'system', title, message })
+  } catch (e) {
+    console.error('Lawyer notification failed:', e)
+  }
+}
+
 export async function verifyLawyer(lawyerId: string) {
   await assertActiveAdmin()
   const supabase = await createClient()
-
   const { data: { user: admin } } = await supabase.auth.getUser()
   if (!admin) throw new Error('Not authenticated')
 
-  const { error } = await (supabase
-    .from('lawyers') as any)
-    .update({ verified: true })
+  const service = createServiceClient()
+  const now = new Date().toISOString()
+  const { data: lawyer, error } = await (service.from('lawyers') as any)
+    .update({ verified: true, verified_at: now, verified_by: admin.id, verification_notes: null })
     .eq('id', lawyerId)
-
+    .select('profile_id')
+    .single()
   if (error) throw error
 
-  await logAdminAction(
-    supabase,
-    admin.id,
-    'lawyer.verify',
-    'lawyer',
-    lawyerId
-  )
+  // Documents still waiting are approved along with the lawyer
+  await (service.from('lawyer_documents') as any)
+    .update({ status: 'approved', reviewed_by: admin.id, reviewed_at: now, review_notes: null })
+    .eq('lawyer_id', lawyerId)
+    .eq('status', 'pending')
 
-  // Create notification
-  await createAdminNotification(
-    supabase,
-    'Lawyer Verified',
-    'A lawyer has been verified and is now visible to users',
-    'success',
-    'normal',
-    `/admin/lawyers/${lawyerId}`
+  await logAdminAction(supabase, admin.id, 'lawyer.verify', 'lawyer', lawyerId)
+  await notifyLawyer(
+    lawyer?.profile_id,
+    'You are verified',
+    'Your practice has been verified. Buyers and sellers can now find you on Propzuri.'
   )
 
   revalidatePath('/admin/lawyers')
@@ -954,27 +962,52 @@ export async function verifyLawyer(lawyerId: string) {
 export async function unverifyLawyer(lawyerId: string) {
   await assertActiveAdmin()
   const supabase = await createClient()
-
   const { data: { user: admin } } = await supabase.auth.getUser()
   if (!admin) throw new Error('Not authenticated')
 
-  const { error } = await (supabase
-    .from('lawyers') as any)
-    .update({ verified: false })
+  const { error } = await (createServiceClient().from('lawyers') as any)
+    .update({ verified: false, verified_at: null, verified_by: null })
     .eq('id', lawyerId)
-
   if (error) throw error
 
-  await logAdminAction(
-    supabase,
-    admin.id,
-    'lawyer.unverify',
-    'lawyer',
-    lawyerId
-  )
+  await logAdminAction(supabase, admin.id, 'lawyer.unverify', 'lawyer', lawyerId)
 
   revalidatePath('/admin/lawyers')
   revalidatePath('/lawyers')
+  return { success: true }
+}
+
+export async function rejectLawyer(lawyerId: string, reason: string) {
+  await assertActiveAdmin()
+  const note = (reason || '').trim().slice(0, 1000)
+  if (!note) throw new Error('Please give a reason')
+  const supabase = await createClient()
+  const { data: { user: admin } } = await supabase.auth.getUser()
+  if (!admin) throw new Error('Not authenticated')
+
+  const service = createServiceClient()
+  const now = new Date().toISOString()
+  const { data: lawyer, error } = await (service.from('lawyers') as any)
+    .update({ verified: false, verified_at: null, verified_by: admin.id, verification_notes: note })
+    .eq('id', lawyerId)
+    .select('profile_id')
+    .single()
+  if (error) throw error
+
+  // Pending documents are marked rejected with the reason, so the lawyer sees it and can upload again
+  await (service.from('lawyer_documents') as any)
+    .update({ status: 'rejected', reviewed_by: admin.id, reviewed_at: now, review_notes: note })
+    .eq('lawyer_id', lawyerId)
+    .eq('status', 'pending')
+
+  await logAdminAction(supabase, admin.id, 'lawyer.reject', 'lawyer', lawyerId, null, null, { reason: note })
+  await notifyLawyer(
+    lawyer?.profile_id,
+    'Your verification needs attention',
+    `We could not verify your practice yet: ${note} Please upload the corrected documents.`
+  )
+
+  revalidatePath('/admin/lawyers')
   return { success: true }
 }
 

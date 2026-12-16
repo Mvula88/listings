@@ -18,7 +18,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { rejectLawyer, unverifyLawyer, verifyLawyer } from '@/lib/admin/actions'
 import { toast } from 'sonner'
 
 interface LawyerVerificationActionsProps {
@@ -38,82 +38,39 @@ export function LawyerVerificationActions({
   const [rejectReason, setRejectReason] = useState('')
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
 
-  async function handleVerify() {
+  // Runs a server action and shows the result. Verification can only be changed by staff on the server.
+  async function run(action: () => Promise<unknown>, success: string, after?: () => void) {
     setLoading(true)
     try {
-      const { error } = await (supabase as any)
-        .from('lawyers')
-        .update({ verified: true, updated_at: new Date().toISOString() })
-        .eq('id', lawyerId)
-
-      if (error) {
-        toast.error(publicErrorMessage(error))
-      } else {
-        toast.success('Lawyer verified successfully!')
-        router.refresh()
-      }
+      await action()
+      toast.success(success)
+      after?.()
+      router.refresh()
     } catch (error) {
-      toast.error('An error occurred')
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
     }
   }
 
-  async function handleUnverify() {
-    setLoading(true)
-    try {
-      const { error } = await (supabase as any)
-        .from('lawyers')
-        .update({ verified: false, updated_at: new Date().toISOString() })
-        .eq('id', lawyerId)
-
-      if (error) {
-        toast.error(publicErrorMessage(error))
-      } else {
-        toast.success('Lawyer verification removed')
-        router.refresh()
-      }
-    } catch (error) {
-      toast.error('An error occurred')
-    } finally {
-      setLoading(false)
-    }
+  function handleVerify() {
+    return run(() => verifyLawyer(lawyerId), 'Lawyer verified')
   }
 
-  async function handleReject() {
+  function handleUnverify() {
+    return run(() => unverifyLawyer(lawyerId), 'Lawyer verification removed')
+  }
+
+  function handleReject() {
     if (!rejectReason.trim()) {
       toast.error('Please provide a reason for rejection')
       return
     }
-
-    setLoading(true)
-    try {
-      // Update lawyer status to rejected
-      const { error } = await (supabase as any)
-        .from('lawyers')
-        .update({
-          verified: false,
-          rejection_reason: rejectReason,
-          rejected_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', lawyerId)
-
-      if (error) {
-        toast.error(publicErrorMessage(error))
-      } else {
-        toast.success('Application rejected')
-        setRejectDialogOpen(false)
-        setRejectReason('')
-        router.refresh()
-      }
-    } catch (error) {
-      toast.error('An error occurred')
-    } finally {
-      setLoading(false)
-    }
+    return run(() => rejectLawyer(lawyerId, rejectReason), 'Application rejected', () => {
+      setRejectDialogOpen(false)
+      setRejectReason('')
+    })
   }
 
   if (isVerified) {
