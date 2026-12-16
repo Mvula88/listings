@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Users, Mail, Phone, Building, User } from 'lucide-react'
 import Link from 'next/link'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 interface Client {
   id: string
@@ -182,20 +183,7 @@ export default async function ClientsPage() {
         <p className="mt-1 text-[15px] text-graphite">Buyers and sellers from the deals you handle.</p>
       </header>
 
-      <section aria-label="Client numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        {stats.map(({ label, value, note, icon: Icon }) => (
-          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-medium text-charcoal">{label}</p>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-              </span>
-            </div>
-            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
-            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
-          </div>
-        ))}
-      </section>
+      <StatStrip label="Client numbers" stats={stats} />
 
       <section aria-labelledby="all-clients">
         <h2 id="all-clients" className="mb-3 text-[20px] font-bold text-charcoal md:text-[22px]">All clients</h2>

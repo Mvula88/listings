@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getMyOffers } from '@/lib/actions/offers'
 import { OfferCard } from '@/components/offers/offer-card'
 import { Clock, CheckCircle, TrendingUp, TrendingDown } from 'lucide-react'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 export default async function OffersPage({
   searchParams,
@@ -86,20 +87,7 @@ export default async function OffersPage({
       </header>
 
       {/* Numbers */}
-      <section aria-label="Offer numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {stats.map(({ label, value, note, icon: Icon }) => (
-          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-medium text-charcoal">{label}</p>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-              </span>
-            </div>
-            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
-            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
-          </div>
-        ))}
-      </section>
+      <StatStrip label="Offer numbers" stats={stats} />
 
       {/* Offers */}
       <Tabs key={initialTab} defaultValue={initialTab}>

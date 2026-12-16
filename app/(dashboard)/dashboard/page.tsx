@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 // Dashboard home, in the homepage style: plain welcome, flat stat cards,
 // quick links and the user's real recent activity (no placeholder events).
@@ -235,20 +236,7 @@ export default async function DashboardPage() {
       )}
 
       {/* Numbers */}
-      <section aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {stats.map(({ label: name, value, note, icon: Icon }) => (
-          <div key={name} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-medium text-charcoal">{name}</p>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-              </span>
-            </div>
-            <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
-            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
-          </div>
-        ))}
-      </section>
+      <StatStrip label="Your numbers" stats={stats} />
 
       {/* Quick links */}
       <section aria-labelledby="quick-links">
@@ -256,15 +244,12 @@ export default async function DashboardPage() {
           Quick links
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {actions.map(({ href, label: text, icon: Icon }) => (
+          {actions.map(({ href, label: text }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-[56px] items-center gap-3 rounded-[12px] border border-hairline bg-white px-4 py-3 text-[15px] font-medium text-charcoal transition-colors hover:bg-[#fafafa]"
+                className="flex min-h-[48px] items-center gap-3 rounded-[10px] border border-hairline bg-white px-4 py-2.5 text-[15px] font-medium text-charcoal transition-colors hover:bg-[#fafafa]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint">
-                  <Icon className="h-[18px] w-[18px] text-brand-600" strokeWidth={1.75} aria-hidden />
-                </span>
                 <span className="flex-1">{text}</span>
                 <ChevronRight className="h-4 w-4 text-graphite" aria-hidden />
               </Link>
@@ -280,12 +265,9 @@ export default async function DashboardPage() {
         </h2>
         {activity.length > 0 ? (
           <ul className="divide-y divide-hairline rounded-[14px] border border-hairline bg-white">
-            {activity.map(({ key, when, icon: Icon, title, detail, href }) => (
+            {activity.map(({ key, when, title, detail, href }) => (
               <li key={key}>
                 <Link href={href} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#fafafa]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint">
-                    <Icon className="h-[18px] w-[18px] text-brand-600" strokeWidth={1.75} aria-hidden />
-                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium text-charcoal">{title}</span>
                     <span className="block text-[13px] text-graphite">{detail}</span>

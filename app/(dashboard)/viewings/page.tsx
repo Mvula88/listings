@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getMyViewings } from '@/lib/actions/viewings'
 import { ViewingCard } from '@/components/viewings/viewing-card'
 import { Calendar, Clock, CheckCircle, Eye } from 'lucide-react'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 export default async function ViewingsPage({
   searchParams,
@@ -114,20 +115,7 @@ export default async function ViewingsPage({
         </header>
 
         {/* Numbers */}
-        <section aria-label="Viewing numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          {stats.map(({ label, value, note, icon: Icon }) => (
-            <div key={label} className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[14px] font-medium text-charcoal">{label}</p>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                  <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-                </span>
-              </div>
-              <p className="mt-3 text-[28px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
-              <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
-            </div>
-          ))}
-        </section>
+        <StatStrip label="Viewing numbers" stats={stats} />
 
         <Tabs key={initialTab} defaultValue={initialTab}>
           <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">

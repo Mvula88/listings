@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { formatPrice } from '@/lib/utils/format'
 import { CheckCircle, Clock } from 'lucide-react'
 import Link from 'next/link'
+import { StatStrip } from '@/components/dashboard/stat-strip'
 
 export default async function LawyerDealsPage() {
   const supabase = await createClient()
@@ -101,20 +102,7 @@ export default async function LawyerDealsPage() {
       </header>
 
       {/* Numbers */}
-      <section aria-label="Deal numbers" className="grid grid-cols-2 gap-3 md:gap-4">
-        {stats.map(({ label, value, note, icon: Icon }) => (
-          <div key={label} className="rounded-[14px] border border-hairline bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-medium text-charcoal">{label}</p>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-              </span>
-            </div>
-            <p className="mt-3 text-[24px] font-bold leading-none text-charcoal tabular-nums">{value}</p>
-            <p className="mt-1.5 text-[13px] text-graphite">{note}</p>
-          </div>
-        ))}
-      </section>
+      <StatStrip label="Deal numbers" stats={stats} />
 
       {/* Active deals */}
       <section aria-labelledby="active-deals">

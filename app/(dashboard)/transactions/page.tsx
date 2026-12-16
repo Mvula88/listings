@@ -110,15 +110,10 @@ export default async function TransactionsPage() {
                 </div>
 
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-4">
-                  {facts.map(({ icon: Icon, label, value }) => (
-                    <div key={label} className="flex min-w-0 items-start gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint">
-                        <Icon className="h-4 w-4 text-brand-600" strokeWidth={1.75} aria-hidden />
-                      </span>
-                      <div className="min-w-0">
-                        <dt className="text-[12px] text-graphite">{label}</dt>
-                        <dd className="truncate text-[14px] font-medium text-charcoal">{value}</dd>
-                      </div>
+                  {facts.map(({ label, value }) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-[12px] text-graphite">{label}</dt>
+                      <dd className="truncate text-[14px] font-medium text-charcoal">{value}</dd>
                     </div>
                   ))}
                 </dl>
