@@ -217,11 +217,11 @@ export default async function DashboardPage() {
           {alerts.map((a) => (
             <div
               key={a.key}
-              className="flex flex-col gap-3 rounded-[14px] border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
+              className="flex flex-col gap-3 rounded-[14px] border border-hairline bg-[#faf9f6] p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
             >
               <div className="min-w-0">
-                <p className="text-[16px] font-semibold text-amber-950">{a.title}</p>
-                <p className="mt-0.5 text-[14px] text-amber-900">{a.text}</p>
+                <p className="text-[16px] font-semibold text-navy">{a.title}</p>
+                <p className="mt-0.5 text-[14px] text-graphite">{a.text}</p>
               </div>
               <Link
                 href={a.href}
