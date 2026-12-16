@@ -24,6 +24,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { LawyerChatButton } from '@/components/lawyers/client-chat-button'
+import { TransferTimeline } from '@/components/transactions/transfer-progress'
 
 export default async function TransactionDetailPage({
   params,
@@ -48,6 +49,13 @@ export default async function TransactionDetailPage({
   const userRole = result.userRole as 'buyer' | 'seller'
 
   const { documents } = await getTransactionDocuments(id)
+
+  // Transfer steps posted by the conveyancers
+  const { data: transferUpdates } = await (supabase as any)
+    .from('transaction_updates')
+    .select('id, stage, note, created_at, lawyer:lawyers(firm_name)')
+    .eq('transaction_id', id)
+    .order('created_at', { ascending: false })
 
   const property = transaction.property
   const otherParty = userRole === 'buyer' ? transaction.seller : transaction.buyer
@@ -196,6 +204,17 @@ export default async function TransactionDetailPage({
                 </div>
               </div>
             </div>
+          </section>
+
+          {/* Transfer progress */}
+          <section className={panel}>
+            <h2 className={`${panelTitle} mb-1`}>Transfer progress</h2>
+            <p className="mb-4 text-[14px] text-graphite">
+              {(transferUpdates || []).length > 0
+                ? 'Your conveyancers post each step here. You also get a notification and an email.'
+                : 'Once the conveyancers start, each step of the transfer shows here. You will get a notification and an email for every update.'}
+            </p>
+            <TransferTimeline updates={transferUpdates || []} />
           </section>
 
           {/* Documents */}

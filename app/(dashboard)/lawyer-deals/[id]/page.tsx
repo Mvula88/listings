@@ -1,30 +1,31 @@
 'use client'
 
-import { use, useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
+import { use, useState, useEffect, useCallback } from 'react'
 import { ArrowLeft, CheckCircle } from 'lucide-react'
+import { TransferTimeline, TransferUpdateForm } from '@/components/transactions/transfer-progress'
+import type { TransferUpdate } from '@/lib/transfer/stages'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LawyerDealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const router = useRouter()
-  const supabase = createClient()
+  const [supabase] = useState(() => createClient())
   const [transaction, setTransaction] = useState<any>(null)
+  const [updates, setUpdates] = useState<TransferUpdate[]>([])
   const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
 
-  const [formData, setFormData] = useState({
-    settlementReference: '',
-    dealClosedDate: new Date().toISOString().split('T')[0],
-    confirmed: false,
-    notes: ''
-  })
+  const loadUpdates = useCallback(async () => {
+    const { data } = await (supabase as any)
+      .from('transaction_updates')
+      .select('id, stage, note, created_at, lawyer:lawyers(firm_name)')
+      .eq('transaction_id', id)
+      .order('created_at', { ascending: false })
+    setUpdates(data || [])
+  }, [id, supabase])
+
+  useEffect(() => {
+    loadUpdates()
+  }, [loadUpdates])
 
   useEffect(() => {
     async function fetchTransaction() {
@@ -70,37 +71,6 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
     fetchTransaction()
   }, [id, supabase])
 
-  async function handleMarkAsClosed() {
-    setSubmitting(true)
-
-    try {
-      const { data: { user } } = await supabase.auth.getUser()
-
-      const { error } = await (supabase
-        .from('transactions') as any)
-        .update({
-          status: 'completed',
-          settlement_reference: formData.settlementReference,
-          deal_closed_at: formData.dealClosedDate,
-          deal_closed_by: user?.id,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', id)
-
-      if (error) {
-        alert('Error updating transaction: ' + error.message)
-      } else {
-        alert('Deal marked as closed successfully!')
-        router.push('/lawyer-deals')
-      }
-    } catch (error) {
-      console.error('Error:', error)
-      alert('An error occurred')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   if (loading) {
     return <div className="flex h-64 items-center justify-center text-[15px] text-graphite">Loading...</div>
   }
@@ -139,7 +109,7 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
         </Link>
         <div className="min-w-0">
           <h1 className="text-[26px] font-extrabold tracking-[-0.015em] text-navy md:text-[30px]">Deal details</h1>
-          <p className="mt-1 text-[15px] text-graphite">Report the deal once the transfer is registered.</p>
+          <p className="mt-1 text-[15px] text-graphite">Keep the buyer and seller up to date as the transfer moves.</p>
         </div>
       </header>
 
@@ -209,72 +179,30 @@ export default function LawyerDealDetailPage({ params }: { params: Promise<{ id:
         )}
       </section>
 
-      {/* Close the deal */}
-      {!isCompleted && (
-        <section className={panel}>
-          <h2 className="text-[20px] font-bold text-charcoal md:text-[22px]">Report the deal as closed</h2>
-          <p className="mt-1 text-[14px] text-graphite">Mark the transfer as completed.</p>
-
-          <div className="mt-5 space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="settlementReference">Settlement reference number *</Label>
-              <Input
-                id="settlementReference"
-                placeholder="e.g., DEED-2024-12345"
-                value={formData.settlementReference}
-                onChange={(e) => setFormData({ ...formData, settlementReference: e.target.value })}
-                required
-                className="h-10 rounded-[10px] border-hairline"
-              />
-              <p className="text-[13px] text-graphite">The deed or settlement reference number.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="dealClosedDate">Date the deal closed *</Label>
-              <Input
-                id="dealClosedDate"
-                type="date"
-                value={formData.dealClosedDate}
-                onChange={(e) => setFormData({ ...formData, dealClosedDate: e.target.value })}
-                required
-                className="h-10 rounded-[10px] border-hairline"
-              />
-            </div>
-
-            <div className="flex items-start gap-3">
-              <Checkbox
-                id="confirmed"
-                checked={formData.confirmed}
-                onCheckedChange={(checked) => setFormData({ ...formData, confirmed: checked as boolean })}
-                className="mt-0.5"
-              />
-              <Label htmlFor="confirmed" className="text-[14px] font-normal leading-relaxed text-charcoal">
-                I confirm the transfer is registered and this deal is closed.
-              </Label>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="notes">Notes (optional)</Label>
-              <Textarea
-                id="notes"
-                placeholder="Anything else about closing this deal"
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                rows={3}
-                className="rounded-[10px] border-hairline"
-              />
-            </div>
-
-            <Button
-              className="h-11 w-full rounded-[10px] bg-brand-600 font-semibold text-white hover:bg-brand-700"
-              onClick={handleMarkAsClosed}
-              disabled={submitting || !formData.settlementReference || !formData.confirmed}
-            >
-              {submitting ? 'Submitting...' : 'Mark deal as closed'}
-            </Button>
+      {/* Transfer progress */}
+      <section className={panel}>
+        <h2 className="text-[20px] font-bold text-charcoal md:text-[22px]">Transfer progress</h2>
+        <p className="mt-1 text-[14px] text-graphite">
+          Post each step as the transfer moves. The buyer and seller get a notification and an email. Marking it
+          registered completes the deal.
+        </p>
+        {!isCompleted && (
+          <div className="mt-5 border-b border-hairline pb-5">
+            <TransferUpdateForm
+              transactionId={transaction.id}
+              updates={updates}
+              onPosted={async () => {
+                await loadUpdates()
+                const { data } = await (supabase as any).from('transactions').select('status, deal_closed_at').eq('id', id).single()
+                if (data) setTransaction((t: any) => ({ ...t, ...data }))
+              }}
+            />
           </div>
-        </section>
-      )}
+        )}
+        <div className="mt-5">
+          <TransferTimeline updates={updates} />
+        </div>
+      </section>
     </div>
   )
 }

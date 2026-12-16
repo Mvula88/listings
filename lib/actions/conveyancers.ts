@@ -189,3 +189,72 @@ export async function openDealLawyerConversation(transactionId: string, lawyerId
   revalidatePath('/messages')
   return { success: true as const, conversationId: created.id as string }
 }
+
+/**
+ * A conveyancer on a deal posts the step the transfer has reached, with an optional note.
+ * Buyer and seller are notified. "Registered" also marks the deal completed.
+ */
+export async function postTransferUpdate(transactionId: string, stage: string, note?: string) {
+  const { STAGE_KEYS, stageLabel } = await import('@/lib/transfer/stages')
+  if (!STAGE_KEYS.includes(stage as any)) return { success: false as const, error: 'Choose a step.' }
+  const cleanNote = (note || '').trim().slice(0, 1000) || null
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false as const, error: 'Please log in again.' }
+
+  const { data: lawyer } = await (supabase as any).from('lawyers').select('id, firm_name').eq('profile_id', user.id).maybeSingle()
+  if (!lawyer) return { success: false as const, error: 'Only conveyancers can update the transfer.' }
+
+  const { data: tx } = await (supabase as any)
+    .from('transactions')
+    .select('id, status, buyer_id, seller_id, lawyer_buyer_id, lawyer_seller_id, property:properties(title)')
+    .eq('id', transactionId)
+    .single()
+  if (!tx || (tx.lawyer_buyer_id !== lawyer.id && tx.lawyer_seller_id !== lawyer.id)) {
+    return { success: false as const, error: 'You are not a conveyancer on this deal.' }
+  }
+  if (tx.status === 'completed' || tx.status === 'cancelled') {
+    return { success: false as const, error: 'This deal is closed.' }
+  }
+
+  const { error } = await (supabase.from('transaction_updates') as any).insert({
+    transaction_id: tx.id,
+    lawyer_id: lawyer.id,
+    posted_by: user.id,
+    stage,
+    note: cleanNote,
+  })
+  if (error) {
+    console.error('postTransferUpdate insert failed:', error)
+    return { success: false as const, error: 'Could not save the update. Please try again.' }
+  }
+
+  // Keep the deal's status in step: work has started, or ownership has transferred
+  const service = createServiceClient()
+  const now = new Date().toISOString()
+  if (stage === 'registered') {
+    await (service.from('transactions') as any)
+      .update({ status: 'completed', completed_at: now, deal_closed_at: now, deal_closed_by: user.id })
+      .eq('id', tx.id)
+  } else if (tx.status !== 'in_progress') {
+    await (service.from('transactions') as any).update({ status: 'in_progress' }).eq('id', tx.id)
+  }
+
+  const title = tx.property?.title || 'your property'
+  const label = stageLabel(stage)
+  for (const userId of [tx.buyer_id, tx.seller_id].filter(Boolean)) {
+    await createNotification({
+      userId,
+      type: 'transaction',
+      title: stage === 'registered' ? 'Transfer registered' : 'Transfer update',
+      message: `${lawyer.firm_name || 'Your conveyancer'}: "${title}" is now at "${label}".${cleanNote ? ` ${cleanNote}` : ''}`,
+      data: { transaction_id: tx.id },
+    })
+  }
+
+  revalidatePath(`/transactions/${tx.id}`)
+  revalidatePath(`/lawyer-deals/${tx.id}`)
+  revalidatePath('/lawyer-deals')
+  return { success: true as const }
+}
