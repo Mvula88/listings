@@ -104,7 +104,7 @@ export default async function OffersPage({
         <TabsContent value="made" className="mt-5">
           {buyerOffers.length === 0 ? (
             emptyState('No offers yet', 'Find a property you like and make an offer. It will show up here.', {
-              href: '/browse',
+              href: '/dashboard',
               label: 'Browse properties',
             })
           ) : (

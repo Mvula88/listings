@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { FilterDrawer } from '@/components/properties/filter-drawer'
 
@@ -16,11 +16,13 @@ interface MobileSearchProps {
  */
 export function MobileSearch({ countries, currentFilters }: MobileSearchProps) {
   const router = useRouter()
+  // Signed-in people search inside the dashboard; everyone else on /browse
+  const base = usePathname() === '/dashboard' ? '/dashboard' : '/browse'
   const [q, setQ] = useState('')
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    router.push(q.trim() ? `/browse?q=${encodeURIComponent(q.trim())}` : '/browse')
+    router.push(q.trim() ? `${base}?q=${encodeURIComponent(q.trim())}` : base)
   }
 
   return (

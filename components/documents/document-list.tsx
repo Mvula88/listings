@@ -137,13 +137,13 @@ export function DocumentList({ documents, currentUserId, userRole }: DocumentLis
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild>
-              <a href={doc.file_url} target="_blank" rel="noopener noreferrer">
+              <a href={`/api/documents/${doc.id}`} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-4 w-4 mr-1" />
                 View
               </a>
             </Button>
             <Button variant="outline" size="sm" asChild>
-              <a href={doc.file_url} download={doc.document_name}>
+              <a href={`/api/documents/${doc.id}?download=1`} aria-label="Download">
                 <Download className="h-4 w-4" />
               </a>
             </Button>

@@ -84,7 +84,7 @@ export default async function SavedPropertiesPage() {
         </div>
         {listings.length > 0 && (
           <Link
-            href="/browse"
+            href="/dashboard"
             className="inline-flex h-10 items-center justify-center rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal transition-colors hover:bg-[#f4f4f4]"
           >
             Browse more
@@ -105,7 +105,7 @@ export default async function SavedPropertiesPage() {
             Browse properties and tap the heart to save the ones you like.
           </p>
           <Link
-            href="/browse"
+            href="/dashboard"
             className="mt-5 inline-flex h-10 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700"
           >
             Browse properties

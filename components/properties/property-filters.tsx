@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,6 +16,8 @@ interface PropertyFiltersProps {
 export function PropertyFilters({ countries, currentFilters }: PropertyFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  // Signed-in people search inside the dashboard; everyone else on /browse
+  const base = usePathname() === '/dashboard' ? '/dashboard' : '/browse'
 
   function updateFilter(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -24,11 +26,11 @@ export function PropertyFilters({ countries, currentFilters }: PropertyFiltersPr
     } else {
       params.delete(key)
     }
-    router.push(`/browse?${params.toString()}`)
+    router.push(`${base}?${params.toString()}`)
   }
 
   function clearFilters() {
-    router.push('/browse')
+    router.push(base)
   }
 
   return (

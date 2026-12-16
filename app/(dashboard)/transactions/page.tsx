@@ -150,7 +150,7 @@ export default async function TransactionsPage() {
           </p>
           {profile?.user_type === 'buyer' && (
             <Link
-              href="/browse"
+              href="/dashboard"
               className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
             >
               Browse properties

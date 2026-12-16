@@ -75,17 +75,11 @@ export default async function DashboardLayout({
       {/* Top bar */}
       <header className="shrink-0 border-b border-hairline bg-white">
         <div className="flex h-16 items-center gap-3 px-4 md:h-[72px] md:px-6">
-          <Link href="/" aria-label="Propzuri home" className="shrink-0">
+          <Link href="/dashboard" aria-label="Propzuri home" className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/propzuri-logo.svg" alt="Propzuri" className="h-8 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-2 md:gap-3">
-            <Link
-              href="/browse"
-              className="hidden min-h-[44px] items-center rounded-full px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4] sm:flex"
-            >
-              Browse properties
-            </Link>
             {canList && <ListPropertyButton userType={profile?.user_type || 'buyer'} />}
             <UserMenu user={user} profile={profile} adminRole={adminRole} />
           </div>

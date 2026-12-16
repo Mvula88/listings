@@ -130,7 +130,7 @@ export default async function ViewingsPage({
           <TabsContent value="buyer" className="mt-5">
             {buyerViewings.length === 0 ? (
               emptyState('No viewings yet', 'Ask to view a property you like. Your requests show up here.', {
-                href: '/browse',
+                href: '/dashboard',
                 label: 'Browse properties',
               })
             ) : (
