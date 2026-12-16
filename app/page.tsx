@@ -61,7 +61,8 @@ export default async function HomePage({
       <CategoryTabs active={activeType} />
 
       <main className="mx-auto max-w-[1360px] px-4 pt-4 md:px-6 md:pt-6 lg:px-10">
-        <MessageCard sellHref={sellHref} />
+        {/* The welcome message is for visitors; signed-in people go straight to the listings */}
+        {!signedIn && <MessageCard sellHref={sellHref} />}
 
         {sections.length > 0 ? (
           sections.map((section) => (

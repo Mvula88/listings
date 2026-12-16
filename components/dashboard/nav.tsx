@@ -16,7 +16,7 @@ import {
   PlusCircle,
   Star,
   Heart,
-  Search,
+  LayoutDashboard,
   Calendar,
   DollarSign,
 } from 'lucide-react'
@@ -30,9 +30,16 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
+    // The listings home, as on the public site (search and filters live there)
+    title: 'Home',
+    href: '/',
+    icon: Home,
+    userTypes: ['buyer', 'seller']
+  },
+  {
     title: 'Dashboard',
     href: '/dashboard',
-    icon: Home,
+    icon: LayoutDashboard,
   },
   {
     title: 'My Properties',
@@ -45,12 +52,6 @@ const navItems: NavItem[] = [
     href: '/featured',
     icon: Star,
     userTypes: ['seller']
-  },
-  {
-    title: 'Browse Properties',
-    href: '/browse',
-    icon: Search,
-    userTypes: ['buyer']
   },
   {
     title: 'Saved Properties',

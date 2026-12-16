@@ -47,13 +47,25 @@ export function AccountMenu({ signedIn, name, sellHref }: AccountMenuProps) {
               <Link href="/dashboard" className="font-semibold">Dashboard</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
+              <Link href="/messages">Messages</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/offers">Offers</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/viewings">Viewings</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/transactions">Deals</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <Link href="/favorites">Saved properties</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/properties">My listings</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/messages">Messages</Link>
+              <Link href="/settings">Settings</Link>
             </DropdownMenuItem>
           </>
         ) : (

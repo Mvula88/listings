@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { CountryPicker } from '@/components/country/country-picker'
 import { AccountMenu } from '@/components/home/account-menu'
 import { DesktopSearch } from '@/components/home/desktop-search'
+import { NotificationDropdown } from '@/components/dashboard/notification-dropdown'
 
 interface HomeHeaderProps {
   signedIn: boolean
@@ -41,10 +42,13 @@ export function HomeHeader({ signedIn, name, sellHref, activeType, searchWhere, 
             </Suspense>
             <Link
               href={sellHref}
-              className="flex min-h-[44px] items-center whitespace-nowrap rounded-full px-1 md:px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4]"
+              // Signed in on phones the bottom bar has Sell, which leaves room for the bell
+              className={`${signedIn ? 'hidden md:flex' : 'flex'} min-h-[44px] items-center whitespace-nowrap rounded-full px-1 md:px-3 text-[15px] font-medium text-charcoal hover:bg-[#f4f4f4]`}
             >
               Sell your property
             </Link>
+            {/* Signed in: the bell, as in the dashboard */}
+            {signedIn && <NotificationDropdown />}
             <div className="hidden md:block">
               <AccountMenu signedIn={signedIn} name={name} sellHref={sellHref} />
             </div>
