@@ -23,6 +23,7 @@ import {
   BedDouble,
   AlertCircle,
 } from 'lucide-react'
+import { LawyerChatButton } from '@/components/lawyers/client-chat-button'
 
 export default async function TransactionDetailPage({
   params,
@@ -318,26 +319,31 @@ export default async function TransactionDetailPage({
           {/* Conveyancers */}
           <section className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
             <h2 className={`${panelTitle} mb-3`}>Conveyancers</h2>
-            <dl className="space-y-3">
+            <div className="space-y-3">
               {[
                 { label: 'Yours', lawyer: myLawyer },
                 { label: userRole === 'buyer' ? "Seller's" : "Buyer's", lawyer: theirLawyer },
               ].map(({ label, lawyer }) => (
-                <div key={label}>
-                  <dt className="text-[12px] text-graphite">{label}</dt>
-                  <dd className="text-[14px] font-medium text-charcoal">
-                    {lawyer ? (
-                      <>
-                        {lawyer.firm_name}
-                        {lawyer.city && <span className="font-normal text-graphite"> · {lawyer.city}</span>}
-                      </>
-                    ) : (
-                      <span className="font-normal text-graphite">Not chosen yet</span>
-                    )}
-                  </dd>
+                <div key={label} className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-graphite">{label}</p>
+                    <p className="text-[14px] font-medium text-charcoal">
+                      {lawyer ? (
+                        <>
+                          {lawyer.firm_name}
+                          {lawyer.city && <span className="font-normal text-graphite"> · {lawyer.city}</span>}
+                        </>
+                      ) : (
+                        <span className="font-normal text-graphite">Not chosen yet</span>
+                      )}
+                    </p>
+                  </div>
+                  {lawyer && (
+                    <LawyerChatButton transactionId={transaction.id} lawyerId={lawyer.id} lawyerName={lawyer.firm_name} />
+                  )}
                 </div>
               ))}
-            </dl>
+            </div>
           </section>
 
           {/* Next step */}

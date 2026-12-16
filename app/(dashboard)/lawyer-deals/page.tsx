@@ -78,7 +78,7 @@ export default async function LawyerDealsPage() {
     .order('created_at', { ascending: false })
 
   // Separate active and closed deals
-  const activeDeals = transactions?.filter((t: any) => t.status === 'in_progress' || t.status === 'pending') || []
+  const activeDeals = transactions?.filter((t: any) => t.status !== 'completed' && t.status !== 'cancelled') || []
   const closedDeals = transactions?.filter((t: any) => t.status === 'completed') || []
   const statusText = (status: string) => {
     const s = (status || '').replace(/_/g, ' ')

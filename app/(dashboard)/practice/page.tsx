@@ -61,7 +61,7 @@ export default async function PracticePage() {
   // Calculate stats
   const totalTransactions = transactions?.length || 0
   const completedTransactions = transactions?.filter((t: any) => t.status === 'completed').length || 0
-  const activeTransactions = transactions?.filter((t: any) => t.status === 'in_progress' || t.status === 'pending').length || 0
+  const activeTransactions = transactions?.filter((t: any) => t.status !== 'completed' && t.status !== 'cancelled').length || 0
 
   const avgRating = reviews?.length
     ? reviews.reduce((sum: number, r: any) => sum + r.rating, 0) / reviews.length

@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Users, Mail, Phone, Building, User } from 'lucide-react'
+import { ClientChatButton } from '@/components/lawyers/client-chat-button'
 import Link from 'next/link'
 import { StatStrip } from '@/components/dashboard/stat-strip'
 
@@ -247,6 +248,7 @@ export default async function ClientsPage() {
                   </div>
 
                   <div className="flex shrink-0 gap-1">
+                    <ClientChatButton clientId={client.id} clientName={client.full_name || 'your client'} />
                     <a
                       href={`mailto:${client.email}`}
                       aria-label={`Email ${client.full_name}`}

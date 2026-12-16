@@ -93,3 +93,99 @@ export async function selectConveyancer(transactionId: string, lawyerId: string)
   revalidatePath('/lawyer-deals')
   return { success: true }
 }
+
+/**
+ * A lawyer opens the Propzuri chat with one of their clients: a buyer or seller on a deal
+ * where this lawyer was chosen. Reuses the chat they already have about that property.
+ */
+export async function openClientConversation(clientId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false as const, error: 'Please log in again.' }
+  if (!clientId || clientId === user.id) return { success: false as const, error: 'Choose a client to message.' }
+
+  const { data: lawyer } = await (supabase as any).from('lawyers').select('id').eq('profile_id', user.id).maybeSingle()
+  if (!lawyer) return { success: false as const, error: 'Only conveyancers can message clients from here.' }
+
+  // The newest deal this lawyer handles where this person is the buyer or seller
+  const { data: deals } = await (supabase as any)
+    .from('transactions')
+    .select('id, property_id, buyer_id, seller_id, created_at')
+    .or(`lawyer_buyer_id.eq.${lawyer.id},lawyer_seller_id.eq.${lawyer.id}`)
+    .order('created_at', { ascending: false })
+  const deal = (deals || []).find((t: any) => t.buyer_id === clientId || t.seller_id === clientId)
+  if (!deal) return { success: false as const, error: 'This person is not a client on any of your deals.' }
+
+  let query = (supabase.from('conversations') as any)
+    .select('id')
+    .contains('participants', [user.id, clientId])
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(1)
+  query = deal.property_id ? query.eq('property_id', deal.property_id) : query.is('property_id', null)
+  const { data: existing } = await query
+  if (existing?.[0]?.id) return { success: true as const, conversationId: existing[0].id as string }
+
+  const { data: created, error } = await (supabase.from('conversations') as any)
+    .insert({ participants: [user.id, clientId], property_id: deal.property_id, status: 'active' })
+    .select('id')
+    .single()
+  if (error || !created) {
+    console.error('openClientConversation failed:', error)
+    return { success: false as const, error: 'Could not open the chat. Please try again.' }
+  }
+
+  revalidatePath('/messages')
+  return { success: true as const, conversationId: created.id as string }
+}
+
+/**
+ * A buyer or seller opens the Propzuri chat with a conveyancer on their deal (their own or the
+ * other side's). Reuses the chat they already have about that property.
+ */
+export async function openDealLawyerConversation(transactionId: string, lawyerId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false as const, error: 'Please log in again.' }
+
+  const { data: tx } = await (supabase as any)
+    .from('transactions')
+    .select('id, property_id, buyer_id, seller_id, lawyer_buyer_id, lawyer_seller_id')
+    .eq('id', transactionId)
+    .single()
+  if (!tx || (tx.buyer_id !== user.id && tx.seller_id !== user.id)) {
+    return { success: false as const, error: 'We could not find this deal.' }
+  }
+  if (!lawyerId || (lawyerId !== tx.lawyer_buyer_id && lawyerId !== tx.lawyer_seller_id)) {
+    return { success: false as const, error: 'This conveyancer is not on your deal.' }
+  }
+
+  const { data: lawyer } = await (createServiceClient().from('lawyers') as any)
+    .select('profile_id')
+    .eq('id', lawyerId)
+    .single()
+  if (!lawyer?.profile_id) return { success: false as const, error: 'This conveyancer can not be messaged right now.' }
+  if (lawyer.profile_id === user.id) return { success: false as const, error: 'You can not message yourself.' }
+
+  let query = (supabase.from('conversations') as any)
+    .select('id')
+    .contains('participants', [user.id, lawyer.profile_id])
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(1)
+  query = tx.property_id ? query.eq('property_id', tx.property_id) : query.is('property_id', null)
+  const { data: existing } = await query
+  if (existing?.[0]?.id) return { success: true as const, conversationId: existing[0].id as string }
+
+  const { data: created, error } = await (supabase.from('conversations') as any)
+    .insert({ participants: [user.id, lawyer.profile_id], property_id: tx.property_id, status: 'active' })
+    .select('id')
+    .single()
+  if (error || !created) {
+    console.error('openDealLawyerConversation failed:', error)
+    return { success: false as const, error: 'Could not open the chat. Please try again.' }
+  }
+
+  revalidatePath('/messages')
+  return { success: true as const, conversationId: created.id as string }
+}
