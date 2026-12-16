@@ -64,16 +64,16 @@ export default async function LawyerDealsPage() {
         email,
         phone
       ),
-      buyer_lawyer:buyer_lawyer_id (
+      buyer_lawyer:lawyers!lawyer_buyer_id (
         id,
         firm_name
       ),
-      seller_lawyer:seller_lawyer_id (
+      seller_lawyer:lawyers!lawyer_seller_id (
         id,
         firm_name
       )
     `)
-    .or(`buyer_lawyer_id.eq.${lawyer.id},seller_lawyer_id.eq.${lawyer.id}`)
+    .or(`lawyer_buyer_id.eq.${lawyer.id},lawyer_seller_id.eq.${lawyer.id}`)
     .order('created_at', { ascending: false })
 
   // Separate active and closed deals

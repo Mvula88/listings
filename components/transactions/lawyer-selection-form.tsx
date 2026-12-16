@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { selectConveyancer } from '@/lib/actions/conveyancers'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -16,6 +16,23 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils/format'
+import { toast } from 'sonner'
+import { publicErrorMessage } from '@/lib/errors/public-error'
+
+type SortKey = 'rating' | 'fee' | 'experience' | 'deals'
+
+const selectClass =
+  'h-10 w-full rounded-[10px] border border-hairline bg-white px-3 text-[14px] text-charcoal focus:outline-none focus:ring-2 focus:ring-brand-600/30'
+
+function initialsOf(name: string | null | undefined) {
+  return (name || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+}
 
 interface LawyerSelectionFormProps {
   lawyers: any[]
@@ -28,62 +45,84 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const router = useRouter()
-  const supabase: any = createClient()
+  const currency = transaction.property?.currency || 'NAD'
+  const feeOf = (lawyer: any): number | null => {
+    const n = Number(userRole === 'buyer' ? lawyer.flat_fee_buyer : lawyer.flat_fee_seller)
+    return n > 0 ? n : null
+  }
+
+  // Filters
+  const cities = useMemo(
+    () => Array.from(new Set(lawyers.map((l) => (l.city || '').trim()).filter(Boolean))).sort(),
+    [lawyers]
+  )
+  const languages = useMemo(
+    () => Array.from(new Set(lawyers.flatMap((l) => (Array.isArray(l.languages) ? l.languages : [])))).sort(),
+    [lawyers]
+  )
+  const propertyCity = (transaction.property?.city || '').trim()
+  const [search, setSearch] = useState('')
+  const [city, setCity] = useState(() =>
+    cities.find((c) => c.toLowerCase() === propertyCity.toLowerCase()) || ''
+  )
+  const [language, setLanguage] = useState('')
+  const [maxFee, setMaxFee] = useState('')
+  const [sort, setSort] = useState<SortKey>('rating')
+
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    const limit = Number(maxFee) > 0 ? Number(maxFee) : null
+    const list = lawyers.filter((l) => {
+      if (q && !`${l.firm_name || ''} ${l.profile?.full_name || ''}`.toLowerCase().includes(q)) return false
+      if (city && (l.city || '').trim().toLowerCase() !== city.toLowerCase()) return false
+      if (language && !(Array.isArray(l.languages) && l.languages.includes(language))) return false
+      if (limit != null) {
+        const fee = feeOf(l)
+        if (fee == null || fee > limit) return false
+      }
+      return true
+    })
+    const num = (v: unknown) => Number(v) || 0
+    return list.sort((a, b) => {
+      if (sort === 'fee') return (feeOf(a) ?? Infinity) - (feeOf(b) ?? Infinity)
+      if (sort === 'experience') return num(b.years_experience) - num(a.years_experience)
+      if (sort === 'deals') return num(b.transactions_completed) - num(a.transactions_completed)
+      return num(b.average_rating ?? b.rating) - num(a.average_rating ?? a.rating)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lawyers, search, city, language, maxFee, sort])
+
+  const filtersOn = Boolean(search || city || language || maxFee)
+  function clearFilters() {
+    setSearch('')
+    setCity('')
+    setLanguage('')
+    setMaxFee('')
+  }
+
+  // A choice hidden by the filters can't be confirmed by mistake
+  useEffect(() => {
+    if (selectedLawyer && !shown.some((l) => l.id === selectedLawyer)) setSelectedLawyer(null)
+  }, [shown, selectedLawyer])
 
   async function handleConfirmSelection() {
     if (!selectedLawyer) return
 
     setLoading(true)
     try {
-      // Update transaction with selected lawyer
-      const updateData = userRole === 'buyer' 
-        ? { lawyer_buyer_id: selectedLawyer }
-        : { lawyer_seller_id: selectedLawyer }
-
-      const { error } = await supabase
-        .from('transactions')
-        .update(updateData)
-        .eq('id', transaction.id)
-
-      if (error) throw error
-
-      // Create lawyer match record
-      await supabase
-        .from('lawyer_matches')
-        .insert({
-          transaction_id: transaction.id,
-          user_id: userRole === 'buyer' ? transaction.buyer_id : transaction.seller_id,
-          lawyer_id: selectedLawyer,
-          user_type: userRole,
-          status: 'selected',
-          selected_at: new Date().toISOString()
-        })
-
-      // Check if both parties have selected lawyers
-      const { data: updatedTransaction } = await supabase
-        .from('transactions')
-        .select('lawyer_buyer_id, lawyer_seller_id')
-        .eq('id', transaction.id)
-        .single()
-
-      if (updatedTransaction?.lawyer_buyer_id && updatedTransaction?.lawyer_seller_id) {
-        // Update transaction status
-        await supabase
-          .from('transactions')
-          .update({ 
-            status: 'lawyers_selected',
-            lawyers_selected_at: new Date().toISOString()
-          })
-          .eq('id', transaction.id)
+      const result = await selectConveyancer(transaction.id, selectedLawyer)
+      if (!result.success) {
+        toast.error(result.error || 'We could not save your choice. Please try again.')
+        return
       }
-
       setSuccess(true)
       setTimeout(() => {
         router.push(`/transactions/${transaction.id}`)
         router.refresh()
-      }, 2000)
+      }, 1500)
     } catch (error) {
       console.error('Error selecting lawyer:', error)
+      toast.error(publicErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -104,16 +143,82 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
   return (
     <div className="space-y-4">
       <section className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
-        <h2 className="mb-4 text-[17px] font-semibold text-charcoal">Available conveyancers</h2>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[17px] font-semibold text-charcoal">Available conveyancers</h2>
+          {lawyers.length > 0 && (
+            <p className="text-[13px] text-graphite">
+              {shown.length} of {lawyers.length} shown
+              {filtersOn && (
+                <button type="button" onClick={clearFilters} className="ml-3 font-semibold text-brand-700 hover:underline">
+                  Clear filters
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+
+        {lawyers.length > 0 && (
+          <div className="mb-4 grid gap-3 rounded-[12px] bg-[#fafafa] p-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <label htmlFor="lawyer-search" className="mb-1 block text-[12px] font-medium text-graphite">Search</label>
+              <input
+                id="lawyer-search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Firm or lawyer name"
+                className={selectClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="lawyer-city" className="mb-1 block text-[12px] font-medium text-graphite">City</label>
+              <select id="lawyer-city" value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
+                <option value="">All cities</option>
+                {cities.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="lawyer-language" className="mb-1 block text-[12px] font-medium text-graphite">Language</label>
+              <select id="lawyer-language" value={language} onChange={(e) => setLanguage(e.target.value)} className={selectClass}>
+                <option value="">Any language</option>
+                {languages.map((l) => (
+                  <option key={l} value={l}>{l}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="lawyer-fee" className="mb-1 block text-[12px] font-medium text-graphite">Highest fee</label>
+              <input
+                id="lawyer-fee"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={500}
+                value={maxFee}
+                onChange={(e) => setMaxFee(e.target.value)}
+                placeholder="Any"
+                className={selectClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="lawyer-sort" className="mb-1 block text-[12px] font-medium text-graphite">Sort by</label>
+              <select id="lawyer-sort" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={selectClass}>
+                <option value="rating">Highest rated</option>
+                <option value="fee">Lowest fee</option>
+                <option value="experience">Most experience</option>
+                <option value="deals">Most deals</option>
+              </select>
+            </div>
+          </div>
+        )}
+
         <RadioGroup value={selectedLawyer || ''} onValueChange={setSelectedLawyer}>
           <div className="space-y-3">
-            {lawyers.map((lawyer) => {
-              const fee = userRole === 'buyer' ? lawyer.flat_fee_buyer : lawyer.flat_fee_seller
-              const initials = lawyer.profile?.full_name
-                ?.split(' ')
-                .map((n: string) => n[0])
-                .join('')
-                .toUpperCase()
+            {shown.map((lawyer) => {
+              const fee = feeOf(lawyer)
+              const initials = initialsOf(lawyer.firm_name || lawyer.profile?.full_name)
               const selected = selectedLawyer === lawyer.id
 
               return (
@@ -144,7 +249,7 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
                           </div>
                           <div className="sm:text-right">
                             <p className="text-[16px] font-bold text-charcoal tabular-nums">
-                              {fee ? formatPrice(fee, 'ZAR') : 'Ask for a quote'}
+                              {fee ? formatPrice(fee, currency) : 'Ask for a quote'}
                             </p>
                             {fee ? <p className="text-[12px] text-graphite">Flat fee</p> : null}
                           </div>
@@ -153,7 +258,7 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
                         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-charcoal">
                           <span className="flex items-center gap-1">
                             <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
-                            <span className="font-medium">{lawyer.rating || 0}</span>
+                            <span className="font-medium">{Number(lawyer.average_rating ?? lawyer.rating) || 0}</span>
                             <span className="sr-only">rating</span>
                           </span>
                           <span className="flex items-center gap-1">
@@ -193,6 +298,15 @@ export function LawyerSelectionForm({ lawyers, transaction, userRole }: LawyerSe
             })}
           </div>
         </RadioGroup>
+
+        {lawyers.length > 0 && shown.length === 0 && (
+          <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-8 text-center">
+            <p className="text-[15px] font-semibold text-charcoal">No conveyancers match these filters</p>
+            <button type="button" onClick={clearFilters} className="mt-2 text-[14px] font-semibold text-brand-700 hover:underline">
+              Clear filters
+            </button>
+          </div>
+        )}
 
         {lawyers.length === 0 && (
           <div className="rounded-[14px] border border-dashed border-[#d6d6d6] px-6 py-8 text-center">

@@ -44,7 +44,7 @@ export default async function DashboardPage() {
   const isLawyer = role === 'lawyer'
   const firstName = profile?.full_name?.trim().split(/\s+/)[0]
 
-  const [propertiesRes, inquiriesRes, transactionsRes, favoritesRes] = await Promise.all([
+  const [propertiesRes, inquiriesRes, transactionsRes, favoritesRes, offersWaitingRes] = await Promise.all([
     supabase.from('properties').select('id', { count: 'exact', head: true }).eq('seller_id', user.id),
     supabase
       .from('inquiries')
@@ -54,19 +54,86 @@ export default async function DashboardPage() {
       .limit(20),
     supabase
       .from('transactions')
-      .select('id, status, created_at, property:properties(title, city)')
+      .select('id, status, created_at, buyer_id, seller_id, lawyer_buyer_id, lawyer_seller_id, property:properties(title, city)')
       .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
       .order('created_at', { ascending: false })
       .limit(20),
     supabase.from('property_favorites').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+    // Offers waiting for an answer: pending offers on your listings, and counter offers sent back to you
+    supabase
+      .from('property_offers')
+      .select('id', { count: 'exact', head: true })
+      .or(`and(seller_id.eq.${user.id},status.eq.pending),and(buyer_id.eq.${user.id},status.eq.countered)`),
   ])
+
+  // Lawyers: the deals where a buyer or seller chose them
+  let lawyerDeals: any[] = []
+  let lawyerId: string | null = null
+  if (isLawyer) {
+    const { data: lawyerRow } = await (supabase as any).from('lawyers').select('id').eq('profile_id', user.id).maybeSingle()
+    if (lawyerRow?.id) {
+      lawyerId = lawyerRow.id
+      const { data } = await (supabase as any)
+        .from('transactions')
+        .select('id, status, created_at, buyer_id, seller_id, lawyer_buyer_id, lawyer_seller_id, property:properties(title, city)')
+        .or(`lawyer_buyer_id.eq.${lawyerRow.id},lawyer_seller_id.eq.${lawyerRow.id}`)
+        .order('created_at', { ascending: false })
+        .limit(50)
+      lawyerDeals = data || []
+    }
+  }
+  const lawyerActive = lawyerDeals.filter((t) => t.status !== 'completed' && t.status !== 'cancelled')
+  const lawyerClients = new Set(lawyerDeals.flatMap((t) => [t.buyer_id, t.seller_id]).filter(Boolean)).size
 
   const inquiries = (inquiriesRes.data as any[]) || []
   const transactions = (transactionsRes.data as any[]) || []
   const activeDeals = transactions.filter((t) => t.status !== 'completed' && t.status !== 'cancelled').length
   const completedDeals = transactions.filter((t) => t.status === 'completed').length
 
-  const stats: { label: string; value: number; note: string; icon: LucideIcon }[] = [
+  // Things waiting for this user, shown at the top
+  const offersWaiting = offersWaitingRes.count || 0
+  const dealsNeedingLawyer = transactions.filter(
+    (t) =>
+      t.status !== 'completed' &&
+      t.status !== 'cancelled' &&
+      ((t.buyer_id === user.id && !t.lawyer_buyer_id) || (t.seller_id === user.id && !t.lawyer_seller_id))
+  )
+  const alerts: { key: string; title: string; text: string; href: string; action: string }[] = isLawyer
+    ? lawyerActive
+        .filter((t) => t.status === 'initiated' || t.status === 'lawyers_selected')
+        .map((t) => ({
+          key: `ldeal-${t.id}`,
+          title: 'New deal for you',
+          text: `You were chosen as conveyancer on "${t.property?.title || 'a property'}". Get in touch with your client to start.`,
+          href: `/lawyer-deals/${t.id}`,
+          action: 'Open deal',
+        }))
+    : [
+    ...dealsNeedingLawyer.map((t) => ({
+      key: `deal-${t.id}`,
+      title: 'Choose your conveyancer',
+      text: `The offer on "${t.property?.title || 'your property'}" was accepted. Choose a conveyancer to start the transfer.`,
+      href: `/transactions/${t.id}/select-lawyers`,
+      action: 'Choose conveyancer',
+    })),
+    ...(offersWaiting > 0
+      ? [
+          {
+            key: 'offers',
+            title: offersWaiting === 1 ? '1 offer waiting for your answer' : `${offersWaiting} offers waiting for your answer`,
+            text: 'Accept, counter or decline so the other side knows where they stand.',
+            href: '/offers',
+            action: 'View offers',
+          },
+        ]
+      : []),
+  ]
+
+  const stats: { label: string; value: number; note: string; icon: LucideIcon }[] = isLawyer ? [
+    { label: 'Active deals', value: lawyerActive.length, note: 'You are handling', icon: FileText },
+    { label: 'Completed deals', value: lawyerDeals.filter((t) => t.status === 'completed').length, note: 'Transferred', icon: TrendingUp },
+    { label: 'Clients', value: lawyerClients, note: 'Buyers and sellers', icon: Users },
+  ] : [
     ...(isSeller
       ? [{ label: 'Your listings', value: propertiesRes.count || 0, note: 'All your listings', icon: Building }]
       : [{ label: 'Saved properties', value: favoritesRes.count || 0, note: 'Properties you liked', icon: Heart }]),
@@ -80,7 +147,12 @@ export default async function DashboardPage() {
     { label: 'Completed deals', value: completedDeals, note: 'Transferred', icon: TrendingUp },
   ]
 
-  const actions: { href: string; label: string; icon: LucideIcon }[] = [
+  const actions: { href: string; label: string; icon: LucideIcon }[] = isLawyer ? [
+    { href: '/lawyer-deals', label: 'Your deals', icon: FileText },
+    { href: '/clients', label: 'Your clients', icon: Users },
+    { href: '/practice', label: 'Your practice', icon: Building },
+    { href: '/messages', label: 'Messages', icon: MessageSquare },
+  ] : [
     ...(isSeller
       ? [
           { href: '/properties/new', label: 'List a property', icon: PlusCircle },
@@ -101,7 +173,14 @@ export default async function DashboardPage() {
 
   // Real activity: enquiries and deals, newest first
   const place = (p: any) => (p?.title ? p.title : 'a property')
-  const activity: Activity[] = [
+  const activity: Activity[] = (isLawyer ? lawyerDeals.map((t) => ({
+      key: `l-${t.id}`,
+      when: t.created_at,
+      icon: FileText,
+      title: `Deal on ${place(t.property)}`,
+      detail: `For the ${[t.lawyer_buyer_id === lawyerId && 'buyer', t.lawyer_seller_id === lawyerId && 'seller'].filter(Boolean).join(' and ')} · ${label(t.status || 'started')}`,
+      href: `/lawyer-deals/${t.id}`,
+    })) : [
     ...inquiries.map((i) => ({
       key: `i-${i.id}`,
       when: i.created_at,
@@ -118,7 +197,7 @@ export default async function DashboardPage() {
       detail: label(t.status || 'started'),
       href: `/transactions/${t.id}`,
     })),
-  ]
+  ])
     .sort((a, b) => b.when.localeCompare(a.when))
     .slice(0, 6)
 
@@ -129,8 +208,31 @@ export default async function DashboardPage() {
         <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.015em] text-navy md:text-[30px]">
           {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         </h1>
-        <p className="mt-1 text-[15px] text-graphite">Here is what is happening with your property activity.</p>
+        <p className="mt-1 text-[15px] text-graphite">{isLawyer ? 'Here is what is happening with your deals.' : 'Here is what is happening with your property activity.'}</p>
       </header>
+
+      {/* Waiting for you */}
+      {alerts.length > 0 && (
+        <section aria-label="Waiting for you" className="space-y-3">
+          {alerts.map((a) => (
+            <div
+              key={a.key}
+              className="flex flex-col gap-3 rounded-[14px] border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
+            >
+              <div className="min-w-0">
+                <p className="text-[16px] font-semibold text-amber-950">{a.title}</p>
+                <p className="mt-0.5 text-[14px] text-amber-900">{a.text}</p>
+              </div>
+              <Link
+                href={a.href}
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
+              >
+                {a.action}
+              </Link>
+            </div>
+          ))}
+        </section>
+      )}
 
       {/* Numbers */}
       <section aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">

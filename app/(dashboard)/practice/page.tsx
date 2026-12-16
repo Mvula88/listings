@@ -48,7 +48,7 @@ export default async function PracticePage() {
   const { data: transactions } = await supabase
     .from('transactions')
     .select('id, status, created_at')
-    .or(`buyer_lawyer_id.eq.${lawyer.id},seller_lawyer_id.eq.${lawyer.id}`)
+    .or(`lawyer_buyer_id.eq.${lawyer.id},lawyer_seller_id.eq.${lawyer.id}`)
 
   // Get reviews for this lawyer
   const { data: reviews } = await supabase

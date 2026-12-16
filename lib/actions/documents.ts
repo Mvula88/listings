@@ -302,14 +302,16 @@ export async function getTransaction(transactionId: string) {
     .select(`
       *,
       property:properties(
-        id, title, address, city, province, postal_code, price,
-        bedrooms, bathrooms, property_size, erf_size,
+        id, title, address_line1, city, province, postal_code, price, currency,
+        bedrooms, bathrooms, square_meters,
         property_images(url, order_index),
         country:countries(currency_symbol)
       ),
       buyer:profiles!buyer_id(id, full_name, email, phone, avatar_url),
       seller:profiles!seller_id(id, full_name, email, phone, avatar_url),
-      offer:property_offers(id, offer_amount, payment_type, financing_status, message)
+      offer:property_offers(id, offer_amount, payment_type, financing_status, message),
+      lawyer_buyer:lawyers!lawyer_buyer_id(id, firm_name, city),
+      lawyer_seller:lawyers!lawyer_seller_id(id, firm_name, city)
     `)
     .eq('id', transactionId)
     .single()

@@ -58,8 +58,8 @@ export default async function ClientsPage() {
       created_at,
       buyer_id,
       seller_id,
-      buyer_lawyer_id,
-      seller_lawyer_id,
+      lawyer_buyer_id,
+      lawyer_seller_id,
       property:properties (
         title
       ),
@@ -78,7 +78,7 @@ export default async function ClientsPage() {
         user_type
       )
     `)
-    .or(`buyer_lawyer_id.eq.${lawyer.id},seller_lawyer_id.eq.${lawyer.id}`)
+    .or(`lawyer_buyer_id.eq.${lawyer.id},lawyer_seller_id.eq.${lawyer.id}`)
     .order('created_at', { ascending: false })
 
   // Extract unique clients from transactions

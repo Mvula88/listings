@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils/cn'
+import { createClient } from '@/lib/supabase/client'
 import {
   Home,
   Building,
@@ -66,16 +68,19 @@ const navItems: NavItem[] = [
     title: 'Viewings',
     href: '/viewings',
     icon: Calendar,
+    userTypes: ['buyer', 'seller']
   },
   {
     title: 'Offers',
     href: '/offers',
     icon: DollarSign,
+    userTypes: ['buyer', 'seller']
   },
   {
     title: 'Transactions',
     href: '/transactions',
     icon: FileText,
+    userTypes: ['buyer', 'seller']
   },
   {
     title: 'Messages',
@@ -108,12 +113,76 @@ const navItems: NavItem[] = [
 ]
 
 /**
+ * Things waiting for this user, shown as badges in the menu:
+ * - offers: offers on their listings that are still pending, and counter offers sellers sent back
+ * - deals: accepted deals where they still need to choose their conveyancer
+ * Checked on every page change, when the tab is focused again, and every 30 seconds (like the bell).
+ */
+const CLOSED_DEAL_STATUSES = '(completed,cancelled)'
+
+function useWaitingCounts(pathname: string) {
+  const [counts, setCounts] = useState({ offers: 0, deals: 0 })
+
+  useEffect(() => {
+    const supabase = createClient()
+    let cancelled = false
+
+    async function load() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user || cancelled) return
+      const head = { count: 'exact' as const, head: true }
+      const [received, countered, buyerDeals, sellerDeals] = await Promise.all([
+        supabase.from('property_offers').select('id', head).eq('seller_id', user.id).eq('status', 'pending'),
+        supabase.from('property_offers').select('id', head).eq('buyer_id', user.id).eq('status', 'countered'),
+        supabase.from('transactions').select('id', head).eq('buyer_id', user.id).is('lawyer_buyer_id', null).not('status', 'in', CLOSED_DEAL_STATUSES),
+        supabase.from('transactions').select('id', head).eq('seller_id', user.id).is('lawyer_seller_id', null).not('status', 'in', CLOSED_DEAL_STATUSES),
+      ])
+      if (!cancelled) {
+        setCounts({
+          offers: (received.count || 0) + (countered.count || 0),
+          deals: (buyerDeals.count || 0) + (sellerDeals.count || 0),
+        })
+      }
+    }
+
+    load()
+    const interval = setInterval(load, 30000)
+    const onFocus = () => load()
+    window.addEventListener('focus', onFocus)
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [pathname])
+
+  return counts
+}
+
+function CountBadge({ count, className }: { count: number; className?: string }) {
+  if (count <= 0) return null
+  return (
+    <span
+      className={cn(
+        'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-semibold leading-none text-white tabular-nums',
+        className
+      )}
+      aria-label={`${count} waiting for your answer`}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
+/**
  * Dashboard menu.
  * sidebar: vertical list (tablet and desktop).
  * tabs: sideways-scrolling row with an underline on the active item (phones).
  */
 export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: string; variant?: 'sidebar' | 'tabs' }) {
   const pathname = usePathname()
+  const waiting = useWaitingCounts(pathname)
+  const badgeFor = (href: string) => (href === '/offers' ? waiting.offers : href === '/transactions' ? waiting.deals : 0)
 
   // Default to 'buyer' if no userType is set
   const effectiveUserType = userType || 'buyer'
@@ -141,6 +210,7 @@ export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: str
               )}
             >
               {item.title}
+              <CountBadge count={badgeFor(item.href)} className="ml-1.5" />
             </Link>
           )
         })}
@@ -168,6 +238,7 @@ export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: str
           >
             <Icon className="h-[18px] w-[18px]" aria-hidden />
             {item.title}
+            <CountBadge count={badgeFor(item.href)} className="ml-auto" />
           </Link>
         )
       })}

@@ -76,8 +76,8 @@ export default async function SelectLawyersPage(props: {
     .eq('country_id', transaction.property.country_id)
     .eq('verified', true)
     .eq('available', true)
-    .order('rating', { ascending: false })
-    .limit(10)
+    .order('rating', { ascending: false, nullsFirst: false })
+    .limit(200)
 
   // Check if user has already selected a lawyer
   const userLawyer = userRole === 'buyer' ? transaction.lawyer_buyer : transaction.lawyer_seller

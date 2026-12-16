@@ -50,6 +50,8 @@ export default async function TransactionDetailPage({
 
   const property = transaction.property
   const otherParty = userRole === 'buyer' ? transaction.seller : transaction.buyer
+  const myLawyer = userRole === 'buyer' ? transaction.lawyer_buyer : transaction.lawyer_seller
+  const theirLawyer = userRole === 'buyer' ? transaction.lawyer_seller : transaction.lawyer_buyer
   const primaryImage = property?.property_images?.sort((a: any, b: any) => a.order_index - b.order_index)[0]
 
   // Calculate document completion
@@ -162,7 +164,7 @@ export default async function TransactionDetailPage({
                   </Link>
                   <p className="mt-0.5 flex items-center gap-1 text-[13px] text-graphite">
                     <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    {[property?.address, property?.city, property?.province].filter(Boolean).join(', ')}
+                    {[property?.address_line1, property?.city, property?.province].filter(Boolean).join(', ')}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-4 text-[14px] text-charcoal">
@@ -178,10 +180,10 @@ export default async function TransactionDetailPage({
                       {property.bathrooms} bath
                     </span>
                   )}
-                  {property?.property_size != null && (
+                  {property?.square_meters != null && (
                     <span className="flex items-center gap-1.5">
                       <Ruler className="h-4 w-4 text-graphite" aria-hidden />
-                      {property.property_size} m²
+                      {property.square_meters} m²
                     </span>
                   )}
                 </div>
@@ -313,8 +315,33 @@ export default async function TransactionDetailPage({
             </dl>
           </section>
 
+          {/* Conveyancers */}
+          <section className="rounded-[14px] border border-hairline bg-white p-4 md:p-5">
+            <h2 className={`${panelTitle} mb-3`}>Conveyancers</h2>
+            <dl className="space-y-3">
+              {[
+                { label: 'Yours', lawyer: myLawyer },
+                { label: userRole === 'buyer' ? "Seller's" : "Buyer's", lawyer: theirLawyer },
+              ].map(({ label, lawyer }) => (
+                <div key={label}>
+                  <dt className="text-[12px] text-graphite">{label}</dt>
+                  <dd className="text-[14px] font-medium text-charcoal">
+                    {lawyer ? (
+                      <>
+                        {lawyer.firm_name}
+                        {lawyer.city && <span className="font-normal text-graphite"> · {lawyer.city}</span>}
+                      </>
+                    ) : (
+                      <span className="font-normal text-graphite">Not chosen yet</span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
           {/* Next step */}
-          {transaction.status === 'initiated' && (
+          {transaction.status === 'initiated' && !myLawyer && (
             <section className="rounded-[14px] border border-brand-200 bg-mint p-4 md:p-5">
               <h2 className={`${panelTitle} mb-2 flex items-center gap-2`}>
                 <Clock className="h-4 w-4 text-brand-600" aria-hidden />

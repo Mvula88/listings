@@ -1,0 +1,95 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { createNotification } from '@/lib/notifications/create'
+
+/**
+ * A buyer or seller chooses the conveyancer for their side of a deal. Runs on the server so the
+ * choice is checked (verified, available lawyer in the property's country) and the lawyer and the
+ * other party are told about it.
+ */
+export async function selectConveyancer(transactionId: string, lawyerId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'Please log in again.' }
+
+  const { data: tx } = await (supabase as any)
+    .from('transactions')
+    .select('id, status, buyer_id, seller_id, lawyer_buyer_id, lawyer_seller_id, property:properties(title, country_id)')
+    .eq('id', transactionId)
+    .single()
+  if (!tx) return { success: false, error: 'We could not find this deal.' }
+
+  const role = tx.buyer_id === user.id ? 'buyer' : tx.seller_id === user.id ? 'seller' : null
+  if (!role) return { success: false, error: 'You are not part of this deal.' }
+  if (tx.status === 'completed' || tx.status === 'cancelled') {
+    return { success: false, error: 'This deal is closed.' }
+  }
+  if ((role === 'buyer' ? tx.lawyer_buyer_id : tx.lawyer_seller_id)) {
+    return { success: false, error: 'You have already chosen your conveyancer.' }
+  }
+
+  const service = createServiceClient()
+  const { data: lawyer } = await (service.from('lawyers') as any)
+    .select('id, profile_id, firm_name, verified, available, country_id')
+    .eq('id', lawyerId)
+    .single()
+  if (!lawyer || !lawyer.verified || lawyer.available === false) {
+    return { success: false, error: 'This conveyancer is not available. Please choose another.' }
+  }
+  if (tx.property?.country_id && lawyer.country_id && lawyer.country_id !== tx.property.country_id) {
+    return { success: false, error: 'This conveyancer does not work in the country of this property.' }
+  }
+
+  const column = role === 'buyer' ? 'lawyer_buyer_id' : 'lawyer_seller_id'
+  const bothChosen = role === 'buyer' ? Boolean(tx.lawyer_seller_id) : Boolean(tx.lawyer_buyer_id)
+  const update: Record<string, unknown> = { [column]: lawyer.id }
+  if (bothChosen) {
+    update.status = 'lawyers_selected'
+    update.lawyers_selected_at = new Date().toISOString()
+  }
+
+  const { error } = await (supabase.from('transactions') as any).update(update).eq('id', tx.id).is(column, null)
+  if (error) {
+    console.error('selectConveyancer update failed:', error)
+    return { success: false, error: 'We could not save your choice. Please try again.' }
+  }
+
+  // History record (not needed for the flow, so a failure here is only logged)
+  const { error: matchError } = await (service.from('lawyer_matches') as any).insert({
+    transaction_id: tx.id,
+    user_id: user.id,
+    lawyer_id: lawyer.id,
+    user_type: role,
+    status: 'selected',
+    selected_at: new Date().toISOString(),
+  })
+  if (matchError) console.error('lawyer_matches insert failed:', matchError)
+
+  const title = tx.property?.title || 'a property'
+  if (lawyer.profile_id) {
+    await createNotification({
+      userId: lawyer.profile_id,
+      type: 'lawyer_deal_assigned',
+      title: 'New deal for you',
+      message: `The ${role} of "${title}" chose you as their conveyancer. Open the deal to get in touch.`,
+      data: { transaction_id: tx.id },
+    })
+  }
+  const otherId = role === 'buyer' ? tx.seller_id : tx.buyer_id
+  if (otherId) {
+    await createNotification({
+      userId: otherId,
+      type: 'transaction',
+      title: 'Conveyancer chosen',
+      message: `The ${role} of "${title}" chose ${lawyer.firm_name} as their conveyancer.`,
+      data: { transaction_id: tx.id },
+    })
+  }
+
+  revalidatePath(`/transactions/${tx.id}`)
+  revalidatePath('/transactions')
+  revalidatePath('/lawyer-deals')
+  return { success: true }
+}
