@@ -16,6 +16,7 @@ import {
   PlusCircle,
   Star,
   Heart,
+  Search,
   Calendar,
   DollarSign,
 } from 'lucide-react'
@@ -44,6 +45,12 @@ const navItems: NavItem[] = [
     href: '/featured',
     icon: Star,
     userTypes: ['seller']
+  },
+  {
+    title: 'Browse Properties',
+    href: '/browse',
+    icon: Search,
+    userTypes: ['buyer']
   },
   {
     title: 'Saved Properties',

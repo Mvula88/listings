@@ -93,7 +93,7 @@ export default async function MessagesPage({
           Contact a seller about a property, or reply to an enquiry about your listing, to start a conversation.
         </p>
         <Link
-          href="/dashboard"
+          href="/browse"
           className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
         >
           Browse properties

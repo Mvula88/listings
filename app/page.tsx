@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getHomeSections } from "@/lib/data/home-listings"
 import { getChosenCountry, countryIdFor } from "@/lib/country/server"
@@ -30,27 +29,24 @@ export default async function HomePage({
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Signed-in people get their listings home inside the dashboard
-  if (user) {
-    redirect(activeType ? `/dashboard?type=${activeType}` : "/dashboard")
-  }
-
   // Countries first: the visitor's chosen country (header switch) filters the rows
   const [countriesResult, chosenCountry] = await Promise.all([
     supabase.from("countries").select("*").eq("is_active", true).order("name"),
     getChosenCountry(),
   ])
   const chosenId = countryIdFor(chosenCountry, countriesResult.data as any)
-  const sections = await getHomeSections(
-    activeType,
-    chosenId && chosenCountry ? { id: chosenId, name: SITE_COUNTRIES[chosenCountry] } : null
-  )
+  const [sections, profileResult, favoritesResult] = await Promise.all([
+    getHomeSections(activeType, chosenId && chosenCountry ? { id: chosenId, name: SITE_COUNTRIES[chosenCountry] } : null),
+    user ? supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle() : null,
+    user ? supabase.from("property_favorites").select("property_id").eq("user_id", user.id) : null,
+  ])
 
-  // Only signed-out visitors reach this point
-  const signedIn = false
-  const name: string | null = null
-  const favoriteIds = new Set<string>()
-  const sellHref = "/sell"
+  const signedIn = Boolean(user)
+  const name = (profileResult?.data as { full_name?: string } | null)?.full_name ?? user?.email ?? null
+  const favoriteIds = new Set<string>(
+    ((favoritesResult?.data as { property_id: string }[] | null) || []).map((f) => f.property_id)
+  )
+  const sellHref = signedIn ? "/properties/new" : "/sell"
   const activeLabel = propertyTypes.find((t) => t.value === activeType)?.label.toLowerCase()
 
   return (

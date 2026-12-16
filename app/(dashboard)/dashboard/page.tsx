@@ -13,12 +13,6 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { StatStrip } from '@/components/dashboard/stat-strip'
-import { getBrowseListings, type BrowseParams } from '@/lib/data/browse-listings'
-import { PropertyFilters } from '@/components/properties/property-filters'
-import { SortSelect } from '@/components/properties/sort-select'
-import { MobileSearch } from '@/components/home/mobile-search'
-import { CategoryTabs } from '@/components/home/category-tabs'
-import { ListingCard } from '@/components/home/listing-card'
 
 // Dashboard home, in the homepage style: plain welcome, flat stat cards,
 // quick links and the user's real recent activity (no placeholder events).
@@ -33,12 +27,7 @@ const label = (status: string) => {
 const dateText = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso))
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<BrowseParams>
-}) {
-  const params = await searchParams
+export default async function DashboardPage() {
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
@@ -141,25 +130,6 @@ export default async function DashboardPage({
       : []),
   ]
 
-  // Buyers and sellers: their home is the listings, with anything waiting for them on top
-  if (!isLawyer) {
-    const [browse, { data: favorites }] = await Promise.all([
-      getBrowseListings(supabase, params),
-      supabase.from('property_favorites').select('property_id').eq('user_id', user.id),
-    ])
-    const favoriteIds = new Set(((favorites as { property_id: string }[] | null) || []).map((f) => f.property_id))
-    return (
-      <ListingsHome
-        firstName={firstName}
-        alerts={alerts}
-        params={params}
-        browse={browse}
-        favoriteIds={favoriteIds}
-        isSeller={isSeller}
-      />
-    )
-  }
-
   const stats: { label: string; value: number; note: string; icon: LucideIcon }[] = isLawyer ? [
     { label: 'Active deals', value: lawyerActive.length, note: 'You are handling', icon: FileText },
     { label: 'Completed deals', value: lawyerDeals.filter((t) => t.status === 'completed').length, note: 'Transferred', icon: TrendingUp },
@@ -196,7 +166,7 @@ export default async function DashboardPage({
           { href: '/clients', label: 'View clients', icon: FileText },
         ]
       : []),
-    { href: '/dashboard', label: 'Browse properties', icon: Search },
+    { href: '/browse', label: 'Browse properties', icon: Search },
     ...(!isSeller && !isLawyer ? [{ href: '/saved', label: 'Saved properties', icon: Heart }] : []),
     { href: '/transactions', label: 'Your deals', icon: FileText },
     { href: '/messages', label: 'Messages', icon: MessageSquare },
@@ -317,7 +287,7 @@ export default async function DashboardPage({
                 : 'Your enquiries to sellers and your deals will show up here.'}
             </p>
             <Link
-              href={isSeller ? '/properties/new' : '/dashboard'}
+              href={isSeller ? '/properties/new' : '/browse'}
               className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
             >
               {isSeller ? 'List a property' : 'Browse properties'}
@@ -325,125 +295,6 @@ export default async function DashboardPage({
           </div>
         )}
       </section>
-    </div>
-  )
-}
-
-type Alert = { key: string; title: string; text: string; href: string; action: string }
-
-function AlertList({ alerts }: { alerts: Alert[] }) {
-  if (alerts.length === 0) return null
-  return (
-    <section aria-label="Waiting for you" className="space-y-3">
-      {alerts.map((a) => (
-        <div
-          key={a.key}
-          className="flex flex-col gap-3 rounded-[14px] border border-hairline bg-[#faf9f6] p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
-        >
-          <div className="min-w-0">
-            <p className="text-[16px] font-semibold text-navy">{a.title}</p>
-            <p className="mt-0.5 text-[14px] text-graphite">{a.text}</p>
-          </div>
-          <Link
-            href={a.href}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white hover:bg-brand-700"
-          >
-            {a.action}
-          </Link>
-        </div>
-      ))}
-    </section>
-  )
-}
-
-function ListingsHome({
-  firstName,
-  alerts,
-  params,
-  browse,
-  favoriteIds,
-  isSeller,
-}: {
-  firstName?: string
-  alerts: Alert[]
-  params: BrowseParams
-  browse: Awaited<ReturnType<typeof getBrowseListings>>
-  favoriteIds: Set<string>
-  isSeller: boolean
-}) {
-  const { listings, countries, isSample, activeType, countryName, heading, hasFilters } = browse
-  return (
-    <div className="space-y-6 md:space-y-8">
-      {!hasFilters && (
-        <header>
-          <h1 className="text-[24px] font-extrabold leading-tight tracking-[-0.015em] text-navy md:text-[28px]">
-            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
-          </h1>
-        </header>
-      )}
-
-      <AlertList alerts={alerts} />
-
-      <div>
-        {/* Below xl the filters open from the search pill, as on phones */}
-        <div className="xl:hidden">
-          <MobileSearch countries={countries} currentFilters={{ ...params }} />
-        </div>
-        <div className="-mx-4 mt-2 md:-mx-8">
-          <CategoryTabs active={activeType} basePath="/dashboard" keep={{ ...params }} />
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h2 className="text-[20px] font-bold tracking-[-0.01em] text-charcoal md:text-[24px]">{heading}</h2>
-            <p className="mt-1 text-[14px] text-graphite">
-              {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
-              {params.q ? <> matching &ldquo;{params.q}&rdquo;</> : null}
-            </p>
-          </div>
-          <SortSelect currentSort={params.sort} />
-        </div>
-
-        <div className="mt-6 flex gap-8">
-          <aside className="hidden w-60 shrink-0 xl:block">
-            <div className="sticky top-0 rounded-[16px] border border-hairline bg-white p-5">
-              <PropertyFilters countries={countries} currentFilters={params} />
-            </div>
-          </aside>
-
-          <div className="min-w-0 flex-1">
-            {listings.length > 0 ? (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 lg:grid-cols-3">
-                {listings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} favorited={favoriteIds.has(listing.id)} />
-                ))}
-              </div>
-            ) : (
-              <section className="rounded-[16px] border border-dashed border-[#d6d6d6] px-6 py-12 text-center">
-                <h3 className="text-[18px] font-bold text-charcoal">Nothing matches your search yet</h3>
-                <p className="mt-1 text-[14px] text-graphite">
-                  New listings come in every week. Try fewer filters{isSeller ? ', or list another property' : ''}.
-                  {countryName && ` You're seeing ${countryName} only.`}
-                </p>
-                {hasFilters && (
-                  <Link
-                    href="/dashboard"
-                    className="mt-4 inline-flex h-10 items-center rounded-[10px] border border-hairline px-5 text-[14px] font-semibold text-charcoal hover:bg-[#f7f7f7]"
-                  >
-                    Clear all filters
-                  </Link>
-                )}
-              </section>
-            )}
-
-            {isSample && (
-              <p className="mt-8 rounded-[10px] border border-hairline bg-[#faf9f6] px-4 py-2.5 text-[13px] text-graphite">
-                Sample listings, shown only on your computer while there are no real listings.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

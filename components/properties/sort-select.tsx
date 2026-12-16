@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface SortSelectProps {
@@ -10,8 +10,6 @@ interface SortSelectProps {
 export function SortSelect({ currentSort }: SortSelectProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  // Signed-in people search inside the dashboard; everyone else on /browse
-  const base = usePathname() === '/dashboard' ? '/dashboard' : '/browse'
 
   function handleSortChange(value: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -20,7 +18,7 @@ export function SortSelect({ currentSort }: SortSelectProps) {
     } else {
       params.delete('sort')
     }
-    router.push(`${base}?${params.toString()}`)
+    router.push(`/browse?${params.toString()}`)
   }
 
   return (

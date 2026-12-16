@@ -65,7 +65,7 @@ export default async function FavoritesPage() {
           </p>
         </div>
         <Link
-          href="/dashboard"
+          href="/browse"
           className="inline-flex h-10 items-center justify-center rounded-[10px] border border-hairline bg-white px-4 text-[14px] font-medium text-charcoal transition-colors hover:bg-[#f4f4f4]"
         >
           Browse more
@@ -85,7 +85,7 @@ export default async function FavoritesPage() {
             Browse properties and tap the heart to save the ones you like.
           </p>
           <Link
-            href="/dashboard"
+            href="/browse"
             className="mt-5 inline-flex h-10 items-center justify-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700"
           >
             Browse properties
