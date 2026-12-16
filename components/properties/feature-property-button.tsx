@@ -138,12 +138,12 @@ export function FeaturePropertyButton({
         </DialogHeader>
 
         {currentlyFeatured && featuredUntil && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-            <p className="text-sm text-blue-900">
+          <div className="mb-4 rounded-lg border border-hairline bg-[#faf9f6] p-3">
+            <p className="text-sm text-charcoal">
               <strong>Currently featured until:</strong>{' '}
               {new Date(featuredUntil).toLocaleDateString()}
             </p>
-            <p className="text-xs text-blue-700 mt-1">
+            <p className="mt-1 text-xs text-graphite">
               Extend your featured listing to continue getting premium visibility
             </p>
           </div>

@@ -285,8 +285,8 @@ export function MortgageCalculator() {
               </div>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-xs text-blue-900">
+            <div className="rounded-lg border border-hairline bg-[#faf9f6] p-4">
+              <p className="text-xs text-graphite">
                 <strong>Note:</strong> This calculator provides estimates only. Actual monthly payments may vary based on additional costs like property insurance, property taxes, HOA fees, and other factors. Consult with a financial advisor for personalized advice.
               </p>
             </div>

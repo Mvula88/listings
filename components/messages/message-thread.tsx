@@ -397,8 +397,8 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
                           </div>
                         </div>
                         {!isOwn && mentionsMoney(message.content) && (
-                          <p className="mt-1.5 flex items-start gap-1.5 rounded-[10px] border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-900">
-                            <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                          <p className="mt-1.5 flex items-start gap-1.5 rounded-[10px] border border-hairline bg-[#faf9f6] px-3 py-2 text-[12px] leading-snug text-charcoal">
+                            <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0 text-red-600" aria-hidden />
                             <span>
                               Careful: never pay a seller or anyone directly, and don&apos;t share bank details. Money only
                               goes to the conveyancer&apos;s trust account.

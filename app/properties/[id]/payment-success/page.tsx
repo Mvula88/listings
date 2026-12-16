@@ -114,9 +114,9 @@ export default async function PaymentSuccessPage({
               <p className="text-muted-foreground mb-4">
                 Your property has been featured successfully
               </p>
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-2 rounded-lg border border-hairline bg-[#faf9f6] p-4">
                 <Star className="h-5 w-5 text-yellow-600 fill-yellow-600" />
-                <span className="font-semibold text-yellow-900">
+                <span className="font-semibold text-navy">
                   {property.title}
                 </span>
                 <Star className="h-5 w-5 text-yellow-600 fill-yellow-600" />
@@ -151,9 +151,9 @@ export default async function PaymentSuccessPage({
               </div>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-900 mb-2">What happens next?</h4>
-              <ul className="text-sm text-blue-800 space-y-1">
+            <div className="rounded-lg border border-hairline bg-[#faf9f6] p-4">
+              <h4 className="mb-2 font-semibold text-navy">What happens next?</h4>
+              <ul className="space-y-1 text-sm text-graphite">
                 <li>✓ Your property now appears at the top of search results</li>
                 <li>✓ You'll get a featured badge on your listing</li>
                 <li>✓ Expect 3-10x more views and inquiries</li>

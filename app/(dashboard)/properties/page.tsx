@@ -111,8 +111,8 @@ function OwnershipNote({ property }: { property: any }) {
     )
   }
   return (
-    <div className="mt-2 flex gap-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-900">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+    <div className="mt-2 flex gap-2 rounded-[10px] border border-hairline bg-[#faf9f6] p-3 text-[13px] text-charcoal">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
       <p>
         {status === 'incomplete'
           ? "Proof of ownership is missing, so this listing can't go live yet."

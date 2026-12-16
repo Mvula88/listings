@@ -248,12 +248,12 @@ export function AffordabilityCalculator() {
             {/* Main Result */}
             <div className={`border-2 rounded-lg p-6 text-center ${
               result.canAfford
-                ? 'bg-green-50 border-green-200'
-                : 'bg-orange-50 border-orange-200'
+                ? 'bg-mint border-brand-200'
+                : 'bg-[#faf9f6] border-hairline'
             }`}>
               <p className="text-sm text-muted-foreground mb-2">Maximum Property Price</p>
               <p className={`text-4xl font-bold ${
-                result.canAfford ? 'text-green-700' : 'text-orange-700'
+                result.canAfford ? 'text-brand-700' : 'text-charcoal'
               }`}>
                 {formatPrice(result.maxPropertyPrice, currency)}
               </p>
@@ -308,13 +308,13 @@ export function AffordabilityCalculator() {
             </div>
 
             {/* Recommendation Alert */}
-            <Alert className={result.canAfford ? 'border-green-200 bg-green-50' : 'border-orange-200 bg-orange-50'}>
+            <Alert className={result.canAfford ? 'border-brand-200 bg-mint' : 'border-hairline bg-[#faf9f6]'}>
               {result.canAfford ? (
-                <CheckCircle className="h-4 w-4 text-green-600" />
+                <CheckCircle className="h-4 w-4 text-brand-600" />
               ) : (
-                <AlertCircle className="h-4 w-4 text-orange-600" />
+                <AlertCircle className="h-4 w-4 text-red-600" />
               )}
-              <AlertDescription className={result.canAfford ? 'text-green-900' : 'text-orange-900'}>
+              <AlertDescription className={result.canAfford ? 'text-brand-700' : 'text-charcoal'}>
                 <strong>{result.canAfford ? 'Good News!' : 'Important:'}</strong>{' '}
                 {result.recommendation}
               </AlertDescription>
@@ -362,8 +362,8 @@ export function AffordabilityCalculator() {
               </div>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-xs text-blue-900">
+            <div className="rounded-lg border border-hairline bg-[#faf9f6] p-4">
+              <p className="text-xs text-graphite">
                 <strong>Note:</strong> This calculator provides estimates based on the 28/36 rule (housing costs should not exceed 28% of gross income, and total debt should not exceed 36%). Actual loan approval depends on credit score, employment history, and lender requirements. Consult with a financial advisor for personalized advice.
               </p>
             </div>

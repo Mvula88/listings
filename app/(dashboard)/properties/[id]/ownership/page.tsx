@@ -88,7 +88,7 @@ function Notice({
   const styles = {
     good: 'border-brand-600/30 bg-mint text-brand-700',
     wait: 'border-hairline bg-[#f7f7f7] text-charcoal',
-    warn: 'border-amber-300 bg-amber-50 text-amber-800',
+    warn: 'border-hairline bg-[#faf9f6] text-charcoal [&>span]:text-red-600',
   }[tone]
   return (
     <div className={`flex gap-3 rounded-[14px] border p-4 ${styles}`}>

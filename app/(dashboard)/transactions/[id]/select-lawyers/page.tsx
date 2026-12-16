@@ -133,8 +133,8 @@ export default async function SelectLawyersPage(props: {
       )}
 
       {otherPartyLawyer && !userLawyer && (
-        <p role="status" className="flex items-start gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50 p-4 text-[14px] text-amber-900">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        <p role="status" className="flex items-start gap-2.5 rounded-[12px] border border-hairline bg-[#faf9f6] p-4 text-[14px] text-charcoal">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
           <span>
             The {userRole === 'buyer' ? 'seller' : 'buyer'} has chosen their conveyancer. Choose yours to move the deal
             forward.

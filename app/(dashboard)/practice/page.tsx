@@ -107,9 +107,9 @@ export default async function PracticePage() {
 
       {/* Verification */}
       {verificationStatus !== 'approved' && (
-        <div className="rounded-[14px] border border-amber-200 bg-amber-50 p-4">
-          <p className="text-[15px] font-semibold text-amber-900">Verification pending</p>
-          <p className="mt-0.5 text-[14px] text-amber-900">
+        <div className="rounded-[14px] border border-hairline bg-[#faf9f6] p-4">
+          <p className="text-[15px] font-semibold text-navy">Verification pending</p>
+          <p className="mt-0.5 text-[14px] text-graphite">
             We are checking your practice details. This usually takes 1 to 2 business days.
           </p>
         </div>

@@ -137,7 +137,7 @@ export function ReviewActions({ propertyId, currentStatus, ownerVerified }: Revi
       </div>
 
       {!ownerVerified && currentStatus !== 'approved' && (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="rounded-md border border-hairline bg-[#faf9f6] p-3 text-sm text-charcoal">
           Verify the owner under &ldquo;Proof of ownership&rdquo; before approving this listing.
         </p>
       )}

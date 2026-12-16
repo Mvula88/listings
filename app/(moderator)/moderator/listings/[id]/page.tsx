@@ -133,12 +133,12 @@ export default async function ModeratorListingDetailPage({ params }: Props) {
 
       {/* Flag Notice */}
       {property.moderation_status === 'flagged' && property.moderation_notes && (
-        <Card className="border-yellow-200 bg-yellow-50">
+        <Card className="border-hairline bg-[#faf9f6]">
           <CardContent className="flex items-start gap-3 pt-6">
-            <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+            <AlertCircle className="mt-0.5 h-5 w-5 text-red-600" />
             <div>
-              <p className="font-medium text-yellow-800">Flag Reason</p>
-              <p className="text-yellow-700">{property.moderation_notes}</p>
+              <p className="font-medium text-navy">Flag Reason</p>
+              <p className="text-graphite">{property.moderation_notes}</p>
             </div>
           </CardContent>
         </Card>
