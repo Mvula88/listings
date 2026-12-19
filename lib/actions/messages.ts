@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 export interface Message {
   id: string
@@ -281,7 +282,7 @@ export async function sendMessage(
 
     if (msgError) {
       console.error('Error sending message:', msgError)
-      return { success: false, error: 'Failed to send message' }
+      return { success: false, error: contactDetailsError(msgError) ?? 'Failed to send message' }
     }
 
     // Get sender's name for notification
@@ -401,7 +402,8 @@ export async function startConversation(
 
     // Send initial message if provided
     if (initialMessage?.trim()) {
-      await sendMessage(conversationId, initialMessage)
+      const sent = await sendMessage(conversationId, initialMessage)
+      if (!sent.success) return { success: false, error: sent.error, conversationId }
     }
 
     revalidatePath('/messages')

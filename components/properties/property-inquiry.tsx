@@ -8,8 +8,10 @@ import { MessageSquare, CheckCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils/format'
 import { getPlatformFee } from '@/lib/utils/savings-calculator'
 import { startConversation } from '@/lib/actions/messages'
+import { toast } from 'sonner'
 import type { Property, Inquiry } from '@/lib/types'
 import type { User } from '@supabase/supabase-js'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface PropertyInquiryProps {
   property: Property
@@ -66,6 +68,10 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
 
       if (!result.success) {
         console.error('Failed to start conversation:', result.error)
+        if (contactDetailsError(result.error)) {
+          toast.error(result.error)
+          return
+        }
       }
 
       // The seller is notified (bell + email) by the first message that
@@ -75,6 +81,7 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
       setMessage('')
     } catch (error) {
       console.error('Error sending inquiry:', error)
+      toast.error(contactDetailsError(error as { message?: string }) ?? 'Your message could not be sent. Please try again.')
     } finally {
       setLoading(false)
     }

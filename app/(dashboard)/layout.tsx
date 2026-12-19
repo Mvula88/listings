@@ -6,6 +6,8 @@ import { UserMenu } from '@/components/dashboard/user-menu'
 import { RoleSwitcher } from '@/components/dashboard/role-switcher'
 import { ListPropertyButton } from '@/components/dashboard/list-property-button'
 import type { UserRole } from '@/lib/actions/roles'
+import { Suspense } from 'react'
+import { NewMessageListener } from '@/components/messages/new-message-listener'
 
 // Logged-in area, styled like the homepage: white page, thin grey lines,
 // navy headings, mint for the active item. Phones get the menu as a
@@ -72,6 +74,9 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-charcoal md:h-screen md:overflow-hidden">
+      <Suspense fallback={null}>
+        <NewMessageListener />
+      </Suspense>
       {/* Top bar */}
       <header className="shrink-0 border-b border-hairline bg-white">
         <div className="flex h-16 items-center gap-3 px-4 md:h-[72px] md:px-6">

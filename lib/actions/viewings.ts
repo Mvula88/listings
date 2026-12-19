@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
 import { viewingDateProblem, isViewingTime, formatViewingDate } from '@/lib/viewings/dates'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 // Types
 export type FinancingStatus = 'cash' | 'pre_approved' | 'financing_in_progress' | 'exploring'
@@ -96,7 +97,7 @@ export async function requestViewing(data: RequestViewingData): Promise<ActionRe
 
   if (error) {
     console.error('Error creating viewing:', error)
-    return { success: false, error: 'Failed to create viewing request' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to create viewing request' }
   }
 
   // Notify seller
@@ -178,7 +179,7 @@ export async function confirmViewing(
     .eq('id', viewingId)
 
   if (error) {
-    return { success: false, error: 'Failed to confirm viewing' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to confirm viewing' }
   }
 
   // Notify buyer
@@ -249,7 +250,7 @@ export async function cancelViewing(
     .eq('id', viewingId)
 
   if (error) {
-    return { success: false, error: 'Failed to cancel viewing' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to cancel viewing' }
   }
 
   // Notify the other party

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils/cn'
 import { createClient } from '@/lib/supabase/client'
+import { MESSAGES_CHANGED_EVENT } from '@/components/messages/new-message-listener'
 import {
   Home,
   Building,
@@ -117,12 +118,13 @@ const navItems: NavItem[] = [
  * Things waiting for this user, shown as badges in the menu:
  * - offers: offers on their listings that are still pending, and counter offers sellers sent back
  * - deals: accepted deals where they still need to choose their conveyancer
+ * - messages: unread messages (updated live as they arrive)
  * Checked on every page change, when the tab is focused again, and every 30 seconds (like the bell).
  */
 const CLOSED_DEAL_STATUSES = '(completed,cancelled)'
 
 function useWaitingCounts(pathname: string) {
-  const [counts, setCounts] = useState({ offers: 0, deals: 0 })
+  const [counts, setCounts] = useState({ offers: 0, deals: 0, messages: 0 })
 
   useEffect(() => {
     const supabase = createClient()
@@ -132,16 +134,18 @@ function useWaitingCounts(pathname: string) {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user || cancelled) return
       const head = { count: 'exact' as const, head: true }
-      const [received, countered, buyerDeals, sellerDeals] = await Promise.all([
+      const [received, countered, buyerDeals, sellerDeals, unread] = await Promise.all([
         supabase.from('property_offers').select('id', head).eq('seller_id', user.id).eq('status', 'pending'),
         supabase.from('property_offers').select('id', head).eq('buyer_id', user.id).eq('status', 'countered'),
         supabase.from('transactions').select('id', head).eq('buyer_id', user.id).is('lawyer_buyer_id', null).not('status', 'in', CLOSED_DEAL_STATUSES),
         supabase.from('transactions').select('id', head).eq('seller_id', user.id).is('lawyer_seller_id', null).not('status', 'in', CLOSED_DEAL_STATUSES),
+        supabase.from('messages').select('id', head).eq('recipient_id', user.id).eq('read', false),
       ])
       if (!cancelled) {
         setCounts({
           offers: (received.count || 0) + (countered.count || 0),
           deals: (buyerDeals.count || 0) + (sellerDeals.count || 0),
+          messages: unread.count || 0,
         })
       }
     }
@@ -150,10 +154,13 @@ function useWaitingCounts(pathname: string) {
     const interval = setInterval(load, 30000)
     const onFocus = () => load()
     window.addEventListener('focus', onFocus)
+    // New messages and read receipts arrive live (see NewMessageListener)
+    window.addEventListener(MESSAGES_CHANGED_EVENT, onFocus)
     return () => {
       cancelled = true
       clearInterval(interval)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener(MESSAGES_CHANGED_EVENT, onFocus)
     }
   }, [pathname])
 
@@ -183,7 +190,8 @@ function CountBadge({ count, className }: { count: number; className?: string })
 export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: string; variant?: 'sidebar' | 'tabs' }) {
   const pathname = usePathname()
   const waiting = useWaitingCounts(pathname)
-  const badgeFor = (href: string) => (href === '/offers' ? waiting.offers : href === '/transactions' ? waiting.deals : 0)
+  const badgeFor = (href: string) =>
+    href === '/offers' ? waiting.offers : href === '/transactions' ? waiting.deals : href === '/messages' ? waiting.messages : 0
 
   // Default to 'buyer' if no userType is set
   const effectiveUserType = userType || 'buyer'

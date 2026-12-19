@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import { createNotification } from '@/lib/notifications/create'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 const inquirySchema = z.object({
   property_id: z.string().uuid('Invalid property ID'),
@@ -97,7 +98,7 @@ export async function submitInquiry(data: InquiryData): Promise<SubmitInquiryRes
       console.error('Failed to create inquiry:', inquiryError)
       return {
         success: false,
-        error: 'Failed to submit inquiry. Please try again.',
+        error: contactDetailsError(inquiryError) ?? 'Failed to submit inquiry. Please try again.',
       }
     }
 

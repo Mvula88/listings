@@ -3,6 +3,7 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { createNotification } from '@/lib/notifications/create'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 // Types
 export type PaymentType = 'cash' | 'bank_financed' | 'cash_and_bond'
@@ -105,7 +106,7 @@ export async function submitOffer(data: SubmitOfferData): Promise<ActionResult> 
 
   if (error) {
     console.error('Error creating offer:', error)
-    return { success: false, error: 'Failed to submit offer' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to submit offer' }
   }
 
   // Notify seller
@@ -290,7 +291,7 @@ export async function rejectOffer(offerId: string, response?: string): Promise<A
     .eq('id', offerId)
 
   if (error) {
-    return { success: false, error: 'Failed to reject offer' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to reject offer' }
   }
 
   // Notify buyer
@@ -365,7 +366,7 @@ export async function counterOffer(
     .eq('id', offerId)
 
   if (error) {
-    return { success: false, error: 'Failed to counter offer' }
+    return { success: false, error: contactDetailsError(error) ?? 'Failed to counter offer' }
   }
 
   // Notify buyer

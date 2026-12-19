@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { withRateLimit, apiRateLimit } from '@/lib/security/rate-limit'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 const EDITABLE_FIELDS = [
   'title', 'description', 'property_type', 'listing_type', 'price', 'currency',
@@ -115,7 +116,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     if (updateError) {
       console.error('Update error:', updateError)
       return NextResponse.json(
-        { success: false, error: 'Failed to update property' },
+        { success: false, error: contactDetailsError(updateError) ?? 'Failed to update property' },
         { status: 400 }
       )
     }

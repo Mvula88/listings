@@ -66,6 +66,10 @@ export default async function MessagesPage({
     })
   )
 
+  // The conversation with the latest message first, as in a messaging app
+  const lastActivity = (c: any) => new Date(c.lastMessage?.created_at || c.created_at).getTime()
+  conversationsWithParticipants.sort((a, b) => lastActivity(b) - lastActivity(a))
+
   const selectedConversationId = params.conversation || null
 
   return conversationsWithParticipants.length > 0 ? (

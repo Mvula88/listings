@@ -4,6 +4,7 @@ import { CountryPicker } from '@/components/country/country-picker'
 import { AccountMenu } from '@/components/home/account-menu'
 import { DesktopSearch } from '@/components/home/desktop-search'
 import { NotificationDropdown } from '@/components/dashboard/notification-dropdown'
+import { NewMessageListener } from '@/components/messages/new-message-listener'
 
 interface HomeHeaderProps {
   signedIn: boolean
@@ -49,6 +50,11 @@ export function HomeHeader({ signedIn, name, sellHref, activeType, searchWhere, 
             </Link>
             {/* Signed in: the bell, as in the dashboard */}
             {signedIn && <NotificationDropdown />}
+            {signedIn && (
+              <Suspense fallback={null}>
+                <NewMessageListener />
+              </Suspense>
+            )}
             <div className="hidden md:block">
               <AccountMenu signedIn={signedIn} name={name} sellHref={sellHref} />
             </div>

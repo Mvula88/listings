@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { MessageList } from './message-list'
 import { MessageThread } from './message-thread'
 import { MessageSquare } from 'lucide-react'
+import { MESSAGES_CHANGED_EVENT } from './new-message-listener'
 
 interface MessagesViewProps {
   conversations: any[]
@@ -21,6 +22,13 @@ export function MessagesView({
   const searchParams = useSearchParams()
   // null until measured, so phones never flash the two-column desktop layout
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
+
+  // A new message anywhere: reload the list so it moves to the top with its unread count
+  useEffect(() => {
+    const refresh = () => router.refresh()
+    window.addEventListener(MESSAGES_CHANGED_EVENT, refresh)
+    return () => window.removeEventListener(MESSAGES_CHANGED_EVENT, refresh)
+  }, [router])
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 767px)')

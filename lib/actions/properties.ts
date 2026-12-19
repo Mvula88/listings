@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 const EDITABLE_FIELDS = [
   'title', 'description', 'property_type', 'listing_type', 'price', 'currency',
@@ -96,7 +97,7 @@ export async function createProperty(data: PropertyData): Promise<CreateProperty
       console.error('Failed to create property:', propertyError)
       return {
         success: false,
-        error: 'Failed to create property listing. Please try again.',
+        error: contactDetailsError(propertyError) ?? 'Failed to create property listing. Please try again.',
       }
     }
 
@@ -184,7 +185,7 @@ export async function updateProperty(propertyId: string, data: Partial<PropertyD
     if (updateError) {
       return {
         success: false,
-        error: 'Failed to update property',
+        error: contactDetailsError(updateError) ?? 'Failed to update property',
       }
     }
 
