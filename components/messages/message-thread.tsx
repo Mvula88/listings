@@ -20,6 +20,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface MessageThreadProps {
   conversation: any
@@ -37,6 +39,8 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const supabase = createClient()
   const { toast } = useToast()
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
 
   useEffect(() => {
     async function loadMessages() {
@@ -165,7 +169,9 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
       const result = await sendMessageAction(conversation.id, messageContent)
 
       if (!result.success) {
-        toast.error(result.error || 'Failed to send message')
+        const refused = contactDetailsError(result.error)
+        if (refused) setBlocked(refused)
+        else toast.error(result.error || 'Failed to send message')
         setMessages(prev => prev.filter(m => m.id !== optimisticMessage.id))
         setNewMessage(messageContent)
       } else if (result.message) {
@@ -418,11 +424,15 @@ export function MessageThread({ conversation, currentUserId, onBack, isMobile = 
 
       {/* Input Area */}
       <div className="shrink-0 border-t border-hairline bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <ContactBlockedNotice message={blocked} className="mb-2" />
         <div className="flex items-end gap-2">
           <Textarea
             ref={textareaRef}
             value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
+            onChange={(e) => {
+              setNewMessage(e.target.value)
+              setBlocked(null)
+            }}
             onKeyDown={handleKeyDown}
             placeholder="Type a message"
             aria-label="Message"

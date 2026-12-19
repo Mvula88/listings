@@ -25,6 +25,8 @@ import {
 import { DollarSign, HandCoins, Loader2, Banknote, Building2, Percent } from 'lucide-react'
 import { submitOffer, type PaymentType, type FinancingStatus } from '@/lib/actions/offers'
 import { toast } from 'sonner'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface MakeOfferFormProps {
   propertyId: string
@@ -60,6 +62,8 @@ export function MakeOfferForm({
   const [financingBank, setFinancingBank] = useState('')
   const [cashPortion, setCashPortion] = useState('')
   const [message, setMessage] = useState('')
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
 
   const handleSubmit = async () => {
     const amount = parseFloat(offerAmount)
@@ -86,7 +90,9 @@ export function MakeOfferForm({
       setOpen(false)
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to submit offer')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to submit offer')
     }
 
     setLoading(false)
@@ -286,10 +292,14 @@ export function MakeOfferForm({
             <Textarea
               id="message"
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value)
+                setBlocked(null)
+              }}
               placeholder="Any conditions or additional information..."
               rows={3}
             />
+            <ContactBlockedNotice message={blocked} />
           </div>
 
           {/* Submit */}

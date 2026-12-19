@@ -26,6 +26,8 @@ import {
 import { Calendar, Clock, Loader2, Banknote, Building2 } from 'lucide-react'
 import { requestViewing, type FinancingStatus, type TimeSlot } from '@/lib/actions/viewings'
 import { toast } from 'sonner'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface RequestViewingFormProps {
   propertyId: string
@@ -49,6 +51,8 @@ export function RequestViewingForm({
   const [requestedDate, setRequestedDate] = useState('')
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('morning')
   const [message, setMessage] = useState('')
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
 
   // From tomorrow up to six months ahead (Namibian time)
   const minDate = viewingDay(1)
@@ -82,7 +86,9 @@ export function RequestViewingForm({
       resetForm()
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to request viewing')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to request viewing')
     }
 
     setLoading(false)
@@ -249,9 +255,13 @@ export function RequestViewingForm({
                 id="message"
                 placeholder="Any specific questions or requests..."
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => {
+                  setMessage(e.target.value)
+                  setBlocked(null)
+                }}
                 rows={3}
               />
+              <ContactBlockedNotice message={blocked} />
             </div>
 
             {/* Summary */}

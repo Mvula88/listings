@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import type { Property, Inquiry } from '@/lib/types'
 import type { User } from '@supabase/supabase-js'
 import { contactDetailsError } from '@/lib/safety/contact-details'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
 
 interface PropertyInquiryProps {
   property: Property
@@ -25,6 +26,8 @@ interface PropertyInquiryProps {
 
 export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = false, extraActions }: PropertyInquiryProps) {
   const [message, setMessage] = useState('')
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [showProceedModal, setShowProceedModal] = useState(false)
@@ -68,8 +71,9 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
 
       if (!result.success) {
         console.error('Failed to start conversation:', result.error)
-        if (contactDetailsError(result.error)) {
-          toast.error(result.error)
+        const refused = contactDetailsError(result.error)
+        if (refused) {
+          setBlocked(refused)
           return
         }
       }
@@ -81,7 +85,9 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
       setMessage('')
     } catch (error) {
       console.error('Error sending inquiry:', error)
-      toast.error(contactDetailsError(error as { message?: string }) ?? 'Your message could not be sent. Please try again.')
+      const refused = contactDetailsError(error as { message?: string })
+      if (refused) setBlocked(refused)
+      else toast.error('Your message could not be sent. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -246,11 +252,15 @@ export function PropertyInquiry({ property, user, existingInquiry, freeLaunch = 
           id="message"
           placeholder="Hi, is this property still available? When could I view it?"
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={(e) => {
+            setMessage(e.target.value)
+            setBlocked(null)
+          }}
           rows={4}
           maxLength={2000}
           className="mt-2 w-full resize-y rounded-[10px] border border-[#b0b0b0] px-3.5 py-3 text-[15px] text-charcoal placeholder:text-[#8a8a8a] focus:border-charcoal focus:outline-none focus:ring-1 focus:ring-charcoal"
         />
+        <ContactBlockedNotice message={blocked} className="mt-2" />
       </div>
 
       <button

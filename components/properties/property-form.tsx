@@ -16,6 +16,8 @@ import { useImageUpload } from '@/lib/hooks/use-image-upload'
 import { toast } from 'sonner'
 import { OwnershipFields, emptyOwnership, ownershipProblem } from '@/components/ownership/ownership-fields'
 import { sendOwnershipProof } from '@/lib/ownership/send'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface PropertyFormProps {
   countries: any[]
@@ -29,6 +31,8 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
   const [ownership, setOwnership] = useState(() => emptyOwnership(sellerName))
   const [sendingDocs, setSendingDocs] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
   const { upload, uploading, progress } = useImageUpload()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -90,7 +94,13 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
       router.refresh()
     } catch (error: any) {
       console.error('Error creating property:', error)
-      toast.error(publicErrorMessage(error, 'Failed to create property'))
+      const refused = contactDetailsError(error?.message)
+      if (refused) {
+        setBlocked(refused)
+        document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else {
+        toast.error(publicErrorMessage(error, 'Failed to create property'))
+      }
       setSubmitting(false)
     }
   }
@@ -132,7 +142,9 @@ export function PropertyForm({ countries, sellerName = '' }: PropertyFormProps) 
                 required
                 className="mt-1"
                 disabled={isLoading}
+                onChange={() => setBlocked(null)}
               />
+              <ContactBlockedNotice message={blocked} className="mt-2" />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">

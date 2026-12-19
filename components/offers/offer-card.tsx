@@ -50,6 +50,8 @@ import {
 } from '@/lib/actions/offers'
 import { toast } from 'sonner'
 import { formatPrice } from '@/lib/utils/format'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface OfferCardProps {
   offer: any
@@ -65,6 +67,8 @@ export function OfferCard({ offer, role }: OfferCardProps) {
   const [counterAmount, setCounterAmount] = useState(offer.offer_amount.toString())
   const [counterMessage, setCounterMessage] = useState('')
   const [rejectResponse, setRejectResponse] = useState('')
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
 
   const property = offer.property
   const otherParty = role === 'buyer' ? offer.seller : offer.buyer
@@ -129,7 +133,9 @@ export function OfferCard({ offer, role }: OfferCardProps) {
       setShowRejectDialog(false)
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to reject offer')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to reject offer')
     }
     setLoading(false)
   }
@@ -148,7 +154,9 @@ export function OfferCard({ offer, role }: OfferCardProps) {
       setShowCounterDialog(false)
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to send counter offer')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to send counter offer')
     }
     setLoading(false)
   }
@@ -442,9 +450,13 @@ export function OfferCard({ offer, role }: OfferCardProps) {
               <Textarea
                 id="counterMessage"
                 value={counterMessage}
-                onChange={(e) => setCounterMessage(e.target.value)}
+                onChange={(e) => {
+                  setCounterMessage(e.target.value)
+                  setBlocked(null)
+                }}
                 placeholder="Explain your counter offer..."
               />
+              <ContactBlockedNotice message={blocked} />
             </div>
           </div>
           <DialogFooter>
@@ -473,10 +485,14 @@ export function OfferCard({ offer, role }: OfferCardProps) {
             <Textarea
               id="rejectResponse"
               value={rejectResponse}
-              onChange={(e) => setRejectResponse(e.target.value)}
+              onChange={(e) => {
+                setRejectResponse(e.target.value)
+                setBlocked(null)
+              }}
               placeholder="Let them know why..."
               className="mt-2"
             />
+            <ContactBlockedNotice message={blocked} className="mt-2" />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowRejectDialog(false)}>

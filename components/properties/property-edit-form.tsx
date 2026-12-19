@@ -14,6 +14,8 @@ import { ImageUpload } from '@/components/properties/image-upload'
 import { useImageUpload } from '@/lib/hooks/use-image-upload'
 import { toast } from 'sonner'
 import Image from 'next/image'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface PropertyImage {
   id: string
@@ -49,6 +51,8 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
   )
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
   const { upload, uploading, progress } = useImageUpload()
 
   const handleRemoveExistingImage = (imageId: string) => {
@@ -117,7 +121,13 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
       router.refresh()
     } catch (error: any) {
       console.error('Error updating property:', error)
-      toast.error(publicErrorMessage(error, 'Failed to update property'))
+      const refused = contactDetailsError(error?.message)
+      if (refused) {
+        setBlocked(refused)
+        document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else {
+        toast.error(publicErrorMessage(error, 'Failed to update property'))
+      }
       setSubmitting(false)
     }
   }
@@ -161,7 +171,9 @@ export function PropertyEditForm({ property, countries }: PropertyEditFormProps)
                 required
                 className="mt-1"
                 disabled={isLoading}
+                onChange={() => setBlocked(null)}
               />
+              <ContactBlockedNotice message={blocked} className="mt-2" />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">

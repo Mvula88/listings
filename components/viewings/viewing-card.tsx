@@ -40,6 +40,8 @@ import {
 } from '@/lib/actions/viewings'
 import { toast } from 'sonner'
 import { formatPrice } from '@/lib/utils/format'
+import { ContactBlockedNotice } from '@/components/safety/contact-blocked-notice'
+import { contactDetailsError } from '@/lib/safety/contact-details'
 
 interface ViewingCardProps {
   viewing: any
@@ -55,6 +57,8 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
   const [confirmedTime, setConfirmedTime] = useState('10:00')
   const [response, setResponse] = useState('')
   const [cancelReason, setCancelReason] = useState('')
+  // A refused phone number or email: shown by the text box, not as a pop-up
+  const [blocked, setBlocked] = useState<string | null>(null)
 
   const property = viewing.property
   const otherParty = role === 'buyer' ? viewing.seller : viewing.buyer
@@ -121,7 +125,9 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
       setShowConfirmDialog(false)
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to confirm viewing')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to confirm viewing')
     }
     setLoading(false)
   }
@@ -134,7 +140,9 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
       setShowCancelDialog(false)
       router.refresh()
     } else {
-      toast.error(result.error || 'Failed to cancel viewing')
+      const refused = contactDetailsError(result.error)
+      if (refused) setBlocked(refused)
+      else toast.error(result.error || 'Failed to cancel viewing')
     }
     setLoading(false)
   }
@@ -387,9 +395,13 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
               <Textarea
                 id="response"
                 value={response}
-                onChange={(e) => setResponse(e.target.value)}
+                onChange={(e) => {
+                  setResponse(e.target.value)
+                  setBlocked(null)
+                }}
                 placeholder="Any additional information..."
               />
+              <ContactBlockedNotice message={blocked} />
             </div>
           </div>
           <DialogFooter>
@@ -418,10 +430,14 @@ export function ViewingCard({ viewing, role }: ViewingCardProps) {
             <Textarea
               id="reason"
               value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
+              onChange={(e) => {
+                setCancelReason(e.target.value)
+                setBlocked(null)
+              }}
               placeholder="Let them know why..."
               className="mt-2"
             />
+            <ContactBlockedNotice message={blocked} className="mt-2" />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCancelDialog(false)}>

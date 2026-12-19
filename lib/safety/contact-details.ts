@@ -13,7 +13,8 @@ export const LISTING_CONTACT_BLOCKED_MESSAGE =
 export function contactDetailsError(error: { message?: string } | string | null | undefined): string | null {
   const text = typeof error === 'string' ? error : error?.message
   if (!text) return null
-  if (text.includes('CONTACT_DETAILS_BLOCKED_LISTING')) return LISTING_CONTACT_BLOCKED_MESSAGE
-  if (text.includes('CONTACT_DETAILS_BLOCKED')) return CONTACT_BLOCKED_MESSAGE
+  // The database's own error, or the friendly text an action already turned it into
+  if (text.includes('CONTACT_DETAILS_BLOCKED_LISTING') || text === LISTING_CONTACT_BLOCKED_MESSAGE) return LISTING_CONTACT_BLOCKED_MESSAGE
+  if (text.includes('CONTACT_DETAILS_BLOCKED') || text === CONTACT_BLOCKED_MESSAGE) return CONTACT_BLOCKED_MESSAGE
   return null
 }
