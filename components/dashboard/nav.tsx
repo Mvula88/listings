@@ -203,7 +203,10 @@ export function DashboardNav({ userType, variant = 'sidebar' }: { userType?: str
 
   // The most specific matching item is the active one, so /properties/new lights up
   // "List Property" and not "My Properties"
-  const matches = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  // A public listing page (/properties/<id>) is not "My Properties"
+  const isListingPage = /^\/properties\/[^/]+$/.test(pathname) && pathname !== '/properties/new'
+  const matches = (href: string) =>
+    pathname === href || (pathname.startsWith(href + '/') && !(href === '/properties' && isListingPage))
   const activeHref = filteredItems
     .map((item) => item.href)
     .filter(matches)

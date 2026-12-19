@@ -15,6 +15,7 @@ import { RequestViewingForm } from '@/components/properties/request-viewing-form
 import { MakeOfferForm } from '@/components/properties/make-offer-form'
 import { HomeHeader } from '@/components/home/home-header'
 import { HomeFooter } from '@/components/home/home-footer'
+import { DashboardShell, getShellData } from '@/components/dashboard/dashboard-shell'
 import { ListingCard } from '@/components/home/listing-card'
 import { toHomeListing } from '@/lib/data/home-listings'
 import { propertyTypeSingular } from '@/lib/property-types'
@@ -228,15 +229,10 @@ export default async function PropertyDetailPage({
       </div>
     ) : null
 
-  return (
-    <div className="min-h-screen bg-white pb-[calc(76px+env(safe-area-inset-bottom))] text-charcoal md:pb-0">
+  const page = (
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {!isPreview && <PropertyViewTracker propertyId={property.id} />}
-
-      {/* Phones get the photos edge to edge instead of the header */}
-      <div className="hidden md:block">
-        <HomeHeader signedIn={signedIn} name={name} sellHref={sellHref} />
-      </div>
 
       {isPreview && (
         <div className="border-b border-amber-200 bg-amber-50">
@@ -277,7 +273,7 @@ export default async function PropertyDetailPage({
           <ListingGallery photos={property.property_images || []} title={property.title} />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:hidden">
             <Link
-              href="/browse"
+              href={signedIn ? '/' : '/browse'}
               aria-label="Back to listings"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-charcoal shadow-sm"
             >
@@ -422,8 +418,6 @@ export default async function PropertyDetailPage({
         )}
       </main>
 
-      <HomeFooter />
-
       {/* Phones: price and a contact button stay at the bottom */}
       {!isOwner && !isPreview && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:hidden">
@@ -441,6 +435,27 @@ export default async function PropertyDetailPage({
           </div>
         </div>
       )}
+    </>
+  )
+
+  // Signed in: the listing opens inside the dashboard frame, with the menu beside it
+  if (user) {
+    const shell = await getShellData(user)
+    return (
+      <DashboardShell user={user} profile={shell.profile} adminRole={shell.adminRole} bare>
+        <div className="pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-10">{page}</div>
+      </DashboardShell>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-white pb-[calc(76px+env(safe-area-inset-bottom))] text-charcoal md:pb-0">
+      {/* Phones get the photos edge to edge instead of the header */}
+      <div className="hidden md:block">
+        <HomeHeader signedIn={signedIn} name={name} sellHref={sellHref} />
+      </div>
+      {page}
+      <HomeFooter />
     </div>
   )
 }
